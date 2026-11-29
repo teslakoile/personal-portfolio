@@ -213,25 +213,34 @@ function swish(from: number, to: number, dur: number, vol: number) {
   if (!soundEnabled()) return;
   const a = ac();
   if (!a) return;
-  const t = a.currentTime;
-  const len = Math.max(1, Math.floor(a.sampleRate * dur));
-  const buf = a.createBuffer(1, len, a.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-  const src = a.createBufferSource();
-  src.buffer = buf;
-  const band = a.createBiquadFilter();
-  band.type = "bandpass";
-  band.Q.value = 1.4;
-  band.frequency.setValueAtTime(from, t);
-  band.frequency.exponentialRampToValueAtTime(to, t + dur);
-  const gain = a.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(band).connect(gain).connect(a.destination);
-  src.start(t);
-  src.stop(t + dur + 0.02);
+  const play = (a: AudioContext) => {
+    const t = a.currentTime;
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const band = a.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = 1.4;
+    band.frequency.setValueAtTime(from, t);
+    band.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const gain = a.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(band).connect(gain).connect(a.destination);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  };
+  // like blip(): play now, or wait briefly for a context the browser is still holding back
+  if (a.state === "running") {
+    play(a);
+    return;
+  }
+  waiting.push({ at: performance.now(), play });
+  if (waiting.length > 8) waiting.shift();
 }
 
 /** Coverflow: a photo passing the centre, a short detent click with a soft
