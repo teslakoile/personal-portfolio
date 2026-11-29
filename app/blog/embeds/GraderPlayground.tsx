@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { EmbedProps } from "./registry";
 import s from "./embeds.module.css";
 
 /**
@@ -105,7 +106,7 @@ function Blocks({ marks, label }: { marks: string[]; label: string }) {
   );
 }
 
-export function GraderPlayground({ props }: { props: Record<string, string> }) {
+export function GraderPlayground({ props }: EmbedProps) {
   const start = GRADERS.find((g) => g.id === props.grader)?.id ?? "equals";
   const [grader, setGrader] = useState<GraderId>(start);
   const [maxDistance, setMaxDistance] = useState(2);

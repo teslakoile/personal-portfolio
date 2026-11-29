@@ -1,0 +1,205 @@
+/* Coverflow carousel. Photos keep the frame's hairline outline and square
+   corners; the round arrows match every control on the site. Side photos
+   dim with distance (--far, set per photo), so the current one reads as the
+   focus. Motion drives every transform; CSS only sets layout and colour. */
+
+.figure { margin: 0; padding: clamp(36px, 5vw, 56px) 0 clamp(28px, 4vw, 40px); overflow: hidden; }
+
+.stage {
+  position: relative;
+  height: clamp(320px, 52vh, 460px);
+  touch-action: pan-y;
+  user-select: none;
+}
+.stage:focus-visible { outline: 2px solid var(--coral); outline-offset: -2px; }
+
+.item {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1400px;
+  cursor: pointer;
+}
+.item[aria-hidden] { pointer-events: none; }
+.item:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; }
+
+.tilt,
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  /* side photos dim and lose some colour with each step away */
+  filter: brightness(calc(1 - var(--far) * 0.17)) saturate(calc(1 - var(--far) * 0.22));
+  transition: filter 0.45s;
+}
+
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 30px);
+  background: var(--paper);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  text-align: left;
+}
+.backNum { font-size: 13px; color: var(--coral); font-variant-numeric: tabular-nums; }
+.backCaption { font-size: clamp(20px, 2.3vw, 25px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+.backAlt { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+
+/* Foil light over the turning photo (Light.tsx). Each frame sets CSS variables
+   on the light's root; these rules only say how the layers look. On the
+   photo the light adds (screen); on the paper back it tints (multiply). */
+
+/* "foil": stripes that slide at different speeds and angles, revealed by pulses from the click */
+.foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --r1: 0%; --w1: 8%; --m1: 0; --g: 0; --gr: 8%;
+  /* a bright core at the click, and one ring of light pulsing outward from it, leaving a faint wash behind it */
+  --pulse:
+    radial-gradient(ellipse at var(--lx) var(--ly), rgb(0 0 0 / var(--g)) 0%, transparent var(--gr)),
+    radial-gradient(ellipse at var(--lx) var(--ly), rgb(0 0 0 / calc(var(--m1) * 0.15)) 0%, rgb(0 0 0 / calc(var(--m1) * 0.15)) calc(var(--r1) - var(--w1)), rgb(0 0 0 / var(--m1)) var(--r1), transparent calc(var(--r1) + var(--w1)));
+}
+.foil > span {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lv, 0);
+  -webkit-mask-image: var(--pulse);
+  mask-image: var(--pulse);
+}
+/* the stripes move by shifting the phase of an endless repeating gradient (--p1, --p2),
+   never by moving a tile, so no tile edge ever shows */
+.foilWide {
+  background: repeating-linear-gradient(
+    var(--a1),
+    transparent calc(var(--p1) + 0px),
+    rgb(245 72 45 / 0.42) calc(var(--p1) + 14px),
+    rgb(255 160 128 / 0.5) calc(var(--p1) + 22px),
+    rgb(255 222 168 / 0.55) calc(var(--p1) + 30px),
+    rgb(255 248 236 / 0.36) calc(var(--p1) + 36px),
+    transparent calc(var(--p1) + 50px),
+    transparent calc(var(--p1) + 86px)
+  );
+  mix-blend-mode: overlay;
+}
+/* a hairline grating across the wide stripes: where they cross, the light breaks up like foil */
+.foilFine {
+  background: repeating-linear-gradient(
+    var(--a2),
+    transparent calc(var(--p2) + 0px),
+    transparent calc(var(--p2) + 6px),
+    rgb(255 226 206 / 0.48) calc(var(--p2) + 6.8px),
+    rgb(255 244 222 / 0.36) calc(var(--p2) + 7.8px),
+    transparent calc(var(--p2) + 8.6px)
+  );
+  mix-blend-mode: screen;
+}
+.foilSheen {
+  background: linear-gradient(
+    var(--a2),
+    transparent 20%,
+    rgb(245 72 45 / 0.2) 38%,
+    rgb(255 196 150 / 0.32) 48%,
+    rgb(255 236 190 / 0.27) 56%,
+    transparent 74%
+  );
+  background-size: 240% 240%;
+  background-position: var(--p3) 50%;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+/* the light itself: a glow at the click, and a soft peach band riding the ring, so the pulse reads even where the stripes are faint */
+.foil > .foilGlare {
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgb(255 246 238 / calc(0.5 * var(--g))), rgb(255 186 160 / calc(0.2 * var(--g))) 16%, transparent 38%),
+    radial-gradient(ellipse at var(--lx) var(--ly), transparent calc(var(--r1) - var(--w1) * 0.8), rgb(255 214 190 / calc(0.5 * var(--m1))) var(--r1), transparent calc(var(--r1) + var(--w1) * 0.8));
+  mix-blend-mode: screen;
+}
+.foilBack > span { mix-blend-mode: multiply; }
+.foilBack > .foilWide { opacity: calc(var(--lv, 0) * 0.6); }
+.foilBack > .foilFine {
+  background: repeating-linear-gradient(
+    var(--a2),
+    transparent calc(var(--p2) + 0px),
+    transparent calc(var(--p2) + 6px),
+    rgb(245 72 45 / 0.26) calc(var(--p2) + 6.8px),
+    rgb(255 170 120 / 0.18) calc(var(--p2) + 7.8px),
+    transparent calc(var(--p2) + 8.6px)
+  );
+  mix-blend-mode: multiply;
+}
+.foilBack > .foilGlare {
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgb(245 72 45 / calc(0.1 * var(--g))), transparent 40%),
+    radial-gradient(ellipse at var(--lx) var(--ly), transparent calc(var(--r1) - var(--w1) * 0.8), rgb(245 72 45 / calc(0.22 * var(--m1))) var(--r1), transparent calc(var(--r1) + var(--w1) * 0.8));
+}
+
+/* native mode: the stage is a real scroll container that snaps one photo per mark */
+.native {
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.native::-webkit-scrollbar { display: none; }
+.rail { position: relative; height: 100%; }
+.mark { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+/* the photos stay in view while the rail scrolls under them */
+.viewport { position: sticky; left: 0; width: 100cqw; height: 100%; }
+
+.controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+.count { min-width: 44px; text-align: center; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.arrow:hover { border-color: var(--ink); }
+
+@media (max-width: 760px) {
+  .stage { height: 320px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .front img, .arrow { transition: none; }
+}

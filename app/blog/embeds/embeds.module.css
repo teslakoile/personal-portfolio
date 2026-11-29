@@ -24,7 +24,7 @@
 
   background: var(--e-paper);
   color: var(--e-ink);
-  font: 400 15px/1.5 var(--sans, system-ui, sans-serif);
+  font: 400 15px/1.5 var(--sans, var(--font-geist), system-ui, sans-serif);
   font-variant-numeric: tabular-nums;
   user-select: none;
   -webkit-user-select: none;
@@ -56,6 +56,7 @@
 }
 .pill:hover { color: var(--e-ink); box-shadow: inset 0 0 0 1px var(--e-ink-3); }
 .pill:active { transform: scale(0.97); }
+.pill:disabled { color: var(--e-ink-3); box-shadow: inset 0 0 0 1px var(--e-line); cursor: default; transform: none; }
 .pill[data-active] { color: var(--e-ink); box-shadow: inset 0 0 0 1.5px var(--e-coral); }
 
 .readout { display: inline-flex; align-items: baseline; gap: 10px; }
@@ -68,13 +69,18 @@
 .cells > * { min-width: 0; }
 .cells > :first-child { border-right: 1px solid var(--e-line); }
 
-.plotCell { display: grid; gap: 14px; padding: 22px var(--e-gutter) 20px; }
+.plotCell { display: grid; align-content: start; gap: 14px; padding: 22px var(--e-gutter) 20px; }
 .plot { margin: 0; background: var(--e-surface); outline: 1px solid var(--e-line); outline-offset: -1px; touch-action: none; }
 .svg { display: block; width: 100%; height: auto; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--e-ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { display: inline-block; width: 12px; height: 6px; flex: none; }
+/* legend keys for marks that are not filled blocks; set the colour with background or border-color */
+.legend i.keyLine { height: 2px; }
+.legend i.keyDash { height: 0; border-top: 2px dashed; background: none; }
+.legend i.keyDot { width: 8px; height: 8px; border-radius: 50%; }
+.legend i.keyRing { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid; background: none; }
 .keyOld { background: var(--e-line-2); }
 .keyNew { background: var(--e-ink-3); }
 .keyU { background: var(--e-ink); }
@@ -233,3 +239,24 @@
   .vecLabel { font-size: 22px; }
 }
 .tableWrap { min-width: 0; }
+
+/* shown in place of an embed that threw while rendering */
+.failed {
+  margin: 0;
+  padding: 24px var(--gutter, 24px);
+  font-size: 13px;
+  color: var(--ink-3);
+  border: 1px dashed var(--line);
+}
+
+/* a chart or diagram whose spec fails its check (app/blog/lib/figures.ts) */
+.figureErrors {
+  padding: 14px 16px;
+  border: 1px dashed var(--coral, #F5482D);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.figureErrors p { margin: 0 0 6px; font-weight: 500; }
+.figureErrors ul { margin: 0; padding-left: 18px; }
