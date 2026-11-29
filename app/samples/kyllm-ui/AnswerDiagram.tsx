@@ -36,8 +36,25 @@ const SUBJECT = { fill: "#e3ecf5", stroke: "#86a9c8", ink: "#3d5f80" };
 
 type Tip = { x: number; y: number; title: string; text: string } | null;
 
-export function AnswerDiagram({ diagram }: { diagram: Diagram }) {
+/**
+ * `fit` crops the drawing to the columns it uses and caps it at 1.4x the
+ * chat's scale, so a diagram that uses one column sits centred in a wide
+ * card instead of leaving the other column empty. The blog sets it; the
+ * chat keeps the full grid.
+ */
+export function AnswerDiagram({ diagram, fit = false }: { diagram: Diagram; fit?: boolean }) {
   const { layout: L } = layout(diagram);
+  let x0 = 0, x1 = G.W;
+  if (fit) {
+    const spans: [number, number][] = [
+      ...[...L.parts.values()].map((b) => [b.x, b.x + b.w] as [number, number]),
+      ...[...L.groups.values()].map((b) => [b.x, b.x + b.w] as [number, number]),
+      ...L.wires.flatMap((w) => (w.label ? [[w.label.anchor === "middle" ? w.label.x - w.label.room / 2 : w.label.x, w.label.x + (w.label.anchor === "middle" ? w.label.room / 2 : w.label.room)] as [number, number]] : [])),
+    ];
+    x0 = Math.max(0, Math.min(...spans.map((sp) => sp[0])) - 2);
+    x1 = Math.min(G.W, Math.max(...spans.map((sp) => sp[1])) + 2);
+  }
+  const vw = x1 - x0;
   const [tip, setTip] = useState<Tip>(null);
   const arrow = `ah${useId().replace(/:/g, "")}`;
   const byId = new Map(diagram.parts.map((p) => [p.id, p]));
@@ -49,8 +66,8 @@ export function AnswerDiagram({ diagram }: { diagram: Diagram }) {
   return (
     <figure className={s.block} aria-label={summary}>
       <figcaption className={s.title}>{diagram.title}</figcaption>
-      <div className={s.stage}>
-        <svg viewBox={`0 -1 ${G.W} ${L.height + 2}`} className={s.svg} aria-hidden="true">
+      <div className={s.stage} style={fit ? { maxWidth: vw * 1.4, marginInline: "auto", width: "100%" } : undefined}>
+        <svg viewBox={`${x0} -1 ${vw} ${L.height + 2}`} className={s.svg} aria-hidden="true">
           <defs>
             <marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0L8 4L0 8z" fill="#a8a29e" />
@@ -98,7 +115,7 @@ export function AnswerDiagram({ diagram }: { diagram: Diagram }) {
           })}
         </svg>
         {tip ? (
-          <div className={s.tip} role="tooltip" style={{ left: `${(tip.x / G.W) * 100}%`, top: `${(tip.y / (L.height + 2)) * 100}%` }}>
+          <div className={s.tip} role="tooltip" style={{ left: `${((tip.x - x0) / vw) * 100}%`, top: `${(tip.y / (L.height + 2)) * 100}%` }}>
             <b>{tip.title}</b>
             <span>{tip.text}</span>
           </div>
