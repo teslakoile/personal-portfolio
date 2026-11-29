@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
+import type { EmbedProps } from "./registry";
 import s from "./embeds.module.css";
 
 /**
@@ -99,7 +100,7 @@ function snap(n: number) {
   return Math.abs(q - n) < 0.12 ? q : Math.round(n * 100) / 100;
 }
 
-export function Determinant({ props }: { props: Record<string, string> }) {
+export function Determinant({ props }: EmbedProps) {
   const start = PRESETS.find((p) => p.id === props.preset) ?? PRESETS[0];
   const [presetId, setPresetId] = useState<string>(start.id);
   const [t, setT] = useState(start.initial);

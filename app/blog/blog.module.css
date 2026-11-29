@@ -253,6 +253,11 @@
 .proseRow { padding: clamp(36px, 5vw, 56px) var(--gutter); }
 .proseRow > .prose { max-width: var(--read); margin-inline: auto; }
 .embedRow { background: var(--paper); }
+/* a wide image fills the frame row edge to edge; its caption keeps the gutter */
+.photoRow { padding: 0; }
+.photo { margin: 0; }
+.photo img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: cover; }
+.photo > figcaption { padding: 12px var(--gutter) 14px; font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); }
 
 /* ---------------------------- reading prose ------------------------- */
 .prose {
@@ -350,7 +355,9 @@
 
 .figure { margin: 1.8em 0 0; }
 .figure img, .prose img { display: block; width: 100%; height: auto; outline: 1px solid var(--line); outline-offset: -1px; }
-.figure figcaption, .embedCaption { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+.figure > figcaption, .embedCaption { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+.video { position: relative; aspect-ratio: 16 / 9; outline: 1px solid var(--line); outline-offset: -1px; background: var(--line); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .embedCaption { margin: 0; padding: 12px var(--gutter); border-top: 1px dashed var(--line); }
 
 /* inside the editor an embed breaks out of the reading column to the frame */
@@ -363,6 +370,9 @@
   border-block: 1px solid var(--line);
   background: var(--paper);
 }
+
+/* inside the editor a chart or diagram stays in the reading column, as on the post page */
+.figureEmbed { margin: 2.2em 0 1.4em; position: relative; }
 
 @media (max-width: 760px) {
   .shell { display: block; }

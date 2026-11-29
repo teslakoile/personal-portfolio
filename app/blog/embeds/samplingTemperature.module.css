@@ -1,0 +1,59 @@
+/* --- sampling temperature --- */
+/* Styles for SamplingTemperature.tsx on top of the shared embed classes in
+   embeds.module.css. Kept tokens are solid b3 bars, tokens cut by top-p are a
+   dashed outline at their chance before the cut, and the share of draws is a
+   thin ink line under each bar. */
+
+.prompt { margin: 0; font-size: 15px; color: var(--e-ink); }
+.blank {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px dashed var(--e-line-2);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--e-ink-3);
+}
+
+div.plot { display: grid; padding: 6px 0; touch-action: auto; }
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 52px 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.head { padding-block: 6px 8px; font-size: 12.5px; font-weight: 500; color: var(--e-ink-3); }
+.row { height: 34px; font-size: 13.5px; color: var(--e-ink); }
+.row + .row { border-top: 1px dashed var(--e-line); }
+.row[data-cut] { color: var(--e-ink-3); }
+.row[data-last] .token { font-weight: 600; }
+.num { text-align: right; }
+
+.token { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.track { position: relative; height: 16px; }
+.track i { position: absolute; left: 0; display: block; transition: width 0.18s ease; }
+.fill { top: 0; height: 12px; background: var(--e-b3); }
+.ghost { top: 0; height: 12px; box-sizing: border-box; border: 1px dashed var(--e-ink-3); }
+.share { bottom: 0; height: 2px; background: var(--e-ink); }
+
+.keyFill { background: var(--e-b3); }
+span > i.keyGhost { box-sizing: border-box; border: 1px dashed var(--e-ink-3); background: none; }
+.keyShare { background: var(--e-ink); }
+
+.caption { margin: 0; font-size: 11.5px; color: var(--e-ink-3); }
+
+.transport { display: flex; flex-wrap: wrap; gap: 6px; }
+.drawCount { margin: 10px 0 0; font-size: 12.5px; color: var(--e-ink-3); }
+
+@media (max-width: 760px) {
+  .head,
+  .row { grid-template-columns: 64px minmax(0, 1fr) 46px 38px; gap: 10px; padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track i { transition: none; }
+}

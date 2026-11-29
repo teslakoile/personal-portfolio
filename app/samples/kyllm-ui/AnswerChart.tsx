@@ -50,8 +50,8 @@ const CategoryTick = ({ x, y, payload, width, logos }: { x?: number; y?: number;
   const name = String(payload?.value ?? "");
   const logo = logos ? logoOf(name) : null;
   return (
-    // Recharts puts the tick 6px inside the axis column, so the box starts at the column's left edge (x 0), never past it
-    <foreignObject x={(x ?? 0) - width + 6} y={(y ?? 0) - 10} width={width - 10} height={20}>
+    // the box starts at the axis column's left edge; Recharts' tick x can put it 2px left of the SVG, which clipped the first letter
+    <foreignObject x={Math.max(0, (x ?? 0) - width + 6)} y={(y ?? 0) - 10} width={width - 10} height={20}>
       <div className={s.cat} title={name}>
         {logos ? (
           <span className={s.mark}>

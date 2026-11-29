@@ -1,0 +1,53 @@
+/* --- gradient descent --- */
+/* Marks: the loss curve in ink, the path of steps in b3, the current w as an
+   ink dot, and the slope at w dashed in ink-3. Coral stays on the controls. */
+
+.gridLine { stroke: var(--e-line); stroke-width: 1; }
+.axis { stroke: rgb(28 25 23 / 0.32); stroke-width: 1; }
+.tick { font: 400 12px var(--sans, system-ui, sans-serif); fill: var(--e-ink-3); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.axisName { font: 500 13px var(--sans, system-ui, sans-serif); fill: var(--e-ink-2); }
+
+.curve { fill: none; stroke: var(--e-ink); stroke-width: 2; stroke-linejoin: round; }
+.path { fill: none; stroke: var(--e-b3); stroke-width: 1.75; stroke-linejoin: round; }
+.visited { fill: var(--e-b3); stroke: var(--e-surface); stroke-width: 1.5; }
+.tangent { stroke: var(--e-ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.current { fill: var(--e-ink); stroke: var(--e-surface); stroke-width: 2.5; }
+.flag {
+  font: 500 13px var(--sans, system-ui, sans-serif);
+  fill: var(--e-ink-2);
+  paint-order: stroke;
+  stroke: var(--e-surface);
+  stroke-width: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.keyCurve { background: var(--e-ink); height: 2px !important; }
+.keyPath { background: var(--e-b3); }
+.keyCurrent { background: var(--e-ink); width: 8px !important; height: 8px !important; border-radius: 50%; }
+.keyTangent { height: 0 !important; border-top: 1.5px dashed var(--e-ink-2); }
+
+/* threshold marks under the slider */
+.scale { position: relative; height: 16px; margin: 4px 8px 0; font-size: 11.5px; color: var(--e-ink-3); }
+.scale span { position: absolute; top: 0; transform: translateX(-50%); }
+.scale span::before { content: ""; position: absolute; top: -4px; left: 50%; width: 1px; height: 4px; background: var(--e-line-2); }
+
+.controls { display: flex; gap: 6px; flex-wrap: wrap; }
+.controls button:disabled { color: var(--e-ink-3); cursor: default; box-shadow: inset 0 0 0 1px var(--e-line); transform: none; }
+
+.stripHead { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.strip { display: flex; align-items: flex-end; gap: 1px; height: 44px; }
+.strip i { flex: 1 1 0; min-width: 0; background: var(--e-raw); }
+.strip i[data-on] { background: var(--e-b3); }
+.stripNote { margin: 6px 0 0; font-size: 11.5px; color: var(--e-ink-3); }
+
+/* the plot scales to about half size on a phone, so its text scales up */
+@media (max-width: 760px) {
+  .tick { font-size: 20px; }
+  .axisName, .flag { font-size: 22px; }
+  .curve { stroke-width: 3; }
+  .path { stroke-width: 2.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button { transition: none; }
+}

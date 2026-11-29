@@ -1,0 +1,27 @@
+/* Photo galleries in a post. Photos keep the frame's hairline outline and
+   square corners; the carousel layout lives in coverflow.module.css. */
+
+.figure { margin: 1.8em 0 0; }
+.caption { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+/* ------------------------------ grid -------------------------------- */
+.grid { display: grid; gap: 8px; align-items: start; }
+.cell { min-width: 0; }
+.cellCaption { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.n1 .frame img { height: auto; }
+.n2 { grid-template-columns: repeat(2, 1fr); }
+.n3 { grid-template-columns: repeat(3, 1fr); }
+.n2 .frame,
+.n3 .frame { aspect-ratio: 4 / 5; }
+.n4 { grid-template-columns: repeat(2, 1fr); }
+.nMany { grid-template-columns: repeat(3, 1fr); }
+.n4 .frame,
+.nMany .frame { aspect-ratio: 1 / 1; }
