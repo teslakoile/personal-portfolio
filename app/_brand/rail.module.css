@@ -36,7 +36,7 @@
   opacity: 0; transform: scaleY(0.4); transition: opacity 0.18s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rail nav > a:not([aria-current]):hover::after { opacity: 0.35; transform: none; }
-.rail nav > a:not([aria-current]):hover > span { color: var(--ink-3); }
+.rail nav > a:not([aria-current]):hover > span { color: var(--ink-2); }
 .rail nav > a:active:not([aria-current]) { background: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
   .rail nav > a { transition: background 0.15s, color 0.15s, padding-left 0.2s cubic-bezier(0.22, 1, 0.36, 1); }

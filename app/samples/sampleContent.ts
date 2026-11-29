@@ -557,22 +557,41 @@ export const sample = {
   // engagement points, safe to edit.
   projects: [
     {
-      slug: "single-customer-view",
-      flagship: true,
-      featured: true,
-      title: "Single Customer View",
-      client: "A major Philippine bank",
-      period: "2024 to 2025",
+      slug: "document-intelligence",
+      title: "Enterprise Document Intelligence Platform",
+      client: "A large Singaporean investment holding company",
+      period: "2025 to Present",
       status: "In Production",
       oneLiner:
-        "A daily pipeline that tells a bank who its ~15 million records actually are.",
+        "Agent workflows that let investment officers query long-form documents at scale.",
       summary: [
-        "A year-long engagement with a major Philippine bank, partnering with C-suite leaders and business units to ship priority data products on Azure Databricks. The centerpiece is a daily Single Customer View pipeline consolidating ~15 million records from four enterprise systems into ~7 million unique customer keys used across 10+ business units.",
-        "Exact matching misses people. A probabilistic record-linkage engine built with Splink surfaced 748,000 candidate duplicate pairs the exact-match logic could not see, scored through a five-tier confidence framework validated at >99.9% accuracy, while pipeline runtime dropped from over 4 hours to under 1 hour.",
+        "Iterated on Snowflake Cortex AI agent workflows with the Knowledge Graph team so investment officers could extract data from long-form documents, run contextual queries, and analyze portfolios at scale.",
+        "Owned agent tooling, prompt engineering, evaluation, workflow tuning, and production incident triage across the document-intelligence stack, partnering with a ~15-person cross-functional team spanning frontend, backend, LLM workflows, MLOps, DevOps, and QA.",
       ],
-      stack: ["Azure Databricks", "PySpark", "SQL", "Splink", "Delta Lake"],
-      metrics: SCV_METRICS,
+      stack: ["Snowflake Cortex", "OpenAI API", "FastAPI", "Kubernetes"],
+      metrics: [
+        { value: "~15", label: "person cross-functional team" },
+      ],
       links: [] as ReadonlyArray<{ label: string; href: string }>,
+    },
+    {
+      slug: "mcp-databricks",
+      featured: true,
+      title: "ChatGPT-to-Databricks MCP Server",
+      client: "Thinking Machines · internal",
+      period: "2025",
+      status: "Proof of Concept",
+      oneLiner:
+        "An MCP server that lets a chat assistant query a governed lakehouse directly.",
+      summary: [
+        "A proof-of-concept integration connecting ChatGPT to Databricks through a Model Context Protocol server, the experiment behind the MCP spec's place in the resources list.",
+        "The PoC demonstrated a governed path from a conversational assistant to warehouse queries without another one-off API wrapper, and now feeds Kyle's talks on agentic workflows.",
+      ],
+      stack: ["Python", "MCP", "Databricks"],
+      metrics: [] as ReadonlyArray<{ value: string; label: string }>,
+      links: [
+        { label: "MCP Spec", href: "https://modelcontextprotocol.io/" },
+      ] as ReadonlyArray<{ label: string; href: string }>,
     },
     {
       slug: "investment-data-platform",
@@ -595,24 +614,6 @@ export const sample = {
       links: [] as ReadonlyArray<{ label: string; href: string }>,
     },
     {
-      slug: "document-intelligence",
-      title: "Enterprise Document Intelligence Platform",
-      client: "A large Singaporean investment holding company",
-      period: "2025 to Present",
-      status: "In Production",
-      oneLiner:
-        "Agent workflows that let investment officers query long-form documents at scale.",
-      summary: [
-        "Iterated on Snowflake Cortex AI agent workflows with the Knowledge Graph team so investment officers could extract data from long-form documents, run contextual queries, and analyze portfolios at scale.",
-        "Owned agent tooling, prompt engineering, evaluation, workflow tuning, and production incident triage across the document-intelligence stack, partnering with a ~15-person cross-functional team spanning frontend, backend, LLM workflows, MLOps, DevOps, and QA.",
-      ],
-      stack: ["Snowflake Cortex", "OpenAI API", "FastAPI", "Kubernetes"],
-      metrics: [
-        { value: "~15", label: "person cross-functional team" },
-      ],
-      links: [] as ReadonlyArray<{ label: string; href: string }>,
-    },
-    {
       slug: "student-at-risk",
       title: "Student-at-Risk Prediction Platform",
       client: "A Philippine education enterprise",
@@ -631,23 +632,22 @@ export const sample = {
       links: [] as ReadonlyArray<{ label: string; href: string }>,
     },
     {
-      slug: "mcp-databricks",
+      slug: "single-customer-view",
+      flagship: true,
       featured: true,
-      title: "ChatGPT-to-Databricks MCP Server",
-      client: "Thinking Machines · internal",
-      period: "2025",
-      status: "Proof of Concept",
+      title: "Single Customer View",
+      client: "A major Philippine bank",
+      period: "2024 to 2025",
+      status: "In Production",
       oneLiner:
-        "An MCP server that lets a chat assistant query a governed lakehouse directly.",
+        "A daily pipeline that tells a bank who its ~15 million records actually are.",
       summary: [
-        "A proof-of-concept integration connecting ChatGPT to Databricks through a Model Context Protocol server, the experiment behind the MCP spec's place in the resources list.",
-        "The PoC demonstrated a governed path from a conversational assistant to warehouse queries without another one-off API wrapper, and now feeds Kyle's talks on agentic workflows.",
+        "A year-long engagement with a major Philippine bank, partnering with C-suite leaders and business units to ship priority data products on Azure Databricks. The centerpiece is a daily Single Customer View pipeline consolidating ~15 million records from four enterprise systems into ~7 million unique customer keys used across 10+ business units.",
+        "Exact matching misses people. A probabilistic record-linkage engine built with Splink surfaced 748,000 candidate duplicate pairs the exact-match logic could not see, scored through a five-tier confidence framework validated at >99.9% accuracy, while pipeline runtime dropped from over 4 hours to under 1 hour.",
       ],
-      stack: ["Python", "MCP", "Databricks"],
-      metrics: [] as ReadonlyArray<{ value: string; label: string }>,
-      links: [
-        { label: "MCP Spec", href: "https://modelcontextprotocol.io/" },
-      ] as ReadonlyArray<{ label: string; href: string }>,
+      stack: ["Azure Databricks", "PySpark", "SQL", "Splink", "Delta Lake"],
+      metrics: SCV_METRICS,
+      links: [] as ReadonlyArray<{ label: string; href: string }>,
     },
     {
       slug: "aicomprehend",
