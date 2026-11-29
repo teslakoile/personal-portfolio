@@ -337,7 +337,8 @@
   color: var(--ink-2);
   text-decoration: none;
 }
-.navItem span { width: 22px; font-size: 11.5px; color: var(--ink-4); }
+/* the section numbers: ink-3 is 4.6:1 on paper; ink-4 was 1.8:1 (audit 2026-11-27) */
+.navItem span { width: 22px; font-size: 11.5px; color: var(--ink-3); }
 .navItem:hover { color: var(--ink); }
 .navActive { color: var(--ink); font-weight: 500; }
 .navActive span { color: var(--coral); }
