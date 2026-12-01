@@ -1,0 +1,2 @@
+/* the chevron and verbs line keeps its own styles; this only sizes it */
+.verbs { display: inline-flex; font-size: 15px; color: var(--coral); }

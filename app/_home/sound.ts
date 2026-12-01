@@ -256,3 +256,9 @@ export function flipSound(toBack = true) {
   swish(toBack ? 700 : 2600, toBack ? 2600 : 700, 0.3, 0.05);
   setTimeout(() => blip(toBack ? 560 : 440, 0.09, 0.03, "sine", toBack ? 760 : 320), 240);
 }
+
+/** One tone, for sounds tuned outside this file (the /projects loader).
+    Follows the sound switch like the rest. */
+export function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", glideTo?: number) {
+  blip(freq, dur, vol, type, glideTo);
+}

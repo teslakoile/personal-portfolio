@@ -1,0 +1,69 @@
+/* The other /projects layout options (A, B, D) and the options index. The
+   shared rules and option C, which shipped, are in app/projects/projects.module.css. */
+
+/* ------------------------ A: case studies ------------------------ */
+.caseRow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); margin-left: -1px; }
+.caseRow > * { min-width: 0; border-left: 1px solid var(--line); }
+.caseCover { padding: 28px 28px 28px var(--gutter); }
+.caseBody { padding: 32px 36px 34px; }
+.caseBody .idx { display: block; margin-bottom: 14px; }
+.caseRow[data-flip] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.caseRow[data-flip] .caseCover { order: 2; padding: 28px var(--gutter) 28px 28px; }
+.caseRow[data-flip] .caseBody { padding-left: var(--gutter); }
+
+/* -------------------- B: index with a preview -------------------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 460px; margin-left: -1px; }
+.split > * { min-width: 0; border-left: 1px solid var(--line); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li + li { border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 34px 44px minmax(0, 1fr); align-items: center; gap: 4px 16px; width: 100%; padding: 22px 28px 22px var(--gutter); border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background 0.15s ease; }
+.item:hover { background: var(--sunk); }
+.item[aria-current="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--coral); }
+.item .idx { color: var(--ink-4); }
+.item[aria-current="true"] .idx { color: var(--coral); }
+.itemTitle { font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
+.itemAbout { grid-column: 3; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+.panel { position: sticky; top: 60px; align-self: start; padding: 28px var(--gutter) 34px 28px; }
+.panelBody { margin-top: 20px; }
+.inlineDetail { display: none; }
+
+/* -------------------- D: products + client work ------------------ */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-left: -1px; }
+.trio > * { min-width: 0; padding: 24px 26px 28px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: -1px; }
+.trio > :nth-child(3n + 1) { padding-left: var(--gutter); }
+.trio .cover { margin-bottom: 16px; }
+.trio .prose { margin-top: 10px; }
+.trio .prose p { font-size: 14.5px; }
+.ledger { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ledgerRow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 260px; gap: 8px 32px; padding: 24px var(--gutter); }
+.ledgerRow + .ledgerRow { border-top: 1px solid var(--line); }
+.ledgerWhen { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+.ledgerWhen b { display: block; font-weight: 500; color: var(--ink-2); }
+.ledgerMain h3 { margin: 0 0 4px; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.ledgerMain p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.ledgerClient { margin: 0 0 8px !important; font-size: 13px !important; color: var(--ink-3) !important; }
+.metrics { display: grid; gap: 10px; margin: 0; align-content: start; }
+.metrics div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: baseline; }
+.metrics dd { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.metrics dt { font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+
+/* ------------------------- options index ------------------------- */
+.optList { margin: 0; padding: 0; list-style: none; }
+.optList li + li { border-top: 1px solid var(--line); }
+.opt { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 18px; align-items: baseline; padding: 26px var(--gutter); color: inherit; text-decoration: none; }
+.opt:hover { background: var(--sunk); }
+.opt b { font-size: 19px; font-weight: 500; letter-spacing: -0.015em; }
+.opt p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); max-width: 64ch; }
+.opt span:last-child { font-size: 14px; color: var(--coral); }
+
+/* ----------------------------- phone ----------------------------- */
+@media (max-width: 860px) {
+  .caseRow, .caseRow[data-flip], .split, .trio { grid-template-columns: minmax(0, 1fr); }
+  .caseRow[data-flip] .caseCover { order: 0; }
+  .caseCover, .caseRow[data-flip] .caseCover { padding: 24px var(--gutter) 0; }
+  .caseBody, .caseRow[data-flip] .caseBody { padding: 22px var(--gutter) 30px; }
+  .trio > * { padding-left: var(--gutter) !important; padding-right: var(--gutter); }
+  .panel { display: none; }
+  .item[aria-current="true"] + .inlineDetail { display: block; padding: 0 var(--gutter) 26px; background: var(--surface); }
+  .ledgerRow { grid-template-columns: minmax(0, 1fr); }
+}

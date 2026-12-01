@@ -82,7 +82,7 @@ function Mark({ p }: { p: Project }) {
 
    The fallback set's sources are local only (output/, gitignored). */
 type Piece = { file: string; /** the same feature drawn for a narrow tile */ narrow?: string; /** the image carries its own corners; "wide" when only the wide drawing does */ flat?: boolean | "wide" };
-type Cover = { ground: string; tone: string; w: number; wn: number; pieces: Piece[] };
+export type Cover = { ground: string; tone: string; w: number; wn: number; pieces: Piece[] };
 const COVERS: Record<string, Cover> = {
   Zervo: { ground: "zervo", tone: "#5a9cf0", w: 54, wn: 78, pieces: [{ file: "zervo-ai", narrow: "zervo-ai-short" }] },
   VSenses: { ground: "vsenses", tone: "#ee8b55", w: 72, wn: 84, pieces: [{ file: "vsenses-grid" }] },
@@ -92,7 +92,7 @@ const COVERS: Record<string, Cover> = {
   "huly-cli": { ground: "huly-cli", tone: "#f39a3a", w: 56, wn: 58, pieces: [{ file: "huly-terminal" }] },
 };
 
-const COVERS_REDESIGN: Record<string, Cover> = {
+export const COVERS_REDESIGN: Record<string, Cover> = {
   Zervo: { ground: "zervo", tone: "#5a9cf0", w: 58, wn: 81, pieces: [{ file: "r-zervo", narrow: "r-zervo-n" }] },
   VSenses: { ground: "vsenses", tone: "#ee8b55", w: 76, wn: 79, pieces: [{ file: "r-vsenses", narrow: "r-vsenses-n" }] },
   Wishlist: { ground: "wishlist", tone: "#7fb99a", w: 72, wn: 79, pieces: [{ file: "r-wishlist", narrow: "r-wishlist-n" }] },
