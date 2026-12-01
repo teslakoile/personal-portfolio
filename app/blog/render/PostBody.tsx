@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { getEmbed } from "../embeds/registry";
+import { Gallery } from "./Gallery";
+import { Embed } from "../embeds/Embed";
+import { parseVideoUrl, VIDEO_IFRAME_ALLOW } from "../lib/video";
 import { docText, slugify, type DocNode } from "../lib/types";
 import { Row } from "../../_brand/kit";
 import b from "../blog.module.css";
@@ -77,11 +80,38 @@ function Node({ node }: { node: DocNode }): ReactNode {
     case "image": {
       const src = String(a.src ?? "");
       if (!SAFE_HREF.test(src)) return null;
-      const caption = a.title ? String(a.title) : null;
+      const caption = a.caption ? String(a.caption) : a.title ? String(a.title) : null;
       return (
-        <figure className={b.figure}>
+        <figure className={a.size === "wide" ? b.photo : b.figure}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={String(a.alt ?? "")} loading="lazy" />
+          {caption ? <figcaption>{caption}</figcaption> : null}
+        </figure>
+      );
+    }
+    case "gallery": {
+      const images = (Array.isArray(a.images) ? a.images : [])
+        .map((im) => im as Record<string, unknown>)
+        .filter((im) => SAFE_HREF.test(String(im.src ?? "")))
+        .map((im) => ({ src: String(im.src), alt: String(im.alt ?? ""), caption: im.caption ? String(im.caption) : undefined }));
+      return <Gallery layout={a.layout === "carousel" ? "carousel" : "grid"} images={images} caption={a.caption ? String(a.caption) : undefined} />;
+    }
+    case "video": {
+      const video = parseVideoUrl(String(a.url ?? ""));
+      if (!video) return null;
+      const caption = a.caption ? String(a.caption) : null;
+      return (
+        <figure className={b.figure}>
+          <div className={b.video}>
+            <iframe
+              src={video.src}
+              title={caption ?? `${video.provider} video`}
+              allow={VIDEO_IFRAME_ALLOW}
+              referrerPolicy="strict-origin-when-cross-origin"
+              loading="lazy"
+              allowFullScreen
+            />
+          </div>
           {caption ? <figcaption>{caption}</figcaption> : null}
         </figure>
       );
@@ -89,13 +119,12 @@ function Node({ node }: { node: DocNode }): ReactNode {
     case "embed": {
       const def = getEmbed(String(a.kind ?? ""));
       if (!def) return null;
-      const Comp = def.component;
       const props = { ...def.defaults, ...((a.props as Record<string, string>) ?? {}) };
       const caption = a.caption ? String(a.caption) : null;
       return (
-        <figure style={{ margin: 0 }}>
-          <Comp props={props} />
-          {caption ? <figcaption className={b.embedCaption}>{caption}</figcaption> : null}
+        <figure className={def.group === "Figures" ? b.figure : undefined} style={def.group === "Figures" ? undefined : { margin: 0 }}>
+          <Embed kind={def.kind} props={props} />
+          {caption ? <figcaption className={def.group === "Figures" ? undefined : b.embedCaption}>{caption}</figcaption> : null}
         </figure>
       );
     }
@@ -112,7 +141,13 @@ function Node({ node }: { node: DocNode }): ReactNode {
 export function PostBody({ doc }: { doc: DocNode }) {
   const groups: { embed: boolean; nodes: DocNode[] }[] = [];
   for (const node of doc.content ?? []) {
-    const embed = node.type === "embed";
+    // charts, diagrams, and column images sit in the reading column; interactive
+    // embeds and wide images get a full-width row
+    const embed =
+      (node.type === "embed" && getEmbed(String(node.attrs?.kind ?? ""))?.group !== "Figures") ||
+      (node.type === "image" && node.attrs?.size === "wide") ||
+      // a carousel needs the full row for the photos on either side of the current one
+      (node.type === "gallery" && node.attrs?.layout === "carousel" && Array.isArray(node.attrs?.images) && node.attrs.images.length > 1);
     const last = groups[groups.length - 1];
     if (!embed && last && !last.embed) last.nodes.push(node);
     else groups.push({ embed, nodes: [node] });
@@ -123,7 +158,7 @@ export function PostBody({ doc }: { doc: DocNode }) {
       {groups.map((g, i) => {
         if (g.embed) {
           return (
-            <Row key={i} className={b.embedRow}>
+            <Row key={i} className={g.nodes[0].type === "embed" ? b.embedRow : b.photoRow}>
               <Node node={g.nodes[0]} />
             </Row>
           );

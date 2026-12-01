@@ -1,0 +1,58 @@
+/* --- threshold explorer --- */
+/* Reads the --e-* tokens that s.shell (embeds.module.css) sets. Human pass is
+   b2, human fail is b4 (b1 sits too close to the coral handle); a dot is
+   filled when the judge passes it and hollow when it fails it. */
+
+div.plotCell { align-content: start; }
+.svg { touch-action: none; cursor: ew-resize; }
+.svg[data-dragging] { cursor: grabbing; }
+
+.passZone { fill: var(--e-sunk); }
+.zoneLabel { font: 500 12px var(--sans, system-ui, sans-serif); fill: var(--e-ink-3); pointer-events: none; }
+.rowLabel { font: 500 13px var(--sans, system-ui, sans-serif); fill: var(--e-ink-2); pointer-events: none; }
+.tick { font: 400 11.5px var(--sans, system-ui, sans-serif); fill: var(--e-ink-3); font-variant-numeric: tabular-nums; pointer-events: none; }
+.rowRule { stroke: var(--e-line); stroke-width: 1; stroke-dasharray: 3 4; }
+.axis { stroke: rgb(28 25 23 / 0.32); stroke-width: 1; fill: none; }
+
+.dot { stroke-width: 2; transition: fill 0.15s ease; }
+.dot[data-human="pass"] { stroke: var(--e-b2); }
+.dot[data-human="fail"] { stroke: var(--e-b4); }
+.dot[data-human="pass"][data-judge="pass"] { fill: var(--e-b2); }
+.dot[data-human="fail"][data-judge="pass"] { fill: var(--e-b4); }
+.dot[data-judge="fail"] { fill: var(--e-surface); }
+.miss { fill: none; stroke: var(--e-ink-2); stroke-width: 1.25; stroke-dasharray: 2.5 2.5; }
+
+.line { stroke: var(--e-coral); stroke-width: 2; }
+.handle { pointer-events: none; }
+
+.keyPass { background: var(--e-b2); }
+.keyFail { background: var(--e-b4); }
+.keyHollow { box-sizing: border-box; border: 1.5px solid var(--e-ink-3); background: var(--e-surface); }
+.keyMiss { box-sizing: border-box; border: 1.25px dashed var(--e-ink-2); }
+
+/* precision and recall, side by side */
+.rates { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px dashed var(--e-line); }
+.rates > div { display: grid; gap: 6px; align-content: start; padding: 16px 12px 16px 24px; }
+.rates > div + div { border-left: 1px dashed var(--e-line); padding-left: 16px; }
+.rate { font-size: 26px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.meter { display: block; height: 6px; background: var(--e-raw); }
+.meter i { display: block; height: 100%; background: var(--e-b3); transition: width 0.15s ease; }
+
+.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+.matrix caption { text-align: left; margin-bottom: 8px; }
+.matrix th { font-size: 12px; font-weight: 500; color: var(--e-ink-3); text-align: left; padding: 4px 6px; white-space: nowrap; }
+.matrix thead th { text-align: center; }
+.matrix td { padding: 8px 6px; text-align: center; font-size: 20px; font-weight: 500; line-height: 1.1; color: var(--e-ink); background: var(--e-surface); box-shadow: inset 0 0 0 1px var(--e-line); }
+.matrix td[data-wrong] { background: color-mix(in srgb, var(--e-b4) 14%, var(--e-surface)); }
+.matrix thead td { background: none; box-shadow: none; }
+.matrix td span { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--e-ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot, .meter i { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .rowLabel, .zoneLabel, .tick { font-size: 19px; }
+  .dot { r: 7px; }
+  .miss { r: 9.5px; }
+}

@@ -1,0 +1,62 @@
+/* --- context packer --- */
+/* Styles for ContextPacker.tsx on top of the shared embed classes in
+   embeds.module.css. Fixed pieces are raw (baseline), packed chunks b3, the
+   output reserve b4; dropped chunks are a dashed outline with no fill. */
+
+.plotCell { align-content: start; }
+
+.windowHead,
+.rankHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+.rankHead { margin-top: 10px; }
+
+.plot { overflow: hidden; }
+.barSvg { display: block; width: 100%; height: 56px; }
+
+.fixed { fill: var(--e-raw); }
+.chunk { fill: var(--e-b3); }
+.free { fill: var(--e-surface); }
+.reserve { fill: color-mix(in srgb, var(--e-b4) 70%, white); }
+.ghost { fill: none; stroke: var(--e-ink-2); stroke-width: 1.25; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.rules { stroke: var(--e-surface); stroke-width: 1; fill: none; }
+
+/* a bracket under the bar over the space the fixed pieces leave */
+.span { position: relative; height: 10px; margin-top: -8px; }
+.bracket {
+  position: absolute;
+  top: 0;
+  height: 8px;
+  border: 1.25px solid var(--e-ink-2);
+  border-top: 0;
+  transition: left 0.2s ease, width 0.2s ease;
+}
+
+.ranks { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.rank {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--e-ink);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rank[data-state="packed"] { background: var(--e-b3); }
+.rank[data-state="dropped"] { color: var(--e-ink-3); border: 1px dashed var(--e-ink-3); background: var(--e-surface); }
+
+.keyFixed { background: var(--e-raw); }
+.keyChunk { background: var(--e-b3); }
+.keyReserve { background: color-mix(in srgb, var(--e-b4) 70%, white); }
+.keyFree { background: var(--e-surface); box-shadow: inset 0 0 0 1px var(--e-line-2); }
+.plotCell i.keyBracket { height: 5px; border: 1.25px solid var(--e-ink-2); border-top: 0; }
+.plotCell i.keyGhost { border: 1px dashed var(--e-ink-3); }
+
+.ledger { display: grid; gap: 4px; font-size: 13px; color: var(--e-ink-2); }
+.ledger > div { display: flex; justify-content: space-between; gap: 12px; }
+.ledger dt { margin: 0; }
+.ledger dd { margin: 0; color: var(--e-ink); }
+.ledgerTotal { margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--e-line); font-weight: 500; }
+.ledgerTotal dt { color: var(--e-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bracket, .rank { transition: none; }
+}

@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { getEmbed } from "../embeds/registry";
+import { Embed } from "../embeds/Embed";
 import b from "../blog.module.css";
 import e from "./editor.module.css";
 
@@ -21,19 +23,42 @@ declare module "@tiptap/core" {
   }
 }
 
+function jsonError(text: string): string | null {
+  try {
+    JSON.parse(text);
+    return null;
+  } catch (err) {
+    return `Not valid JSON yet: ${(err as Error).message}`;
+  }
+}
+
 function EmbedView({ node, updateAttributes, deleteNode, selected }: ReactNodeViewProps) {
   const kind = String(node.attrs.kind);
   const def = getEmbed(kind);
   const props = { ...(def?.defaults ?? {}), ...((node.attrs.props as Record<string, string>) ?? {}) };
+  const jsonField = def?.fields.find((f) => f.type === "json");
+  // the spec being edited, or null while the text box is closed
+  const [draft, setDraft] = useState<string | null>(null);
+  const draftError = draft === null ? null : jsonError(draft);
+  const apply = () => {
+    if (!jsonField || draft === null || draftError) return;
+    updateAttributes({ props: { ...props, [jsonField.key]: draft } });
+  };
 
   return (
-    <NodeViewWrapper className={b.embed} data-selected={selected || undefined}>
+    <NodeViewWrapper className={def?.group === "Figures" ? b.figureEmbed : b.embed} data-selected={selected || undefined}>
       <div className={e.embedFrame} data-selected={selected || undefined}>
         <div className={e.embedBar} contentEditable={false}>
           <span className={e.embedGrip} data-drag-handle aria-label="Drag to move">⠿</span>
           <span className={e.embedName}>{def?.label ?? `Unknown embed "${kind}"`}</span>
           <span className={e.embedSpacer} />
-          {def?.fields.map((f) => (
+          {jsonField ? (
+            <button type="button" className={e.embedRemove} data-embed-control
+              onClick={() => setDraft(draft === null ? (props[jsonField.key] ?? "") : null)}>
+              {draft === null ? `Edit ${jsonField.label}` : `Close ${jsonField.label}`}
+            </button>
+          ) : null}
+          {def?.fields.map((f) => f.type === "json" ? null : (
             <label key={f.key} className={e.embedField} data-embed-control>
               <span>{f.label}</span>
               <select
@@ -51,11 +76,31 @@ function EmbedView({ node, updateAttributes, deleteNode, selected }: ReactNodeVi
           </button>
         </div>
         <div data-embed-body contentEditable={false}>
-          {def ? <def.component key={JSON.stringify(props)} props={props} /> : null}
+          {def ? <Embed key={JSON.stringify(props)} kind={def.kind} props={props} /> : null}
         </div>
       </div>
+      {jsonField && draft !== null ? (
+        <div className={e.specEditor} data-embed-control contentEditable={false}>
+          <textarea
+            value={draft}
+            spellCheck={false}
+            aria-label={`${def?.label} ${jsonField.label}`}
+            onChange={(ev) => setDraft(ev.target.value)}
+            onKeyDown={(ev) => {
+              if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") apply();
+            }}
+            rows={Math.min(24, Math.max(8, draft.split("\n").length + 1))}
+          />
+          <div className={e.specActions}>
+            <span>{draftError ?? "Cmd+Enter applies"}</span>
+            <button type="button" className={b.btn} disabled={!!draftError || draft === props[jsonField.key]} onClick={apply}>
+              Apply
+            </button>
+          </div>
+        </div>
+      ) : null}
       <input
-        className={e.embedCaption}
+        className={def?.group === "Figures" ? e.imageCaption : e.embedCaption}
         data-embed-control
         value={String(node.attrs.caption ?? "")}
         placeholder="Add a caption (optional)"

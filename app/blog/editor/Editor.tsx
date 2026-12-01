@@ -6,10 +6,12 @@ import { EditorContent, useEditor, useEditorState, type Editor as TEditor } from
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { Placeholder } from "@tiptap/extensions";
-import Image from "@tiptap/extension-image";
 import type { EditorView } from "@tiptap/pm/view";
 import { Row } from "../../_brand/kit";
 import { EmbedNode } from "./EmbedNode";
+import { ImageNode } from "./ImageNode";
+import { VideoNode } from "./VideoNode";
+import { GalleryNode, setGalleryUpload } from "./GalleryNode";
 import { EMBEDS } from "../embeds/registry";
 import { deletePost, renamePost, savePost, setStatus, uploadImage } from "../actions";
 import type { PostFile, PostStatus } from "../lib/types";
@@ -29,7 +31,7 @@ type SlashItem = {
   label: string;
   icon: string;
   hint: string;
-  group: "Blocks" | "Interactive";
+  group: "Blocks" | "Interactive" | "Figures";
   run: (editor: TEditor, ctx: { pickImage: () => void }) => void;
 };
 
@@ -42,12 +44,14 @@ const ALL_ITEMS: SlashItem[] = [
   { id: "code", icon: "{ }", label: "Code Block", hint: "``` then space", group: "Blocks", run: (ed) => ed.chain().focus().toggleCodeBlock().run() },
   { id: "hr", icon: "···", label: "Divider", hint: "--- on a new line", group: "Blocks", run: (ed) => ed.chain().focus().setHorizontalRule().run() },
   { id: "image", icon: "img", label: "Image", hint: "Upload, paste, or drop", group: "Blocks", run: (_ed, ctx) => ctx.pickImage() },
+  { id: "gallery", icon: "gal", label: "Gallery", hint: "Photo grid or carousel", group: "Blocks", run: (ed) => ed.chain().focus().insertGallery().run() },
+  { id: "video", icon: "vid", label: "Video", hint: "YouTube or Vimeo link", group: "Blocks", run: (ed) => ed.chain().focus().insertVideo().run() },
   ...EMBEDS.map<SlashItem>((def) => ({
     id: `embed-${def.kind}`,
     label: def.label,
     icon: def.icon,
     hint: def.description,
-    group: "Interactive",
+    group: def.group,
     run: (ed) => ed.chain().focus().insertEmbed(def.kind).run(),
   })),
 ];
@@ -191,7 +195,9 @@ export function Editor({ slug: initialSlug, initial }: { slug: string; initial: 
               : "Press / for blocks",
         showOnlyCurrent: true,
       }),
-      Image.configure({ inline: false }),
+      ImageNode,
+      VideoNode,
+      GalleryNode,
       EmbedNode,
     ],
     content: initial.doc,
@@ -246,6 +252,10 @@ export function Editor({ slug: initialSlug, initial }: { slug: string; initial: 
     },
     onUpdate: () => markDirty(),
   });
+  // gallery blocks upload photos through the editor's own upload
+  useEffect(() => {
+    if (editor) setGalleryUpload(editor, upload);
+  }, [editor, upload]);
 
   useEffect(() => {
     editorRef.current = editor;
@@ -303,8 +313,13 @@ export function Editor({ slug: initialSlug, initial }: { slug: string; initial: 
     },
   });
 
+  // within each group, labels that start with the query come first, so "/vid" picks Video over Divider
+  const slashRank = (it: SlashItem) =>
+    ({ Blocks: 0, Figures: 2, Interactive: 4 }[it.group]) + (slash?.query && !it.label.toLowerCase().startsWith(slash.query) ? 1 : 0);
   const slashItems = slash
-    ? ALL_ITEMS.filter((it) => !slash.query || `${it.label} ${it.id}`.toLowerCase().includes(slash.query))
+    ? ALL_ITEMS.filter((it) => !slash.query || `${it.label} ${it.id}`.toLowerCase().includes(slash.query)).sort(
+        (x, y) => slashRank(x) - slashRank(y),
+      )
     : [];
   const ui = slash && slashUi.from === slash.from ? slashUi : { from: slash?.from ?? -1, index: 0, dismissed: false };
   const slashOpen = !!slash && !ui.dismissed && slashItems.length > 0;
@@ -637,7 +652,7 @@ export function Editor({ slug: initialSlug, initial }: { slug: string; initial: 
                   options={{ placement: "top", offset: 8 }}
                   shouldShow={({ editor: ed, state }) => {
                     const { empty } = state.selection;
-                    if (empty || ed.isActive("codeBlock") || ed.isActive("image") || ed.isActive("embed")) {
+                    if (empty || ed.isActive("codeBlock") || ed.isActive("image") || ed.isActive("embed") || ed.isActive("video") || ed.isActive("gallery")) {
                       return false;
                     }
                     return ed.isFocused || linkOpen;
@@ -736,7 +751,7 @@ export function Editor({ slug: initialSlug, initial }: { slug: string; initial: 
 
             {slashOpen && slash ? (
               <div className={e.slash} style={{ top: slash.top, left: slash.left }} role="listbox" aria-label="Insert a block">
-                {(["Blocks", "Interactive"] as const).map((group) => {
+                {(["Blocks", "Figures", "Interactive"] as const).map((group) => {
                   const inGroup = slashItems.filter((it) => it.group === group);
                   if (!inGroup.length) return null;
                   return (

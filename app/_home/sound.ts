@@ -207,6 +207,56 @@ export function answerSound(ok = true) {
   setTimeout(() => blip(b, 0.18, 0.022, "sine"), 90);
 }
 
+/** A band of filtered noise that sweeps from one pitch to another: air
+    moving, for things that turn or slide. */
+function swish(from: number, to: number, dur: number, vol: number) {
+  if (!soundEnabled()) return;
+  const a = ac();
+  if (!a) return;
+  const play = (a: AudioContext) => {
+    const t = a.currentTime;
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const band = a.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = 1.4;
+    band.frequency.setValueAtTime(from, t);
+    band.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const gain = a.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(band).connect(gain).connect(a.destination);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  };
+  // like blip(): play now, or wait briefly for a context the browser is still holding back
+  if (a.state === "running") {
+    play(a);
+    return;
+  }
+  waiting.push({ at: performance.now(), play });
+  if (waiting.length > 8) waiting.shift();
+}
+
+/** Coverflow: a photo passing the centre, a short detent click with a soft
+    body under it. `rate` nudges the pitch so a run of steps doesn't drone. */
+export function flowTick(rate = 1) {
+  blip(1300 * rate, 0.028, 0.026, "triangle", 950 * rate);
+  blip(190, 0.045, 0.018, "sine", 130);
+}
+
+/** Coverflow: the centre photo turning over. A rising swish when it turns to
+    its back, a falling one when it turns to the front, and a soft landing. */
+export function flipSound(toBack = true) {
+  swish(toBack ? 700 : 2600, toBack ? 2600 : 700, 0.3, 0.05);
+  setTimeout(() => blip(toBack ? 560 : 440, 0.09, 0.03, "sine", toBack ? 760 : 320), 240);
+}
+
 /** One tone, for sounds tuned outside this file (the /projects loader).
     Follows the sound switch like the rest. */
 export function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", glideTo?: number) {
