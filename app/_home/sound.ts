@@ -206,3 +206,9 @@ export function answerSound(ok = true) {
   blip(a, 0.12, 0.022, "sine");
   setTimeout(() => blip(b, 0.18, 0.022, "sine"), 90);
 }
+
+/** One tone, for sounds tuned outside this file (the /projects loader).
+    Follows the sound switch like the rest. */
+export function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", glideTo?: number) {
+  blip(freq, dur, vol, type, glideTo);
+}
