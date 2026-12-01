@@ -67,6 +67,9 @@
 /* one type setting for the whole loading line, wherever it sits (buttons
    included): Geist 400 at 15px, tabular digits so the seconds never jitter */
 .loading {
+  /* the line carries its own curve: outside this page --ease is unset, and
+     an unset var() drops the word swap's animations, so both words show */
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   display: inline-grid;
   gap: 6px;
   justify-items: start;
