@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { BrandRoot, Button } from "../kit";
 import { sectionEnabled } from "../../flags";
+import { KyllmLive } from "../../samples/kyllm-ui/rig/KyllmLive";
+import { RailSound } from "../RailSound";
+import { UiSound } from "../UiSound";
+import { Cursor } from "../Cursor";
+import { MotionRoot } from "../MotionRoot";
+import b from "../brand.module.css";
 import s from "./notFound.module.css";
 
 /**
  * The 404 page and its options. app/not-found.tsx renders NOT_FOUND_VARIANT;
- * /samples/not-found/<variant> renders each one full page. Server-rendered,
- * no client JavaScript and no call to the KYLLM backend, so dead links and
- * scanners cost nothing.
+ * /samples/not-found/<variant> renders each one full page. No call to the
+ * KYLLM backend, so dead links and scanners cost nothing. The centre variant
+ * shows a live KYLLM over the title (moping on a loop, boopable but never
+ * cheered up, with the site's sounds), the site's drawn cursor and click burst, and uses the landing page's wordmark and sound switch.
  */
 
 export type NotFoundVariant = "centre" | "rows";
@@ -28,28 +35,23 @@ function destinations(): Dest[] {
 function TopBar() {
   return (
     <header className={s.bar}>
-      <Link href="/" className={s.name}>
+      <Link href="/" className={b.wordmark}>
         Kyle Naranjo
       </Link>
+      <RailSound icon />
     </header>
   );
 }
 
 function Centre() {
-  const projects = sectionEnabled("projects");
   return (
     <main className={s.centre}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.mascot} src="/kyllm/motion/kyllm-sorry.webp" alt="" width={96} height={96} />
+      <span className={s.mascot}>
+        <KyllmLive mood="sorry" sorry="mope" size={96} touch glum />
+      </span>
       <h1 className={s.title}>Page Not Found</h1>
-      <p className={s.body}>The link may be out of date, or the page may have moved.</p>
       <div className={s.actions}>
         <Button href="/">Back to Home</Button>
-        {projects ? (
-          <Button href="/projects" variant="secondary">
-            View Projects
-          </Button>
-        ) : null}
       </div>
     </main>
   );
@@ -86,8 +88,12 @@ function Rows() {
 export function NotFoundView({ variant = NOT_FOUND_VARIANT }: { variant?: NotFoundVariant }) {
   return (
     <BrandRoot className={s.page}>
-      <TopBar />
-      {variant === "rows" ? <Rows /> : <Centre />}
+      <MotionRoot>
+        <Cursor />
+        <UiSound />
+        <TopBar />
+        {variant === "rows" ? <Rows /> : <Centre />}
+      </MotionRoot>
     </BrandRoot>
   );
 }
