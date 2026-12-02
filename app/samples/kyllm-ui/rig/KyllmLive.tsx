@@ -66,8 +66,8 @@ import l from "./live.module.css";
 export type Mood = "idle" | "typing" | "working" | "answered" | "sorry" | "hover";
 /** How "working" shows: pondering glances beside three rising dots, eyes circling, or the leaf ticking. */
 export type WorkStyle = "ponder" | "orbit" | "leaf";
-/** How "sorry" shows: a sigh, a head shake, shrinking back sheepishly, or an apologetic bow. Ears never change. */
-export type SorryStyle = "sigh" | "shake" | "shrink" | "bow";
+/** How "sorry" shows: a sigh, a head shake, shrinking back sheepishly, an apologetic bow, or moping (the 404 page). Ears never change. */
+export type SorryStyle = "sigh" | "shake" | "shrink" | "bow" | "mope";
 
 type Eye = [tx: number, ty: number, r: number, sx: number, sy: number];
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -115,6 +115,13 @@ const SORRY: [Eye, Eye] = (() => {
   return [[l[0], l[1], 90 + 10, 0.72, 0.95], [r[0], r[1], 90 - 10, 0.72, 0.95]];
 })();
 const SORRY_LID = 1;
+/** The sorry eye shape at any gaze: shorter pupils, tops leaning in by `tilt` degrees, exactly mirrored. */
+function sadEyes(gx: number, gy: number, tilt = 10): [Eye, Eye] {
+  const [l, r] = look(gx, gy);
+  return [[l[0], l[1], 90 + tilt, 0.72, 0.95], [r[0], r[1], 90 - tilt, 0.72, 0.95]];
+}
+const MOPE_DOWN = sadEyes(0.3, 0.8);
+const MOPE_UP = sadEyes(0.05, -0.2, 5);
 const REST = look(0, 0);
 
 const BODY = { w: 2 * Math.PI * 2.5, z: 0.16 };
@@ -179,13 +186,17 @@ function addGlint(glasses: SVGGraphicsElement): SVGGraphicsElement {
   return g;
 }
 
-export function KyllmLive({ mood = "idle", size = 48, poke = 0, variant = "avatar", work = "ponder", sorry = "bow", hold = false, touch = false, boop = 0 }: {
+export function KyllmLive({ mood = "idle", size = 48, poke = 0, variant = "avatar", work = "ponder", sorry = "bow", hold = false, touch = false, boop = 0, glum = false }: {
   mood?: Mood; size?: number; poke?: number; variant?: "avatar" | "full"; work?: WorkStyle; sorry?: SorryStyle; hold?: boolean;
   /** KYLLM itself is a button: hover to pet, click, tap, Enter, or Space to boop. */
   touch?: boolean;
   /** Each change boops KYLLM, for when a parent button owns the click. */
   boop?: number;
+  /** Never cheers up: a boop still squashes it, but the eyes stay in the mood, there is no giggle, and the pointer does not pet it. */
+  glum?: boolean;
 }) {
+  const glumRef = useRef(glum);
+  useEffect(() => { glumRef.current = glum; }, [glum]);
   const holdRef = useRef(hold);
   useEffect(() => { holdRef.current = hold; }, [hold]);
   const workRef = useRef(work);
@@ -365,6 +376,33 @@ export function KyllmLive({ mood = "idle", size = 48, poke = 0, variant = "avata
           const peek = c2 > 2.2 && c2 < 2.8;
           gaze = peek ? look(0.15, -0.3) : look(0.6, 0.8); // away and down (toward the nose the eyes barely move)
           key = peek ? "peek" : "avoid";
+        } else if (st === "mope") {
+          // moping, a 4.2 s loop of holds joined by quick eased moves (the avatar-animation skill's moving
+          // hold): slumped with the head tipped and the glasses slipped, eyes down and away under heavy
+          // lids; a breath in that lifts it and a hopeful look up at you; a sigh that drops it lower than
+          // before, the leaf flopping and the glasses sliding with it, eyes back down; a slow sad blink;
+          // then a small no, two quick head shakes that die away
+          const c2 = since % 4.2;
+          u = -0.04; rockTo = -3; leafRest = -22; glassDrop = 10; sadLid = 0.62;
+          gaze = MOPE_DOWN; key = "mope:down";
+          if (c2 < 0.45) {
+            const e = ease(c2 / 0.45);
+            u = lerp(-0.04, -0.008, e); leafRest = lerp(-22, -12, e); rockTo = lerp(-3, -1, e); glassDrop = 6; sadLid = lerp(0.62, 0.85, e);
+          } else if (c2 < 1) {
+            u = -0.008; leafRest = -12; rockTo = -1; glassDrop = 6; sadLid = 0.85;
+          } else if (c2 < 1.75) {
+            const e = ease((c2 - 1) / 0.75);
+            u = lerp(-0.008, -0.065, e); leafRest = lerp(-12, -30, e); rockTo = lerp(-1, -4, e); glassDrop = 14; sadLid = lerp(0.85, 0.55, e);
+          } else if (c2 < 2.6) {
+            const e = ease((c2 - 1.75) / 0.85);
+            u = lerp(-0.065, -0.04, e); leafRest = lerp(-30, -22, e); rockTo = lerp(-4, -3, e); glassDrop = lerp(14, 10, e); sadLid = lerp(0.55, 0.62, e);
+          }
+          if (c2 >= 0.3 && c2 < 1) { gaze = MOPE_UP; key = "mope:up"; }
+          // the slow blink: 0.16 s down, 0.12 s shut, 0.3 s back up
+          const sb = c2 - 2.7;
+          if (sb >= 0 && sb < 0.58) sadLid = Math.min(sadLid, sb < 0.16 ? lerp(sadLid, 0.08, ease(sb / 0.16)) : sb < 0.28 ? 0.08 : lerp(0.08, sadLid, ease((sb - 0.28) / 0.3)));
+          const sn = c2 - 3.4;
+          if (sn >= 0 && sn < 0.7) rockTo += 3 * Math.sin((2 * Math.PI * sn) / 0.35) * (1 - sn / 0.7);
         } else if (st === "bow") {
           // apologetic bow: a small rise, then a deep squash with eyes shut, glasses and leaf dipping, then back up
           const c2 = since % 3.4;
@@ -391,14 +429,14 @@ export function KyllmLive({ mood = "idle", size = 48, poke = 0, variant = "avata
       const db = now - tp.at;
       if (db >= 0 && db < 1.6) {
         u += press(db, tp.depth);
-        if (db > 0.02 && db < tp.joy) happy = true;
+        if (db > 0.02 && db < tp.joy && !glumRef.current) happy = true;
         if (db < 0.2) stiff = 1.7; // a press answers the click at once
         else if (db < 1.2) settle = 0.2;
-        if (tp.combo >= 4 && db < 0.7) rockTo += 4 * Math.sin((2 * Math.PI * db) / 0.35) * (1 - db / 0.7);
+        if (tp.combo >= 4 && db < 0.7 && !glumRef.current) rockTo += 4 * Math.sin((2 * Math.PI * db) / 0.35) * (1 - db / 0.7);
       }
       tp.energy *= Math.exp(-dt / 0.35);
       tp.vx *= Math.exp(-dt / 0.2);
-      if (tp.over) {
+      if (tp.over && !glumRef.current) {
         gaze = look(tp.gx, tp.gy);
         key = `pet:${Math.round(tp.gx * 3)},${Math.round(tp.gy * 3)}`;
         if (tp.energy > 0.5) {
@@ -413,7 +451,9 @@ export function KyllmLive({ mood = "idle", size = 48, poke = 0, variant = "avata
       const frozen = still.matches || holdRef.current;
       if (frozen) {
         tap.current.kick = 0;
-        s = m === "sorry" ? -0.03 : 0; sv = 0; th = m === "sorry" ? -14 : 0; gy = 0; gd = m === "sorry" && sorryRef.current === "shrink" ? 16 : 0; rock = 0;
+        const mope = m === "sorry" && sorryRef.current === "mope";
+        s = mope ? -0.04 : m === "sorry" ? -0.03 : 0; sv = 0; th = mope ? -22 : m === "sorry" ? -14 : 0; gy = 0;
+        gd = mope ? 10 : m === "sorry" && sorryRef.current === "shrink" ? 16 : 0; rock = mope ? -3 : 0;
         eyes[0] = [...gaze[0]]; eyes[1] = [...gaze[1]];
       } else {
         const bw = BODY.w * stiff;
