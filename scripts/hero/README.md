@@ -57,7 +57,7 @@ from the 512 PNG. `build_card()` (the earlier dithered share-image photo) no lon
 
 builds the hero photo with a clear background and no dither (2026-12-05):
 `public/hero/portrait-hero-clear.webp` (the 440x520 hero cell at 1500x1772,
-sharp on Retina) and the share-image photo `app/_og/kyle-card.png` (660x768).
+sharp on Retina) and the share-image photo `app/_og/kyle-card.png` (660x768), plus the 440 px face crop `app/_og/kyle-face.png` that the J and O card layouts use.
 Its inputs are in `sources/`: `clear-render.png`, a Codex re-render of
 `source.png` with fog on the far hills, and `clear-hills-edit.webp`, a masked
 `gpt-image-2` edit of it with the fog removed. Only the edit's part above the
