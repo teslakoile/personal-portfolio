@@ -34,6 +34,7 @@ SRC = ROOT / "scripts/hero/sources"
 W, H = 1024, 1536
 HERO_BOX = (241, 435, 991, 1321)  # same cell as build_hero_color.py, at 1024x1536
 CARD_BOX = (241, 435, 991, 1308)  # same frame as build_brand.build_card
+FACE_BOX = (374, 606, 874, 1106)  # the earlier kyle-face.png crop, at 1024x1536
 SQUARE_BOX = (448, 804, 2032, 2388)  # the earlier square export, at 2048x3072
 
 
@@ -121,7 +122,8 @@ def main() -> None:
     x2 = lambda b: tuple(v * 2 for v in b)
     master.crop(x2(HERO_BOX)).save(ROOT / "public/hero/portrait-hero-clear.webp", quality=90, method=6)
     master.crop(x2(CARD_BOX)).resize((660, 768), Image.LANCZOS).save(ROOT / "app/_og/kyle-card.png", optimize=True)
-    print("wrote public/hero/portrait-hero-clear.webp and app/_og/kyle-card.png")
+    master.crop(x2(FACE_BOX)).resize((440, 440), Image.LANCZOS).save(ROOT / "app/_og/kyle-face.png", optimize=True)
+    print("wrote public/hero/portrait-hero-clear.webp, app/_og/kyle-card.png and app/_og/kyle-face.png")
 
     if args.export:
         d = args.export
