@@ -22,7 +22,7 @@ const TOOL_NAME: Record<(typeof TOOLS)[number], string> = {
 };
 
 /**
- * `portrait` replaces the halftone photo in the right cell. `aligned` lays the
+ * `portrait` replaces the photo in the right cell. `aligned` lays the
  * hero on the strip's columns (200px, then halves of the rest), so the
  * photo's left rule lands on the rule the metrics strip and the tools band
  * share. `extra` goes under the contact links; `strip` replaces the Single
@@ -56,7 +56,7 @@ export function Hero({ portrait, aligned, extra, strip, tools }: { portrait?: Re
           <div className={s.heroPortrait}>
             {portrait ?? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src="/hero/portrait-hero-black.webp" alt="Kyle Naranjo at the Golden Gate Bridge" width={430} height={430} />
+              <img src="/hero/portrait-hero-clear.webp" alt="Kyle Naranjo at the Golden Gate Bridge" width={1500} height={1772} />
             )}
           </div>
         </div>
