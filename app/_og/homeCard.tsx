@@ -599,7 +599,7 @@ export async function renderHomeCard(variant: HomeCardVariant = HOME_CARD): Prom
   const read = (f: string) => readFile(join(process.cwd(), "app/_og", f), "base64");
   const [fonts, photo, face, avatar, kyllm, favicon] = await Promise.all([
     geistFonts(variant === "current" ? [500, 700] : [400, 500]),
-    // Same card photo as the hero: true-colour Kyle over the two-tone coral dither.
+    // Same photo as the hero, from scripts/hero/build_hero_clear.py.
     read("kyle-card.png"),
     read("kyle-face.png"),
     read("kyllm-avatar.png"),

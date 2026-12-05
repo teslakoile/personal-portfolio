@@ -8,9 +8,8 @@ app/apple-icon.png (180) and public/icons/{icon-192,icon-512,maskable-512}.png.
 icon.png matters as much as the favicon: Chrome on a Retina screen draws the
 tab from the 512 PNG, not the ICO.
 
-Share-image photo: the hero card, Kyle in true colour over a dither of the
-photo in its own colours on cream (blue cloudy sky, red bridge, no cables),
-written to app/_og/kyle-card.png for app/opengraph-image.tsx.
+build_card() is the earlier dithered share-image photo. It no longer runs:
+app/_og/kyle-card.png now comes from build_hero_clear.py, with no dither.
 
 Both use subject-matte-birefnet.png, rembg `birefnet-general-lite` run on the
 2048x3072 master and downscaled to source.png. The older u2net matte
@@ -193,4 +192,3 @@ def build_card() -> None:
 
 if __name__ == "__main__":
     build_icons()
-    build_card()

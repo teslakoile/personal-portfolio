@@ -59,7 +59,7 @@ export function KyllmHero({ slow = 1, kyllm = true }: { slow?: number; kyllm?: b
       portrait={
         <div className={h.photoCell}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero/portrait-hero-color.webp" alt="Kyle Naranjo at the Golden Gate Bridge" width={750} height={886} />
+          <img src="/hero/portrait-hero-clear.webp" alt="Kyle Naranjo at the Golden Gate Bridge" width={750} height={886} />
         </div>
       }
     />
