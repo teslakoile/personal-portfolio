@@ -24,11 +24,15 @@ import s from "./sections.module.css";
  *
  * It steps one card every `rotate` ms on its own, paused while the pointer is
  * over it, while focus is inside it, while it is off screen, and while the tab
- * is hidden. Any scroll, drag, key, or arrow by the visitor stops it for good.
- * With reduced motion it never moves on its own.
+ * is hidden. A sideways scroll, drag, key, or arrow by the visitor pauses it
+ * for QUIET ms after their last move, and a pointer that leaves waits one
+ * `rotate` before the next step. A vertical wheel over it scrolls the page and
+ * does not count. With reduced motion it never moves on its own.
  */
 const ROTATE = 6000;
 const LOOPS = 5;
+/** how long the rotation waits after the visitor's last scroll, drag, key, or arrow */
+const QUIET = 10000;
 
 /* The side arrows' press: the button grows a little under the pointer, sinks
    on press, and springs back past its size on release. */
@@ -65,7 +69,9 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
   const [first, setFirst] = useState(mid);
   const [vis, setVis] = useState(3);
   const firstRef = useRef(mid);
-  const stopped = useRef(false);
+  /** the rotation does not step before this time (ms, performance.now) */
+  const quietUntil = useRef(0);
+  const hush = (ms: number) => { quietUntil.current = Math.max(quietUntil.current, performance.now() + ms); };
   const hold = useRef({ hover: false, focus: false, away: false });
   const drag = useRef<{ x: number; left: number; id: number; moving: boolean } | null>(null);
 
@@ -78,9 +84,9 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     if (!el) return;
     el.scrollTo({ left: (Math.round(el.scrollLeft / cell()) + by) * cell(), behavior: smooth() });
   };
-  /** A step the visitor asked for: it ends the rotation. */
+  /** A step the visitor asked for: it pauses the rotation. */
   const byHand = (by: number) => {
-    stopped.current = true;
+    hush(QUIET);
     step(by);
   };
 
@@ -113,13 +119,16 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     return () => el.removeEventListener("scrollend", onEnd);
   }, [vis, mid, n]);
 
-  // any scroll the visitor starts ends the rotation
+  // a sideways scroll or a touch by the visitor pauses the rotation; a
+  // vertical wheel scrolls the page past the row, so it does not
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const stop = () => { stopped.current = true; };
-    for (const t of ["wheel", "touchstart"]) el.addEventListener(t, stop, { passive: true });
-    return () => { for (const t of ["wheel", "touchstart"]) el.removeEventListener(t, stop); };
+    const onWheel = (e: WheelEvent) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) hush(QUIET); };
+    const onTouch = () => hush(QUIET);
+    el.addEventListener("wheel", onWheel, { passive: true });
+    el.addEventListener("touchstart", onTouch, { passive: true });
+    return () => { el.removeEventListener("wheel", onWheel); el.removeEventListener("touchstart", onTouch); };
   }, []);
 
   // the rotation
@@ -130,7 +139,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     io.observe(el);
     const id = window.setInterval(() => {
       const h = hold.current;
-      if (stopped.current || h.hover || h.focus || h.away || document.hidden) return;
+      if (h.hover || h.focus || h.away || document.hidden || performance.now() < quietUntil.current) return;
       step(1);
     }, rotate);
     return () => { io.disconnect(); window.clearInterval(id); };
@@ -161,7 +170,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     if (!d.moving && Math.abs(dx) < 6) return;
     if (!d.moving) {
       d.moving = true;
-      stopped.current = true;
+      hush(QUIET);
       e.currentTarget.setPointerCapture(e.pointerId);
       e.currentTarget.style.scrollSnapType = "none";
     }
@@ -191,7 +200,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
       aria-roledescription="carousel"
       aria-label="Projects"
       onPointerEnter={(e) => { if (e.pointerType === "mouse") hold.current.hover = true; }}
-      onPointerLeave={(e) => { if (e.pointerType === "mouse") hold.current.hover = false; }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") { hold.current.hover = false; hush(rotate); } }}
       onFocus={(e) => { hold.current.focus = e.target.matches(":focus-visible"); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) hold.current.focus = false; }}
     >
