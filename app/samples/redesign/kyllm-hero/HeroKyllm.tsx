@@ -259,7 +259,7 @@ function Chat({ initial, site, height, focusKey, pending, onClose }: {
   initial: Thread[]; site: SiteMark; height: number | string;
   /** focuses the composer whenever it changes (each time the sheet opens) */
   focusKey?: number;
-  /** a question asked from elsewhere on the page, asked when `n` changes */
+  /** a question from elsewhere on the page, put in the composer when `n` changes; the reader sends it */
   pending?: { q: string; n: number };
   onClose?: () => void;
 }) {
@@ -314,9 +314,20 @@ function Chat({ initial, site, height, focusKey, pending, onClose }: {
     if (focusKey) requestAnimationFrame(() => input.current?.focus());
   }, [focusKey]);
 
-  // each handed-in question once, even when an effect runs twice
-  const asked = useRef(0);
-  const take = useEffectEvent((q: string, n: number) => { if (n > asked.current) { asked.current = n; ask(q); } });
+  // each handed-in question once, even when an effect runs twice: it fills
+  // the composer, focused with the caret at the end, and waits for Enter
+  const filled = useRef(0);
+  const take = useEffectEvent((q: string, n: number) => {
+    if (n <= filled.current) return;
+    filled.current = n;
+    setDraft(q);
+    requestAnimationFrame(() => {
+      const el = input.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(q.length, q.length);
+    });
+  });
   useEffect(() => { if (pending?.n) take(pending.q, pending.n); }, [pending?.n, pending?.q]);
 
   // Esc closes the sheet
@@ -395,8 +406,8 @@ function Chat({ initial, site, height, focusKey, pending, onClose }: {
 
 /**
  * The dock pill and the sheet it opens. ⌘K opens it too, and so does
- * openKyllm(q) from anywhere on the page (the hero's promo), which also asks
- * q. The sheet mounts on first open and stays mounted, so closing it keeps
+ * openKyllm(q) from anywhere on the page (the hero's promo), which also puts
+ * q in the composer, ready to send. The sheet mounts on first open and stays mounted, so closing it keeps
  * the conversation.
  */
 /** `avoid` hides the pill while it would sit on something that does its job
@@ -413,9 +424,8 @@ export function KyllmDock({ site = "favicon", avoid = false }: { site?: SiteMark
   const sheet = useRef<HTMLElement>(null);
   const show = (q?: string) => {
     setMounted(true); setOpen(true);
-    // a question asked from the page answers at once; on a touch screen the
-    // keyboard would cover that answer, so the composer is not focused
-    if (!(q && window.matchMedia(TOUCH).matches)) setOpens((n) => n + 1);
+    setOpens((n) => n + 1);
+    // a question from the page fills the composer; the reader sends it
     if (q) setPending((p) => ({ q, n: p.n + 1 }));
   };
   const close = useCallback(() => setOpen(false), []);

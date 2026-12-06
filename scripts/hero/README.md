@@ -51,21 +51,21 @@ saved RGBA and checked, since Turbopack rejects anything else),
 `app/icon.png` (512), `app/apple-icon.png` (180), and
 `public/icons/{icon-192,icon-512,maskable-512}.png` for `app/manifest.ts`.
 `icon.png` has to match the favicon: Chrome on a Retina screen draws the tab
-from the 512 PNG. The share-image photo, `app/_og/kyle-card.png`, is the hero
-card, read by `app/opengraph-image.tsx`: Kyle in true colour over a dither of
-the photo in its own colours on cream (red bridge, blue-green water), 3px
-cells, 8x8 Bayer. The sky is a soft cloudy blue: the bridge cables are folded
-into it by closing the sky mask (they are 1-2 cells wide, the reddish towers
-and deck are kept), and the cloud tone mixes the true sky's broad light
-(blurred about 10 cells, sampled from sky cells only) with fixed-seed noise.
-Sharper cloud detail brings the cable lines back, so it stays broad.
+from the 512 PNG. `build_card()` (the earlier dithered share-image photo) no longer runs.
 
-    uv run --with pillow --with numpy python build_hero_color.py
+    uv run --with pillow --with numpy --with opencv-python-headless python build_hero_clear.py [--export <folder>]
 
-builds the same treatment framed for the redesign's hero cell (440x520, so
-750x886): `public/hero/portrait-hero-color.webp`. It imports
-from `build_brand.py`, which only writes the icons and the share image when run
-directly.
+builds the hero photo with a clear background and no dither (2026-12-05):
+`public/hero/portrait-hero-clear.webp` (the 440x520 hero cell at 1500x1772,
+sharp on Retina) and the share-image photo `app/_og/kyle-card.png` (660x768), plus the 440 px face crop `app/_og/kyle-face.png` that the J and O card layouts use.
+Its inputs are in `sources/`: `clear-render.png`, a Codex re-render of
+`source.png` with fog on the far hills, and `clear-hills-edit.webp`, a masked
+`gpt-image-2` edit of it with the fog removed. Only the edit's part above the
+water line is used, because the model redraws the whole frame and leaves a
+faint body outline in the water. The script then removes a grey slab and three
+specks from the near tower, applies a light clear-morning grade that keeps skin
+tones out of the colour boost, and upscales 2x with light sharpening and grain.
+`--export` also writes the `og`, `1mb`, `square`, and `square-1mb` PNGs.
 
 It uses `subject-matte-birefnet.png`, rembg `birefnet-general-lite` run on the
 2048x3072 master and downscaled to `source.png`. The u2net matte below leaves a

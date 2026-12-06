@@ -115,7 +115,7 @@ export function SrcChip({ src, site = "favicon", lit = false }: { src: Src; site
     <a href={src.href ?? "#"} className={lit ? `${r.chip} ${r.chipLit}` : r.chip} data-where={here ? "site" : "web"} data-tip={tip} data-tone onClick={go}
       target={src.href && !here ? "_blank" : undefined} rel={src.href && !here ? "noreferrer" : undefined}>
       <SourceMark kind={src.kind} site={site} />
-      <b>{src.label}</b>{src.name}
+      <b>{src.label}</b>{src.name ? <span className={r.chipName}>{src.name}</span> : null}
       <I icon={here ? ArrowRight : ArrowUpRight} size={13} />
     </a>
   );

@@ -16,7 +16,7 @@ import h from "./hero.module.css";
  * opacity move together, 12 px, never opacity alone. The logo leads and the
  * name follows 70 ms behind (follow-through); cells start 60 ms apart, 300 ms
  * across six, under the skill's 500 ms stagger budget.
- * Hovering pauses it. Reduced motion shows the first six, still.
+ * It keeps cycling under the pointer. Reduced motion shows the first six, still.
  * `slow` multiplies every time, for frame captures (?slow=4).
  */
 
@@ -46,21 +46,19 @@ const STAGGER = 0.06; // s between cells, 300 ms across six, inside the 500 ms b
 const IDLE = 3;
 
 /** Advances `k` IDLE seconds after each change settles (and IDLE seconds after load);
-    hovering or reduced motion holds it. `settled` is called when a change is at rest. */
+    reduced motion holds it. `settled` is called when a change is at rest. */
 function useCycle(slow: number) {
   const reduce = useReducedMotion();
   const [k, setK] = useState(0);
-  const [over, setOver] = useState(false);
   const [restAt, setRestAt] = useState(0);
   useEffect(() => {
-    if (reduce || over) return;
+    if (reduce) return;
     const id = setTimeout(() => setK((x) => x + 1), IDLE * 1000 * slow);
     return () => clearTimeout(id);
-  }, [restAt, reduce, over, slow]);
+  }, [restAt, reduce, slow]);
   return {
     k,
     settled: () => setRestAt((n) => n + 1),
-    hover: { onMouseEnter: () => setOver(true), onMouseLeave: () => setOver(false) },
   };
 }
 
@@ -91,11 +89,11 @@ function Swap({ t, id, slow, delay = 0, onRest }: { t: Tool; id: string; slow: n
 
 /** The six cells cascade to the next six tools, then rest IDLE seconds. */
 export function ToolsBand({ slow = 1 }: { slow?: number }) {
-  const { k, settled, hover } = useCycle(slow);
+  const { k, settled } = useCycle(slow);
   const sets = ALL.length / 6;
   const set = k % sets;
   return (
-    <div className={`${s.tools} ${h.toolsMotion}`} {...hover}>
+    <div className={`${s.tools} ${h.toolsMotion}`}>
       <div>Tools I Work With</div>
       {ALL.slice(set * 6, set * 6 + 6).map((t, i) => (
         <div key={i}><Swap t={t} id={`${set}-${i}`} slow={slow} delay={i * STAGGER} onRest={i === 5 ? settled : undefined} /></div>
