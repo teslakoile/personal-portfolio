@@ -16,4 +16,12 @@
 .cell { padding: 14px; border: 1px solid #e7e3de; border-radius: 12px; background: #fff; }
 .answer { margin: 0; font-size: 14.5px; line-height: 1.6; }
 .cite { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin: 0 2px 0 3px; padding: 0 4px; border-radius: 5px; background: #f3f1ed; color: #57534e; font-size: 10.5px; font-weight: 600; vertical-align: 2px; }
+.group { margin: 24px 0 0; font-size: 15px; font-weight: 600; color: #57534e; }
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 10px; align-items: start; }
+.candHead { display: flex; gap: 10px; align-items: center; }
+.num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #1c1917; color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.meta { margin: 0; font-size: 13px; color: #78716c; }
+.status { font-weight: 600; color: #b42318; }
+.status[data-ok] { color: #3f7d3a; }
+.cands .answer { font-size: 13.5px; line-height: 1.55; color: #44403c; white-space: pre-line; }
 @media (max-width: 860px) { .tones { grid-template-columns: minmax(0, 1fr); } .toneHead { display: none; } }
