@@ -3,7 +3,7 @@
    opens the original photo in a circle from the click point (--lx, --ly,
    radius --full, set by FooterTile.tsx) with a light spring; a second click
    closes it. With a mouse on the desktop grid, FooterWall.tsx draws the wall
-   in WebGL over these tiles (.drawn), adding a lens bulge under the mouse. */
+   in WebGL over these tiles (.drawn), adding a glass lens under the mouse. */
 .wall { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, 128px); gap: 6px; padding: 6px; }
 .tile { position: relative; overflow: hidden; background: var(--tile-bg, var(--paper)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tile img, .tile i { position: absolute; inset: 0; }
@@ -20,40 +20,6 @@
 .drawn .canvas { visibility: visible; }
 .drawn .tile i, .drawn .tile img { visibility: hidden; }
 .drawn .card { position: relative; z-index: 1; }
-
-/* Full view (Footer fullView): an open photo shows a round expand button,
-   above the canvas, on hover or focus (always on touch). It opens
-   FooterPhotoView, portalled to <body>, so colours are literal here. */
-.expand {
-  position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center;
-  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px;
-  background: var(--paper); color: var(--ink); cursor: pointer;
-  box-shadow: 0 0 0 1px rgb(28 25 23 / 0.08), 0 2px 8px -2px rgb(28 25 23 / 0.28);
-  opacity: 0; transition: opacity 0.2s ease-out, color 0.15s ease-out;
-}
-.expand::after { content: ""; position: absolute; inset: -6px; }   /* a 40px target */
-.tile:hover .expand, .expand:focus-visible { opacity: 1; }
-.expand:hover { color: var(--coral); }
-@media (hover: none) { .expand { opacity: 1; } }
-@starting-style { .tile:hover .expand { opacity: 0; } }
-
-.view { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; outline: none; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
-.viewBack { position: absolute; inset: 0; background: rgb(250 249 247 / 0.92); }
-.viewPhoto, .viewTile { overflow: hidden; background: #faf9f7; }
-.viewPhoto { position: relative; width: min(640px, calc(100vw - 32px), calc((100dvh - 32px) * var(--a, 1))); aspect-ratio: var(--a, 1); }
-.viewTile { position: absolute; }
-.viewImg { position: absolute; display: block; max-width: none; }
-/* touch: a visible way out (a tap anywhere also closes), and a pinch that
-   zooms the photo and springs back on release (FooterPhotoView.tsx) */
-.viewClose { display: none; }
-@media (hover: none) {
-  .viewClose {
-    position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
-    display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-    /* literal colours: the view is portalled to <body>, outside BrandRoot's tokens */
-    background: #fff; box-shadow: 0 1px 3px rgb(28 25 23 / 0.12), 0 8px 20px -8px rgb(28 25 23 / 0.3); color: #1c1917; cursor: pointer;
-  }
-}
 
 .card { grid-column: 3 / span 4; grid-row: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; background: var(--paper); text-align: center; }
 .cardLine { margin: 0; font-size: 15px; color: var(--ink-2); }

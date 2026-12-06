@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Hero } from "../../../_brand/sections/Hero";
+import { LiquidLens } from "../../hero-glass/LiquidLens";
 import { KyllmPromo } from "./KyllmPromo";
 import { ToolsBand } from "./ToolsBand";
 import h from "./hero.module.css";
@@ -14,7 +15,9 @@ import h from "./hero.module.css";
  * band share. Under the contact links, a bar promotes KYLLM; it opens the
  * bottom-right sheet. The strip shows four projects instead of the Single
  * Customer View's metrics; every figure is from sampleContent.ts. The tools
- * band cascades to the next six tools every 4 s.
+ * band cascades to the next six tools every 4 s. The photo carries the Dither
+ * Lens (app/samples/hero-glass): a glass lens on hover shows the photo
+ * dithered, and a click spreads the dither over the whole photo.
  */
 
 /*
@@ -58,8 +61,7 @@ export function KyllmHero({ slow = 1, kyllm = true }: { slow?: number; kyllm?: b
       tools={<ToolsBand slow={slow} />}
       portrait={
         <div className={h.photoCell}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero/portrait-hero-clear.webp" alt="Kyle Naranjo at the Golden Gate Bridge" width={750} height={886} />
+          <LiquidLens dither="/hero/portrait-hero-clear-dither.webp" radius={37.5} stretch fill />
         </div>
       }
     />
