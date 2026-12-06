@@ -295,8 +295,11 @@
 .roleBar { display: flex; justify-content: space-between; align-items: center; padding: 10px var(--gutter); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
 .roleAll { padding: 2px 0; font: inherit; color: var(--ink-2); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 0.14s ease, color 0.14s ease; }
 .roleAll:hover, .roleAll:focus-visible { color: var(--ink); text-decoration-color: var(--coral); }
+/* ExperienceRoles control="link": the site's small primary button alone at
+   the right (brand.module.css .btn .btnPrimary .btnSm), no rule above it */
+.roleBar[data-plain] { justify-content: flex-end; padding-top: 0; padding-bottom: 28px; border-top: 0; }
 
-.drawer { border-top: 1px solid var(--line); }
+.drawer { border-top: 1px solid var(--line); scroll-margin-top: 24px; }
 .drawerHead { display: grid; grid-template-columns: 180px minmax(0, 1fr) 68px; align-items: center; cursor: pointer; transition: background 0.14s ease; }
 .drawerHead:hover { background: rgb(28 25 23 / 0.025); }
 .roleWhen { padding: 22px 12px 22px var(--gutter); font-size: 12.5px; line-height: 1.6; color: var(--ink-2); white-space: nowrap; }
@@ -314,7 +317,7 @@
 .drawer[data-open] .drawerClip { grid-template-rows: 1fr; }
 .drawerFold { min-height: 0; overflow: hidden; display: grid; grid-template-columns: 180px minmax(0, 1fr); }
 .drawerFold::before { content: ""; }
-.drawerBody { grid-column: 2; padding: 0 28px 24px; border-left: 1px solid var(--line); opacity: 0; transition: opacity 0.2s ease; }
+.drawerBody { grid-column: 2; padding: 0 28px; border-left: 1px solid var(--line); opacity: 0; transition: opacity 0.2s ease; }
 .drawer[data-open] .drawerBody { opacity: 1; transition-delay: 0.06s; }
 .drawerBody p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .projects { display: grid; }
@@ -323,13 +326,16 @@
 .proj { display: grid; grid-template-columns: minmax(0, 1fr) 264px; border-top: 1px dashed var(--line); }
 .projMain { min-width: 0; padding: 16px 28px 18px 0; }
 .projStack { min-width: 0; padding: 16px 0 18px 24px; border-left: 1px solid var(--line); }
+/* the drawer's bottom space sits inside the last project, so the rule between
+   the work and its tools runs down to the drawer's bottom border */
+.proj:last-child .projMain, .proj:last-child .projStack { padding-bottom: 42px; }
 .projTitle { margin: 0 0 5px; font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--ink); }
 .projTitle em { font-size: 14px; font-style: normal; font-weight: 400; color: var(--ink-3); }
 .projTitle em i { font-style: normal; }
 .projPoints { margin: 0; padding: 0; list-style: none; max-width: 70ch; }
 .projPoints li { position: relative; padding-left: 16px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .projPoints li + li { margin-top: 6px; }
-.projPoints li::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-4); }
+.projPoints li::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--coral); }
 
 @media (prefers-reduced-motion: reduce) {
   .drawerClip, .drawerBody, .chev, .drawerHead { transition: none; }
@@ -395,6 +401,8 @@
   .proj { grid-template-columns: minmax(0, 1fr); }
   .projMain { padding-right: 0; padding-bottom: 12px; }
   .projStack { padding: 0 0 18px; border-left: 0; }
+  .proj:last-child .projMain { padding-bottom: 12px; }
+  .proj:last-child .projStack { padding-bottom: 18px; }
 }
 
 /* a phone-width column: the three facts stack, one per row */
@@ -417,16 +425,12 @@
 /* ===================== REFINED (design audit) ===================== */
 /* On under [data-refined] only (SitePage `refined`, /samples/refined). */
 /* Experience: .projTitle is declared twice in this file, and the project
-   card's flex column was also landing on a role's project title, putting the
-   client on its own line behind a stray middle dot. Back on one line. */
-[data-refined] .proj .projTitle { display: block; }
-@media (max-width: 720px) {
-  /* a phone has no room for both on one line: the client takes the next line, without the dot */
-  [data-refined] .proj .projTitle em { display: block; }
-  [data-refined] .proj .projTitle em i { display: none; }
-}
-/* Education bullets match Experience: grey, since nothing here is clickable */
-[data-refined] .points li::before { background: var(--ink-4); }
+   card's flex column also lands on a role's project title. A project's client
+   sits on its own grey line under the title at every width, without the
+   middle dot, on every page (not only [data-refined]). */
+.proj .projTitle { display: block; }
+.proj .projTitle em { display: block; margin-top: 2px; font-size: 13.5px; }
+.proj .projTitle em i { display: none; }
 /* Recognition: the organization on the left, its date on the right in one
    piece, the row growing when the name wraps */
 [data-refined] .orgLabel:has(.orgText) { height: auto; min-height: 24px; align-items: flex-start; }

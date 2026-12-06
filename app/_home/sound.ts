@@ -262,3 +262,23 @@ export function flipSound(toBack = true) {
 export function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", glideTo?: number) {
   blip(freq, dur, vol, type, glideTo);
 }
+
+/** Experience timeline entrance: air sweeping up across the years for `ms`,
+    under the notes that mark each role's start (traceNote). */
+export function sweepSound(ms = 1100) {
+  swish(420, 2400, ms / 1000, 0.035);
+}
+
+/** Experience timeline entrance: the playhead reaching a role's start, a
+    pentatonic step up per role (`i`), a little louder than stepSound. */
+export function traceNote(i = 0) {
+  const f = 660 * 2 ** (STEPS[Math.min(i, STEPS.length - 1)] / 12);
+  blip(f, 0.12, 0.024, "sine");
+}
+
+/** Experience timeline entrance: the playhead landing on today, a soft low
+    settle under a faint high note. */
+export function traceLand() {
+  blip(330, 0.16, 0.03, "sine", 247);
+  setTimeout(() => blip(1320, 0.18, 0.012, "sine"), 40);
+}

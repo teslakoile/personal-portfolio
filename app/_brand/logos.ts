@@ -53,12 +53,11 @@ export function toolLogo(name: string): string | null {
 
 /** Employers, communities, schools, and publishers, keyed by the start of the
     name as sampleContent.ts writes it: the logo file in /public/logos and the
-    organization's own site. Ingenuity Software has no url yet, so it shows as
-    text until one is checked. */
+    organization's own site. */
 const ORGS: [prefix: string, file: string | null, url: string | null][] = [
   ["Thinking Machines", "thinking-machines.png", "https://thinkingmachin.es/"],
   ["Global Shapers", "global-shapers.svg", "https://www.globalshapers.org/hubs/davao-hub/"],
-  ["Ingenuity Software", "ingenuity.png", null],
+  ["Ingenuity Software", "ingenuity.png", "https://www.ingenuity.ph/"],
   ["UP Diliman", "up-diliman.png", "https://eee.upd.edu.ph/"],
   ["University of the Philippines Diliman", "up-diliman.png", "https://upd.edu.ph/"],
   ["Philippine Science High School", null, "https://www.pshs.edu.ph/"],
