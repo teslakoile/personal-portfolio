@@ -229,3 +229,6 @@ export function today(): YM {
   const d = new Date();
   return [d.getFullYear(), d.getMonth() + 1];
 }
+
+/** the window event a trace row sends to open its role in ExperienceRoles; detail is the role id */
+export const OPEN_ROLE = "experience:open-role";

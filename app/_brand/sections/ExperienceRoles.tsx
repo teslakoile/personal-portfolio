@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Chips } from "../kit";
-import type { RoleView } from "./experienceData";
+import { OPEN_ROLE, type RoleView } from "./experienceData";
 import b from "../brand.module.css";
 import s from "./sections.module.css";
 
@@ -16,10 +16,14 @@ import s from "./sections.module.css";
  * keeps a folded drawer out of the tab order. "Expand All" and "Collapse All"
  * run the whole list.
  */
-/** `initial` is which drawers start open: the current role (default), all, or none. */
-export function ExperienceRoles({ roles, initial = "first" }: { roles: RoleView[]; initial?: "first" | "all" | "none" }) {
+/** `initial` is which drawers start open: the current role (default), all, or none.
+    `control` is how "Expand All" shows: a bar with the role count and a rule
+    over the drawers (default), or the site's small primary button (kit Button variant="primary"
+    size="sm") alone at the right, with no rule. */
+export function ExperienceRoles({ roles, initial = "first", control = "bar" }: { roles: RoleView[]; initial?: "first" | "all" | "none"; control?: "bar" | "link" }) {
   const [open, setOpen] = useState<Set<string>>(() => new Set(roles.slice(0, initial === "all" ? roles.length : initial === "first" ? 1 : 0).map((r) => r.id)));
   const all = open.size === roles.length;
+  const flip = () => setOpen(all ? new Set() : new Set(roles.map((r) => r.id)));
 
   const toggle = (id: string) =>
     setOpen((prev) => {
@@ -28,19 +32,40 @@ export function ExperienceRoles({ roles, initial = "first" }: { roles: RoleView[
       return next;
     });
 
+  // a row in the trace above asks for its role: open that drawer and bring it into view
+  useEffect(() => {
+    const on = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setOpen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+      const el = document.getElementById(`role-card-${id}`);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      el?.querySelector<HTMLElement>("button[aria-controls]")?.focus({ preventScroll: true });
+    };
+    addEventListener(OPEN_ROLE, on);
+    return () => removeEventListener(OPEN_ROLE, on);
+  }, []);
+
   return (
     <div>
-      <div className={s.roleBar}>
-        <span>{roles.length} Roles</span>
-        <button type="button" className={s.roleAll} onClick={() => setOpen(all ? new Set() : new Set(roles.map((r) => r.id)))}>
+      <div className={s.roleBar} data-plain={control === "link" ? "" : undefined}>
+        {control === "link" ? null : <span>{roles.length} Roles</span>}
+        <button type="button" className={control === "link" ? `${b.btn} ${b.btnPrimary} ${b.btnSm}` : s.roleAll} aria-expanded={control === "link" ? all : undefined} onClick={flip}>
           {all ? "Collapse All" : "Expand All"}
+          {control === "link" ? (
+            // the drawers' own chevron, turned up once every drawer is open
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+              style={{ transform: all ? "rotate(180deg)" : undefined, transition: "transform 0.22s cubic-bezier(0.33, 1, 0.68, 1)" }}>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          ) : null}
         </button>
       </div>
       {roles.map((r) => {
         const isOpen = open.has(r.id);
         const panel = `role-${r.id}`;
         return (
-          <div key={r.id} className={s.drawer} data-open={isOpen ? "" : undefined}>
+          <div key={r.id} id={`role-card-${r.id}`} className={s.drawer} data-open={isOpen ? "" : undefined}>
             <div
               className={s.drawerHead}
               onClick={(e) => {
