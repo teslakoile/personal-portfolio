@@ -29,6 +29,196 @@
 .projGrid > :nth-child(3n + 1) { padding-left: var(--gutter); }
 .projGrid > :not(:nth-child(3n + 1)) { padding-left: 28px; }
 
+/* projects as a carousel (Projects `entry.carousel`, ProjectCarousel.tsx):
+   --vis cards across, stepping one card at a time. The track is one grid of
+   columns, so the cards still share rows (head, tags, text) through subgrid
+   even while they slide. */
+.car { --vis: 3; position: relative; }
+.carView { overflow: clip; margin-left: -1px; border-top: 1px solid var(--line); touch-action: pan-y; }
+.carTrack {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / var(--vis));
+  transform: translateX(calc(var(--i) * -100% / var(--vis)));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.carTrack[data-still] { transition: none; }
+.carCell { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; padding: 26px 28px 30px; border-left: 1px solid var(--line); }
+.carCell > * { grid-row: 1 / -1; }
+/* under the cards: the dots, then the See All Projects pill, centred */
+.carBar { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px var(--gutter) 28px; border-top: 1px solid var(--line); }
+.carDots { display: flex; align-items: center; }
+/* a 6px dot per project; the current one widens to a 24px track that fills
+   coral over one rotation, and the fill's end advances the carousel */
+.carDot { display: grid; place-items: center; height: 28px; padding: 0 5px; border: 0; background: none; cursor: pointer; }
+.carMark { position: relative; overflow: hidden; width: 6px; height: 6px; flex: none; border-radius: 999px; background: var(--line-2); transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease-out; }
+.carDot:hover .carMark { background: var(--ink-3); }
+/* the current track is a pale coral, so it reads as the current one even while paused at empty */
+.carDot[aria-current] .carMark { width: 24px; background: color-mix(in srgb, var(--coral) 24%, var(--paper)); }
+.carTimer { position: absolute; inset: 0; background: var(--coral); transform-origin: left; transform: scaleX(0); animation: carFill linear forwards paused; }
+.carTimer[data-run] { animation-play-state: running; }
+.carTimer[data-done] { animation: none; transform: scaleX(1); }
+/* the Play/Pause button sits just right of the segments, which stay centred */
+[data-play].carBar { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 10px; }
+[data-play].carBar > :first-child { grid-column: 2; }
+[data-play].carBar > .carPlay { grid-column: 3; grid-row: 1; justify-self: start; }
+[data-play].carBar > :last-child:not(.carPlay) { grid-column: 1 / -1; justify-self: center; }
+.carPlay { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; transition: color 0.15s ease-out, background 0.15s ease-out; }
+.carPlay:hover { color: var(--ink); background: var(--line); }
+
+/* Segment Rule: six square 2px segments in a row, each a 24px tap target */
+/* the row is the pill's width, so the two stack as one column */
+[data-ind="segments"].carBar { padding: 24px var(--gutter) 28px; gap: 22px; }
+.carSegs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 180px; }
+.carSeg { display: grid; align-items: center; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.carLine { position: relative; display: block; height: 2px; overflow: hidden; background: var(--ink-4); transition: background 0.15s ease-out; }
+.carSeg:hover .carLine { background: var(--ink-3); }
+.carSeg[aria-current] .carLine { background: var(--line-2); }
+
+/* Counter Rule: a coral hairline runs across the bar's top rule; 02 / 06 under it */
+[data-ind="counter"].carBar { position: relative; border-top: 0; }
+.carRule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); }
+.carRule .carTimer { height: 2px; top: -0.5px; }
+.carCount { font: 500 13px/20px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ink-3); }
+.carCount b { font-weight: 500; color: var(--ink); }
+
+/* Name Tabs: the names, the current one in ink with a coral underline filling */
+.carTabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+.carTab { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; border: 0; background: none; font: 500 13.5px var(--sans); color: var(--ink-3); cursor: pointer; transition: color 0.15s ease-out; }
+.carTab:hover { color: var(--ink-2); }
+.carTab[aria-current] { color: var(--ink); }
+.carTab .carLine { background: transparent; }
+.carTabNow { display: none; font: 500 14px var(--sans); color: var(--ink); }
+.carTabNow span { margin-left: 6px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+
+/* Mark Strip: each project's mark in a square tile, grey until current or hovered */
+.carMarks { display: flex; gap: 8px; }
+.carMk { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color 0.15s ease-out; }
+.carMk img { width: 18px; height: 18px; object-fit: contain; filter: grayscale(1); opacity: 0.5; transition: filter 0.15s ease-out, opacity 0.15s ease-out; }
+.carMk:hover img, .carMk[aria-current] img { filter: none; opacity: 1; }
+.carMk[aria-current] { border-color: var(--line-2); }
+.carMk .carLine { position: absolute; left: -1px; right: -1px; bottom: -1px; background: transparent; }
+@keyframes carFill { to { transform: scaleX(1); } }
+/* Dot pill (Apple's pattern): dots in a grey pill, round grey buttons beside it, one row */
+.carCtl { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.carPill { display: flex; align-items: center; height: 40px; padding: 0 10px; border-radius: 999px; background: var(--line); }
+.carPillDot { display: grid; place-items: center; height: 40px; padding: 0 5px; border: 0; background: none; cursor: pointer; }
+.carPillDot .carMark { width: 8px; height: 8px; background: var(--ink-4); }
+.carPillDot:hover .carMark { background: var(--ink-3); }
+.carPillDot[aria-current] .carMark { width: 32px; background: var(--ink-4); }
+.carPillDot .carTimer { background: var(--ink-2); }
+.carRound { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--line); color: var(--ink-2); cursor: pointer; transition: background 0.15s ease-out, color 0.15s ease-out, scale 0.12s ease; }
+.carRound:hover { background: var(--line-2); color: var(--ink); }
+.carRound:active { scale: 0.94; }
+[data-ind="pill"].carBar { padding: 22px var(--gutter) 28px; gap: 20px; }
+/* bare: the same dots with no grey pill behind them */
+.carPill[data-bare] { padding: 0; background: none; margin-right: 6px; }
+/* row: the controls on the left, the See All Projects button on the right, one line */
+[data-row].carBar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 20px var(--gutter); }
+/* See All Projects as a text link with a trailing arrow */
+.allLink { display: inline-flex; align-items: center; gap: 6px; font: 500 15px var(--sans); color: var(--ink); text-decoration: none; white-space: nowrap; transition: color 0.15s ease-out; }
+.allLink svg { transition: translate 0.2s ease-out; }
+.allLink:hover { color: var(--coral); }
+.allLink:hover svg { translate: 3px 0; }
+
+/* Prev and next sit centred on the frame's left and right rules, at the
+   middle of the cards' height. */
+.carStage { position: relative; }
+.carArrow {
+  position: absolute; z-index: 5; top: 50%; translate: -50% -50%;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface); color: var(--ink); cursor: pointer;
+  box-shadow: 0 0 0 1px rgb(28 25 23 / 0.08), 0 4px 14px -4px rgb(28 25 23 / 0.3);
+  transition: color 0.16s ease, box-shadow 0.16s ease, scale 0.12s ease;
+}
+.carPrev { left: 0; }
+.carNext { left: 100%; }
+.carArrow:hover { color: var(--coral); box-shadow: 0 0 0 1px rgb(28 25 23 / 0.12), 0 6px 18px -4px rgb(28 25 23 / 0.36); }
+.carArrow:active { scale: 0.94; }
+.carArrow svg { transition: translate 0.2s ease-out; }
+.carPrev:hover svg { translate: -2px 0; }
+.carNext:hover svg { translate: 2px 0; }
+@container content (max-width: 820px) { .car { --vis: 2; } }
+@media (max-width: 720px) {
+  .car { --vis: 1; }
+  .carCell { padding-inline: var(--gutter); border-left: 0; }
+  /* phone: the frame meets the screen's edges, so the arrows sit inside it */
+  .carArrow { width: 36px; height: 36px; translate: 0 -50%; }
+  /* Name Tabs on a phone: the current name and its place */
+  .carTabs { display: none; }
+  /* row on a phone: the controls, then the button under them, both centred */
+  [data-row].carBar { flex-direction: column; }
+  .carTabNow { display: block; }
+  .carPrev { left: 8px; }
+  .carNext { left: auto; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carTrack, .carArrow svg, .carMark { transition: none; }
+  .carTimer { animation: none; transform: scaleX(1); }
+  .carRule .carTimer { display: none; }
+}
+
+/* projects as a native scroller (Projects `entry.scroll`, ProjectScroller.tsx),
+   scrolled like the blog's Coverflow: the browser scrolls and snaps to each
+   card. Each card is a third of the box (--vis), and the track keeps one grid
+   so the cards share rows through subgrid. */
+.scr { --vis: 3; }
+.scrBox {
+  margin-left: -1px; border-top: 1px solid var(--line);
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; touch-action: pan-x pan-y; outline-offset: -2px;
+}
+.scrBox::-webkit-scrollbar { display: none; }
+.scrTrack { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / var(--vis)); }
+.scrTrack > .carCell { scroll-snap-align: start; }
+/* under the cards: the two arrows and the count (the Coverflow's controls), then See All Projects */
+.scrBar { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px var(--gutter) 28px; border-top: 1px solid var(--line); }
+.scrNav { display: flex; align-items: center; gap: 14px; }
+.scrCount { min-width: 44px; text-align: center; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.scrArrow {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink);
+  cursor: pointer; transition: border-color 0.15s ease-out;
+}
+.scrArrow:hover { border-color: var(--ink); }
+/* the arrows on the left of one row, See All Projects on the right */
+.scrBar[data-row] { flex-direction: row; justify-content: space-between; }
+/* option U's side arrows: 36px on the frame's left and right rules, halfway up
+   the cards, with a coral chevron and a deeper shadow on hover. SideArrow's
+   springs run the press. */
+.scrSide {
+  position: absolute; z-index: 5; top: 50%; translate: -50% -50%;
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface); color: var(--ink); cursor: pointer;
+  box-shadow: 0 0 0 1px rgb(28 25 23 / 0.08), 0 3px 10px -3px rgb(28 25 23 / 0.28);
+  transition: color 0.16s ease-out, box-shadow 0.16s ease-out;
+}
+.scrPrev { left: 0; }
+.scrNext { left: 100%; }
+.scr .scrSide:hover, .scrSide:focus-visible { color: var(--coral); box-shadow: 0 0 0 1px rgb(28 25 23 / 0.12), 0 8px 20px -6px rgb(28 25 23 / 0.4); }
+/* pressed: the shadow tightens as if the button met the page */
+.scr .scrSide:active { box-shadow: 0 0 0 1px rgb(28 25 23 / 0.14), 0 1px 3px -1px rgb(28 25 23 / 0.3); }
+/* with side arrows, desktop keeps only See All Projects under the cards */
+.scrBar[data-edges] .scrNav { display: none; }
+@container content (max-width: 820px) { .scr { --vis: 2; } }
+@media (max-width: 720px) {
+  .scr { --vis: 1; }
+  .scrBar[data-row] { flex-direction: column; }
+  /* a phone: the frame meets the screen, so the arrows go under the card with the count */
+  .scrSide { display: none; }
+  .scrBar[data-edges] .scrNav { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) { .scrArrow, .scrSide { transition: none; } }
+
+/* the pill into /projects (Projects `entry`, compared at /samples/projects-entry) */
+.allPill { display: inline-flex; }
+/* the label, then the arrow in a coral circle inset at the pill's right end */
+.allPill a { gap: 12px; padding: 0 5px 0 20px; }
+.allArrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--coral); color: #fff; }
+.allArrow svg { transition: transform 0.2s ease-out; }
+.allPill a:hover .allArrow svg, .allPill a:focus-visible .allArrow svg { transform: translateX(2px); }
+.allPillCoral .allArrow { background: #fff; color: var(--coral); }
+@media (prefers-reduced-motion: reduce) { .allArrow svg { transition: none; } }
+.projEnd { display: flex; justify-content: center; padding: 28px var(--gutter); border-top: 1px solid var(--line); }
+
 /* the project's mark in a 44px tile beside its name, with its links under the name */
 .projHead { display: flex; align-items: center; gap: 14px; }
 .projTitle { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
