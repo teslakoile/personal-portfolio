@@ -56,7 +56,7 @@ const TOUCH = "(pointer: coarse)";
  */
 const keepFocus = (e: ReactMouseEvent) => e.preventDefault();
 
-const STARTERS = ["Tell me more about Kyle", "What has he built with AI agents?", "Which talks has he given?"];
+const STARTERS = ["Who is Kyle and what does he do?", "Can you give me a quick summary of Kyle's experience?", "What tools and languages does he use most?"];
 
 /** One tick sound for every this many characters released. */
 const TICK_EVERY = 8;
