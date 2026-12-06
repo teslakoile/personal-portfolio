@@ -1,10 +1,13 @@
 import type { CSSProperties } from "react";
-import { Chips, Row, SectionHead } from "../kit";
+import { ArrowRight } from "lucide-react";
+import { Button, Chips, Row, SectionHead } from "../kit";
 import { describe } from "../chipNotes";
 import b from "../brand.module.css";
 import s from "./sections.module.css";
 import { PROJECTS, type Project } from "./projectsData";
 import { LinkIcon, linkKind } from "../linkIcons";
+import { ProjectScroller } from "./ProjectScroller";
+import { ProjectCarousel, type Arrows, type Autoplay, type Indicator } from "./ProjectCarousel";
 
 /** Projects, in the order of projectsData.ts. Each card leads with the
     project's mark in a tile beside its name, with links to the live site or repo under the name for
@@ -146,11 +149,44 @@ function Card({ p, cover, coverSet, hostLabels }: { p: Project; cover: boolean; 
   );
 }
 
-export function Projects({ num, covers = false, coverSet = "redesign", hostLabels = false }: { num?: string; /** a cover image on each card */ covers?: boolean; /** which set of covers: each UI redrawn for the tile, or the earlier scaled-down screens */ coverSet?: CoverSet; /** a site link shows its host name in place of the project's name */ hostLabels?: boolean }) {
+/** How the section shows its cards and leads to /projects, compared at
+    /samples/projects-entry. The landing page uses option U: the scroller with
+    side arrows and the coral pill under the cards. */
+export type ProjectsEntry = { /** beside the heading, under the cards, or in the carousel's control row */ at: "head" | "end" | "row"; coral: boolean; /** a text link with an arrow in place of the pill */ link?: boolean; /** the carousel's controls sit at the left of their row, as in "row", even with the link elsewhere */ left?: boolean; /** six at most, three at a time, rotating on its own */ carousel?: boolean; /** a native horizontal scroller, like the blog's Coverflow, with plain arrows */ scroll?: boolean; /** ms between the scroller's steps on its own */ rotate?: number; indicator?: Indicator; autoplay?: Autoplay; arrows?: Arrows };
+
+function AllPill({ coral, small, link }: { coral: boolean; small?: boolean; link?: boolean }) {
+  if (link) {
+    return <a className={s.allLink} href="/projects">See All Projects<ArrowRight size={16} strokeWidth={2} aria-hidden="true" /></a>;
+  }
+  return (
+    <span className={`${s.allPill} ${coral ? s.allPillCoral : ""}`}>
+      <Button variant={coral ? "primary" : "secondary"} size={small ? "sm" : undefined} href="/projects">
+        See All Projects
+        <span className={s.allArrow} aria-hidden="true"><ArrowRight size={16} strokeWidth={2} /></span>
+      </Button>
+    </span>
+  );
+}
+
+/** the carousel shows the first six projects at most; the rest are on /projects */
+const SHOWN = PROJECTS.slice(0, 6);
+
+export function Projects({ num, covers = false, coverSet = "redesign", hostLabels = false, entry }: { num?: string; /** a cover image on each card */ covers?: boolean; /** which set of covers: each UI redrawn for the tile, or the earlier scaled-down screens */ coverSet?: CoverSet; /** a site link shows its host name in place of the project's name */ hostLabels?: boolean; /** the pill that leads to /projects */ entry?: ProjectsEntry }) {
   return (
     <Row id="projects">
-      <SectionHead num={num} title="Projects" />
-      <div className={`${s.grid} ${s.projGrid}`}>{PROJECTS.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} />)}</div>
+      <SectionHead num={num} title="Projects" note={entry?.at === "head" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined} />
+      {entry?.scroll ? (
+        <ProjectScroller row={entry.at === "row"} edges={entry.arrows === "edges"} rotate={entry.rotate} end={entry.at === "end" || entry.at === "row" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined}>
+          {SHOWN.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} />)}
+        </ProjectScroller>
+      ) : entry?.carousel ? (
+        <ProjectCarousel items={SHOWN.map((p) => ({ name: p.name, mark: p.mark }))} indicator={entry.indicator} autoplay={entry.autoplay} arrows={entry.arrows} row={entry.at === "row" || entry.left} end={entry.at === "end" || entry.at === "row" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined}>
+          {SHOWN.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} />)}
+        </ProjectCarousel>
+      ) : (
+        <div className={`${s.grid} ${s.projGrid}`}>{PROJECTS.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} />)}</div>
+      )}
+      {entry?.at === "end" && !entry.carousel && !entry.scroll ? <div className={s.projEnd}><AllPill coral={entry.coral} /></div> : null}
     </Row>
   );
 }

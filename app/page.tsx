@@ -7,7 +7,9 @@ import { SitePage } from "./_brand/SitePage";
  * 2026-10-17. Sections follow SECTION_FLAGS and KYLLM follows
  * FEATURE_FLAGS.kyllm (app/flags.ts). Since 2026-11-28 it renders with the
  * design-audit fixes and alignment pass (`polish`) and a cover on each project
- * card (`covers`), three across. The previous "Quiet Blueprint" landing
+ * card (`covers`), three across. Since 2026-12-06 the first six projects are a
+ * scroller with side arrows and a See All Projects pill into /projects (option
+ * U at /samples/projects-entry). The previous "Quiet Blueprint" landing
  * page is app/_home/HomeShell.tsx; the original text-dense homepage lives on
  * at /classic.
  */
@@ -81,7 +83,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} />
+      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} projectsEntry={{ at: "end", coral: true, scroll: true, arrows: "edges", rotate: 5000 }} />
     </div>
   );
 }

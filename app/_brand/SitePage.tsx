@@ -9,7 +9,7 @@ import { MotionRoot } from "./MotionRoot";
 import { ChipFx } from "./ChipFx";
 import { UiSound } from "./UiSound";
 import { About } from "./sections/About";
-import { Projects } from "./sections/Projects";
+import { Projects, type ProjectsEntry } from "./sections/Projects";
 import { Experience } from "./sections/Experience";
 import { Skills } from "./sections/Skills";
 import { Education } from "./sections/Education";
@@ -72,7 +72,7 @@ const SECTIONS: { id: string; label: string; node: ReactNode }[] = [
   { id: "github", label: "GitHub", node: <GitHub key="github" /> },
 ];
 
-export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [] }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[] }) {
+export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [], projectsEntry }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[]; /** how Projects leads to /projects (/samples/projects-entry) */ projectsEntry?: ProjectsEntry }) {
   const refined = refinedOnly || polish;
   const has = (o: SiteOption) => options.includes(o);
   const shown = SECTIONS.filter((x) => sectionEnabled(x.id));
@@ -99,7 +99,7 @@ export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, 
           <main className={`${s.main} ${h.content}`}>
             <Frame>
               <KyllmHero kyllm={kyllm} />
-              {shown.map((x) => (x.id === "projects" && polish ? <Projects key="projects" covers={has("covers")} coverSet={has("fallback") ? "fallback" : "redesign"} hostLabels /> : x.node))}
+              {shown.map((x) => (x.id === "projects" && polish ? <Projects key="projects" covers={has("covers")} coverSet={has("fallback") ? "fallback" : "redesign"} hostLabels entry={projectsEntry} /> : x.node))}
               <Footer tone={has("footermid") ? "mid" : has("footer") ? "dark" : "light"} />
             </Frame>
           </main>
