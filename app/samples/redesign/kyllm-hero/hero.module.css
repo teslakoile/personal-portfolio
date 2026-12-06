@@ -36,7 +36,12 @@
 @media (hover: hover) { .promoBar:hover { border-color: var(--ink-4); box-shadow: 0 0 0 3px var(--sunk); } }
 .promoQ { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
 .promoCaret { display: inline-block; width: 2px; height: 17px; margin-left: 2px; vertical-align: -3px; background: var(--coral); animation: breathe 0.9s ease-in-out infinite; }
-.promoGo { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--coral); color: #fff; transition: background 0.2s; }
+.promoGo { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--coral); color: #fff; transition: background 0.2s; position: relative; isolation: isolate; animation: goPulse 2.4s ease-in-out infinite; }
+/* the send circle pulses: it swells a little while a coral ring spreads out
+   from it and fades, once every 2.4 s */
+.promoGo::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--coral); opacity: 0; pointer-events: none; animation: goRing 2.4s ease-out infinite; }
+@keyframes goPulse { 0%, 100% { scale: 1; } 18% { scale: 1.07; } 36% { scale: 1; } }
+@keyframes goRing { 0% { opacity: 0.4; scale: 1; } 60%, 100% { opacity: 0; scale: 1.55; } }
 @media (hover: hover) { .promoBar:hover .promoGo { background: var(--coral-press); } }
 .promoBar > :first-child { flex: none; }
 
@@ -184,7 +189,7 @@
   .newChat::after { content: ""; position: absolute; inset: -8px -4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workImg, .promoCaret, .sheet, .rowFlat, .userIn, .after > *, .next > span, .newChat { animation: none; }
+  .workImg, .promoCaret, .promoGo, .promoGo::after, .sheet, .rowFlat, .userIn, .after > *, .next > span, .newChat { animation: none; }
 }
 
 /* a phone on its side: the question bar sits right under the hero buttons */
