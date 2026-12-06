@@ -34,6 +34,15 @@
   box-shadow: 0 1px 0 rgb(28 25 23 / 0.03); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
 }
 @media (hover: hover) { .promoBar:hover { border-color: var(--ink-4); box-shadow: 0 0 0 3px var(--sunk); } }
+/* the whole question when the bar cuts it off, in the site's tooltip look (--tip-* on BrandRoot) */
+.promoBar { position: relative; }
+.promoBar[data-tip]::after {
+  content: attr(data-tip); position: absolute; left: 48px; bottom: calc(100% + 6px); z-index: 5; max-width: calc(100% - 48px);
+  padding: var(--tip-pad); border-radius: var(--tip-radius); background: var(--tip-bg); color: #fff;
+  font: var(--tip-title); font-variant-numeric: tabular-nums; text-align: left; pointer-events: none;
+  opacity: 0; transform: translateY(var(--tip-shift)); transition: opacity var(--tip-in), transform var(--tip-in);
+}
+@media (hover: hover) { .promoBar[data-tip]:hover::after { opacity: 1; transform: translateY(0); } }
 .promoQ { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
 .promoCaret { display: inline-block; width: 2px; height: 17px; margin-left: 2px; vertical-align: -3px; background: var(--coral); animation: breathe 0.9s ease-in-out infinite; }
 .promoGo { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--coral); color: #fff; transition: background 0.2s; }
