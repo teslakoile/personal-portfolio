@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- same plain <img> the hero uses; it doubles as the GL texture */
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { animate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { spreadSound } from "@/app/_home/sound";
 import s from "./glass.module.css";
 
 /**
@@ -196,10 +197,14 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
   const alpha = useMotionValue(0);
   const on = useMotionValue(0);
   // click to spread the dither over the whole photo: a circle that grows from
-  // the lens out past the farthest corner. 0 hides it.
+  // the lens out past the farthest corner. 0 hides it. A second click grows a
+  // hole of clear photo from the lens the same way (`hole`), so both clicks
+  // spread outward from where you clicked.
   const spread = useMotionValue(0);
+  const hole = useMotionValue(0);
   const origin = useRef({ x: 0, y: 0 });
   const spreadOn = useRef(false);
+  const run = useRef<{ stop: () => void } | null>(null);
 
   // the latest values, read by draw() so it never closes over stale hook state
   const live = useRef({ reduce, stretch, sx, sy, x, y, radius, fill });
@@ -240,8 +245,9 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
       gl.uniform1f(u.uScale, scale.get());
       gl.uniform1f(u.uAlpha, alpha.get());
       gl.uniform1f(u.uSizePx, size);
-      // once the spread circle covers the lens, the glass shows the clear photo
-      gl.uniform1f(u.uSwap, spread.get() >= L.radius ? 1 : 0);
+      // while the dither is spread, the glass shows the clear photo; a click
+      // starts either circle at the lens's radius, so the swap lines up
+      gl.uniform1f(u.uSwap, spreadOn.current ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const schedule = () => { if (!raf.current) raf.current = requestAnimationFrame(draw); };
@@ -262,6 +268,7 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
       x.on("change", schedule), y.on("change", schedule),
       k.on("change", schedule), scale.on("change", schedule),
       alpha.on("change", schedule), on.on("change", schedule), spread.on("change", schedule),
+      hole.on("change", schedule),
     ];
 
     // a scroll moves the photo under a still pointer without a pointer event
@@ -290,12 +297,23 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
       c?.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(raf.current);
     };
-  }, [sx, sy, x, y, k, kTarget, scale, alpha, on, spread]);
+  }, [sx, sy, x, y, k, kTarget, scale, alpha, on, spread, hole]);
 
-  useEffect(() => spread.on("change", (v) => {
-    const el = ditherImg.current;
-    if (el) el.style.clipPath = `circle(${Math.max(0, v)}px at ${origin.current.x}px ${origin.current.y}px)`;
-  }), [spread]);
+  // the dither shows inside the spread circle and outside the hole
+  useEffect(() => {
+    const paint = () => {
+      const el = ditherImg.current;
+      if (!el) return;
+      const { x: ox, y: oy } = origin.current;
+      const h = Math.max(0, hole.get());
+      el.style.clipPath = `circle(${Math.max(0, spread.get())}px at ${ox}px ${oy}px)`;
+      const m = h > 0 ? `radial-gradient(circle ${h}px at ${ox}px ${oy}px, transparent ${h}px, #000 ${h + 0.5}px)` : "none";
+      el.style.maskImage = m;
+      el.style.setProperty("-webkit-mask-image", m);
+    };
+    const offs = [spread.on("change", paint), hole.on("change", paint)];
+    return () => offs.forEach((off) => off());
+  }, [spread, hole]);
 
   /** Distance from (px, py) to the photo's farthest corner. */
   const far = (px: number, py: number) => {
@@ -303,15 +321,6 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
     if (!r) return 0;
     return Math.max(Math.hypot(px, py), Math.hypot(r.width - px, py),
       Math.hypot(px, r.height - py), Math.hypot(r.width - px, r.height - py));
-  };
-
-  /** Shrinks the spread dither back into the lens at (px, py). */
-  const collapse = (px: number, py: number) => {
-    if (!spreadOn.current) return;
-    spreadOn.current = false;
-    origin.current = { x: px, y: py };
-    spread.jump(far(px, py));
-    animate(spread, 0, reduce ? { duration: 0 } : { duration: 0.45, ease: [0.4, 0, 0.2, 1] });
   };
 
   const toggle = async (e: MouseEvent<HTMLDivElement>) => {
@@ -323,11 +332,24 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
     rect.current = target.getBoundingClientRect();
     const px = e.clientX - rect.current.left;
     const py = e.clientY - rect.current.top;
-    if (spreadOn.current) { collapse(px, py); return; }
-    spreadOn.current = true;
+    const to = far(px, py);
+    const ease = reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const };
+    run.current?.stop();
     origin.current = { x: px, y: py };
-    spread.jump(radius);
-    animate(spread, far(px, py), reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] });
+    spreadOn.current = !spreadOn.current;
+    spreadSound(spreadOn.current);
+    if (spreadOn.current) {
+      // the dither grows from the lens over the photo
+      hole.jump(0);
+      spread.jump(radius);
+      run.current = animate(spread, to, ease);
+    } else {
+      // the clear photo grows from the lens through the dither, then the
+      // dither is hidden
+      spread.jump(to);
+      hole.jump(radius);
+      run.current = animate(hole, to, { ...ease, onComplete: () => { spread.jump(0); hole.jump(0); } });
+    }
   };
 
   /** Resolves once the dither <img> has mounted (after `armed`) and decoded. */

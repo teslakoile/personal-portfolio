@@ -13,7 +13,7 @@ export default function HeroGlassSamples() {
   return (
     <main className={s.root}>
       <h1>Hero Dither Lens</h1>
-      <p className={s.lede}>Hover the photo to see the dither through the lens. Click to spread it over the whole photo, and the glass then shows the original photo. Click again to shrink it back into the lens.</p>
+      <p className={s.lede}>Hover the photo to see the dither through the lens. Click to spread it over the whole photo, and the glass then shows the original photo. Click again to spread the original photo back out the same way.</p>
       <div>
         <LiquidLens dither="/hero/portrait-hero-clear-dither.webp" radius={37.5} stretch />
       </div>
