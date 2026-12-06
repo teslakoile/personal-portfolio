@@ -257,6 +257,22 @@ export function flipSound(toBack = true) {
   setTimeout(() => blip(toBack ? 560 : 440, 0.09, 0.03, "sine", toBack ? 760 : 320), 240);
 }
 
+/** A click spreading a photo layer outward from the click point (the hero
+    photo and the footer tiles). `toDither` true is the dither or halftone
+    spreading: a rising swish and three quick square-wave notes, for pixels.
+    False is the clear photo spreading: a falling swish and one soft rising
+    sine note. `size` under 1 shortens and quiets it, for the small tiles. */
+export function spreadSound(toDither: boolean, size = 1) {
+  const d = 0.5 * (0.6 + 0.4 * size), v = 0.6 + 0.4 * size;
+  if (toDither) {
+    swish(600, 2800, d, 0.03 * v);
+    [784, 988, 1175].forEach((f, i) => setTimeout(() => blip(f, 0.05, 0.009 * v, "square"), i * 55));
+  } else {
+    swish(2600, 700, d, 0.03 * v);
+    blip(523, 0.22, 0.026 * v, "sine", 784);
+  }
+}
+
 /** One tone, for sounds tuned outside this file (the /projects loader).
     Follows the sound switch like the rest. */
 export function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", glideTo?: number) {
