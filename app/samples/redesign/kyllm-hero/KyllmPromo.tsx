@@ -10,8 +10,8 @@ import h from "./hero.module.css";
 /*
  * KYLLM promoted in the hero, under the contact links (the bar, picked
  * 2026-10-14 over question pills and a one-line link): a composer-like bar
- * that types example questions. A click opens the bottom-right sheet and asks
- * the question shown.
+ * that types example questions. A click opens the bottom-right sheet with the
+ * whole question shown in its composer, ready to send.
  */
 
 const QUESTIONS = [

@@ -24,7 +24,11 @@
   color: var(--ink-2); text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s var(--ease);
 }
-.chip b { font-weight: 500; color: var(--ink); }
+.chip b { flex: none; font-weight: 500; color: var(--ink); }
+/* a long source name ends in an ellipsis so the chip never runs past its column */
+.chip { max-width: 100%; }
+.chip > :not(.chipName) { flex: none; }
+.chipName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .chip :global(.lucide) { color: var(--ink-3); transition: transform 0.15s var(--ease), color 0.15s; }
 .chip { background: var(--surface); border: 1px solid var(--line-2); }
 .chip:hover, .chipLit { color: var(--ink); border-color: var(--coral); transform: translateY(-1px); }
