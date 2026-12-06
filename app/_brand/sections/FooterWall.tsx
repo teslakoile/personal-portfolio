@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { spreadSound } from "../../_home/sound";
 import f from "./footer.module.css";
 
 /**
@@ -79,6 +80,7 @@ uniform vec3 uInk, uPaper, uPage;
 uniform vec2 uCoverP, uCoverM;  // object-fit: cover, as uv scales
 uniform vec2 uClick;            // tile uv
 uniform float uAspect, uReveal;
+uniform float uFrom;             // the side before the last click: 0 halftone, 1 photo
 // the lens, in tile css px: centre, unit stretch direction, unit light
 // direction (y down); uLensA is 0 on every tile but the one under the mouse
 uniform vec2 uSize, uLens, uDir, uL;
@@ -98,11 +100,13 @@ float sdLens(vec2 p) {
   return (length(q) - R) * min(1.0 + uK, 1.0 - uK * 0.6);
 }
 
-// the tile at uv: the halftone with the photo opened in a circle from the
-// click (iris; 1.45 reaches any corner). flip swaps the two, for the glass.
+// the tile at uv: each click grows a circle from the click point (iris; 1.45
+// reaches any corner) that shows the other side over the side it had (uFrom),
+// so opening and closing both spread outward. flip swaps the two, for the glass.
 vec3 side(vec2 uv, float flip) {
   float rad = uReveal * 1.45;
-  float k = clamp(1.0 - smoothstep(rad - 0.035, rad, length((uv - uClick) * vec2(uAspect, 1.0))), 0.0, 1.0);
+  float inside = clamp(1.0 - smoothstep(rad - 0.035, rad, length((uv - uClick) * vec2(uAspect, 1.0))), 0.0, 1.0);
+  float k = mix(uFrom, 1.0 - uFrom, inside);
   k = mix(k, 1.0 - k, flip);
   vec3 photo = texture2D(uPhoto, (uv - 0.5) * uCoverP + 0.5).rgb;
   float m = texture2D(uMask, (uv - 0.5) * uCoverM + 0.5).a;
@@ -168,6 +172,8 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
   const clicks = useRef<Map<number, [number, number]>>(new Map());
   const pulses = useRef<Map<number, number>>(new Map());
   const reveal = useRef<number[]>([]);
+  /** per tile, the side before its last click: 0 halftone, 1 photo */
+  const froms = useRef<Map<number, number>>(new Map());
   const kick = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -187,7 +193,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     const u = (n: string) => gl.getUniformLocation(prog, n);
     const U = {
       rect: u("uRect"), view: u("uView"), scale: u("uScale"), photo: u("uPhoto"), mask: u("uMask"), ink: u("uInk"), paper: u("uPaper"),
-      coverP: u("uCoverP"), coverM: u("uCoverM"), click: u("uClick"), aspect: u("uAspect"), reveal: u("uReveal"),
+      coverP: u("uCoverP"), coverM: u("uCoverM"), click: u("uClick"), aspect: u("uAspect"), reveal: u("uReveal"), from: u("uFrom"),
       page: u("uPage"), size: u("uSize"), lens: u("uLens"), dir: u("uDir"), light: u("uL"),
       lensA: u("uLensA"), k: u("uK"), lScale: u("uLScale"), on: u("uOn"), dpr: u("uDpr"),
     };
@@ -341,6 +347,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
         gl.uniform3f(U.ink, c[0] / 255, c[1] / 255, c[2] / 255);
         gl.uniform3f(U.paper, g[0] / 255, g[1] / 255, g[2] / 255);
         gl.uniform1f(U.reveal, R[i]);
+        gl.uniform1f(U.from, froms.current.get(i) ?? 0);
         gl.uniform1f(U.scale, scale);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       });
@@ -401,13 +408,17 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     const k = kept.current, to = k.has(i) ? 0 : 1;
     if (to) k.add(i); else k.delete(i);
     clicks.current.set(i, [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]);
-    tweens.current.set(i, { from: reveal.current[i] ?? 0, to, start: performance.now() });
+    // every click grows a fresh circle from 0 that shows the side clicked to
+    froms.current.set(i, to ? 0 : 1);
+    reveal.current[i] = 0;
+    tweens.current.set(i, { from: 0, to: 1, start: performance.now() });
+    spreadSound(!to, 0.4);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) pulses.current.set(i, performance.now());
     kick.current();
   };
 
   return (
-    <div ref={wall} className={`${f.wall} ${ready ? f.drawn : ""}`} onClick={click}>
+    <div ref={wall} className={`${f.wall} ${ready ? f.drawn : ""}`} data-drawn={ready || undefined} onClick={click}>
       {children}
       <canvas ref={canvas} className={f.canvas} aria-hidden="true" />
     </div>
