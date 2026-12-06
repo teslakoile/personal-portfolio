@@ -5,7 +5,6 @@ import { Cursor } from "../../../_brand/Cursor";
 import { MotionRoot } from "../../../_brand/MotionRoot";
 import { AskPanel } from "../../../_brand/sections/AskPanel";
 import { Certifications } from "../../../_brand/sections/Certifications";
-import { Footer } from "../../../_brand/sections/Footer";
 import m from "./motion.module.css";
 
 /** Before and after for the redesign's Motion work: every piece rendered
@@ -80,14 +79,6 @@ export default function MotionBeforeAfter() {
             after={<Frame><Certifications num="06" id="certifications-after" /></Frame>}
           />
 
-          {/* 4 · footer, stacked: each is full width */}
-          <Pair
-            stack
-            title="4 · Footer Photo View"
-            note="Click a tile to reveal its photo, then use the small expand button on it. After: the photo grows from the tile into a large view and shrinks back on close. Before has no large view."
-            before={<Frame><Footer fullView={false} /></Frame>}
-            after={<Frame><Footer /></Frame>}
-          />
         </div>
       </MotionRoot>
     </BrandRoot>

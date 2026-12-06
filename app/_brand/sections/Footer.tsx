@@ -8,8 +8,9 @@ import f from "./footer.module.css";
  * Site footer: everyday photos in an 8 x 3 grid around the email. Tiles rest
  * as four-ink halftones (the bridge's filter, painted with b1 to b4 along the
  * diagonals). A click opens the original photo in a circle from the click
- * point; with a mouse on the desktop grid the wall is drawn in WebGL and the
- * halftone also swells like a lens under the mouse (FooterWall). Photos are built by
+ * point; with a mouse on the desktop grid the wall is drawn in WebGL with a
+ * glass lens under the mouse that shows the other side: the photo over a
+ * halftone, the halftone over an opened photo (FooterWall). Photos are built by
  * scripts/hero/build-collage.sh from a curated folder: public/footer/draft/
  * life-NN.webp is the halftone mask, fx-plain/life-NN.webp the original.
  * The 12 there now are placeholders; Kyle curates the final set.
@@ -58,22 +59,20 @@ function Contact() {
 export type FooterMobile = "strip" | "rows" | "drift";
 const MOBILE = { strip: f.strip, rows: f.rows, drift: f["drift-on"] };
 
-/** `fullView` (on by default): an open photo gets an expand button that grows
-    it to a large view (FooterPhotoView). Off, the footer is the wall alone. */
-export function Footer({ mobile = "strip", fullView = true, tone = "light" }: { mobile?: FooterMobile; fullView?: boolean; tone?: FooterTone }) {
+export function Footer({ mobile = "strip", tone = "light" }: { mobile?: FooterMobile; tone?: FooterTone }) {
   const tiles: { n: number; ink: string; bg?: string }[] = tone === "dark" ? DARK_TILES : tone === "mid" ? MID_TILES : TILES;
   return (
     <footer className={MOBILE[mobile]}>
       <Row>
         <div className={f.mCard}><Contact /></div>
         <FooterWall tiles={tiles}>
-          {tiles.map((t, i) => <FooterTile key={i} {...t} i={i} fullView={fullView} />)}
+          {tiles.map((t, i) => <FooterTile key={i} {...t} i={i} />)}
           <div className={f.card}><Contact /></div>
         </FooterWall>
         {mobile === "drift" ? (
           <div className={f.drift}>
             <div className={f.track}>
-              {[...tiles, ...tiles].map((t, i) => <FooterTile key={i} {...t} fullView={fullView} />)}
+              {[...tiles, ...tiles].map((t, i) => <FooterTile key={i} {...t} />)}
             </div>
           </div>
         ) : null}
