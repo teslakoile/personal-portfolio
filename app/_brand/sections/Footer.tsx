@@ -13,21 +13,26 @@ import f from "./footer.module.css";
  * halftone, the halftone over an opened photo (FooterWall). Photos are built by
  * scripts/hero/build-collage.sh from a curated folder: public/footer/draft/
  * life-NN.webp is the halftone mask, fx-plain/life-NN.webp the original.
- * The 12 there now are placeholders; Kyle curates the final set.
+ * The 20 there now are Kyle's picks of 2026-12-07, from his Google Photos,
+ * one per tile, numbered in the order he picked them.
  */
 
 const EMAIL = "kyle.naranjo@gmail.com";
-const PHOTOS = 12;
 const INKS = ["var(--b1)", "var(--b3)", "var(--b2)", "var(--b4)"];
 const COLS = 8;
 
-/** 20 tiles around the 4-cell card; the second pass is offset by 5 so a photo
-    never lands next to or under its twin. Card cells (row 2, cols 3 to 6) are
-    skipped when counting positions, so inks still step along true diagonals. */
+/** Photo per tile, row by row (top row, the two sides of the card, bottom
+    row). Mixed so no row is one country, no two neighbours share a country,
+    and the night shots and the photos with people are spread out. */
+const ORDER = [1, 16, 9, 7, 3, 14, 17, 19, 13, 10, 12, 11, 5, 15, 2, 18, 8, 4, 6, 20];
+
+/** 20 tiles around the 4-cell card, one photo each. Card cells (row 2, cols 3
+    to 6) are skipped when counting positions, so inks still step along true
+    diagonals. */
 const TILES = Array.from({ length: 20 }, (_, i) => {
   const cell = i < 10 ? i : i + 4;
   const col = cell % COLS, row = Math.floor(cell / COLS);
-  return { n: (i < PHOTOS ? i : (i + 5) % PHOTOS) + 1, ink: INKS[(col + row) % INKS.length] };
+  return { n: ORDER[i], ink: INKS[(col + row) % INKS.length] };
 });
 
 /** Wall tones for the options on /samples/polished/options. "dark" puts each
