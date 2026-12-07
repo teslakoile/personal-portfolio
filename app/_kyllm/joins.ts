@@ -8,7 +8,7 @@
 
 /** ", so" (but not "so that"), or ", and" followed by the subject of a new statement. Lists ("a bank, and an education enterprise") don't match. */
 export const JOIN =
-  /,\s*(?:so (?!that\b)|and (?:it|it's|he|he's|she|they|his|its|your|you|this|these|there|staff|nothing|every|each|i|a (?!few\b)(?:\w+ ){1,2}\w+s\b(?! of)|the \w+ (?:is|are|was|were|uses|runs|has)\b))/i;
+  /,\s*(?:so (?!that\b)|and (?:(?:it|it's|he|he's|she|they|his|its|your|you|this|these|there|staff|nothing|every|each|i)\b|a (?!few\b)(?:\w+ ){1,2}\w+s\b(?! of)|the \w+ (?:is|are|was|were|uses|runs|has)\b))/i;
 
 export const hasJoin = (sentence: string) => JOIN.test(sentence);
 
