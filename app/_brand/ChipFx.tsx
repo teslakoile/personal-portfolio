@@ -30,9 +30,13 @@ export function ChipFx() {
     if (!box) return;
     const name = box.querySelector<HTMLElement>("[data-name]")!;
     const text = box.querySelector<HTMLElement>("[data-text]")!;
+    const sub = box.querySelector<HTMLElement>("[data-sub]")!;
 
     let current: HTMLElement | null = null;
     let lastTick = 0;
+    // a chip with data-chip-delay waits that many ms before its note opens, so a
+    // pointer passing quickly over a board of badges does not blink the note
+    let wait = 0;
 
     const place = (chip: HTMLElement) => {
       const r = chip.getBoundingClientRect();
@@ -47,12 +51,28 @@ export function ChipFx() {
     };
 
     const show = (chip: HTMLElement, sound: boolean) => {
+      clearTimeout(wait);
+      const delay = Number(chip.dataset.chipDelay) || 0;
+      // moving between delayed chips while a note is open keeps it open
+      if (delay && !box.dataset.open) {
+        current?.removeAttribute("data-open");
+        current = chip;
+        wait = window.setTimeout(() => { if (current === chip) open(chip, sound); }, delay);
+        return;
+      }
+      open(chip, sound);
+    };
+
+    const open = (chip: HTMLElement, sound: boolean) => {
       current?.removeAttribute("data-open");
       current = chip;
       chip.setAttribute("data-open", "");
       name.textContent = chip.dataset.chip ?? "";
       const t = chip.dataset.note ?? "";
       text.textContent = t; text.hidden = !t;
+      // an optional third line, e.g. a credential's dates
+      const s3 = chip.dataset.chipSub ?? "";
+      sub.textContent = s3; sub.hidden = !s3;
       place(chip);
       box.dataset.open = "";
       const now = performance.now();
@@ -60,6 +80,7 @@ export function ChipFx() {
     };
 
     const hide = () => {
+      clearTimeout(wait);
       current?.removeAttribute("data-open");
       current = null;
       delete box.dataset.open;
@@ -99,6 +120,7 @@ export function ChipFx() {
       <div className={f.card}>
         <b data-name className={f.name} />
         <p data-text className={f.text} />
+        <p data-sub className={f.sub} hidden />
       </div>
     </div>
   );

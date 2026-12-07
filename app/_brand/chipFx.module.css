@@ -32,6 +32,12 @@
 .name { font: var(--tip-title); font-variant-numeric: tabular-nums; }
 .text { margin: 2px 0 0; font: var(--tip-text); font-variant-numeric: tabular-nums; color: var(--tip-dim); }
 .text[hidden] { display: none; }
+/* third line (data-chip-sub), kept on one line, e.g. "Mar 2024 – Mar 2027" */
+.sub { margin: 0; font: var(--tip-text); font-variant-numeric: tabular-nums; color: var(--tip-dim); white-space: nowrap; }
+.sub[hidden] { display: none; }
+/* a card with a third line keeps its title on one line too */
+.card:has(.sub:not([hidden])) { max-width: none; }
+.card:has(.sub:not([hidden])) .name { white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .tip, .card { transition: none; }
