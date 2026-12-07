@@ -1,0 +1,831 @@
+[
+  {
+    "name": "KYLLM: How does Wishlist's MCP server work? Draw me the architecture.",
+    "spec": {
+      "title": "Assistants manage a wishlist through MCP",
+      "parts": [
+        {
+          "id": "claude",
+          "label": "Claude",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "chatgpt",
+          "label": "ChatGPT",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "codex",
+          "label": "Codex",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "mcp",
+          "label": "MCP server",
+          "detail": "29 actions",
+          "kind": "service"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "kind": "service"
+        },
+        {
+          "id": "db",
+          "label": "PostgreSQL",
+          "kind": "database"
+        }
+      ],
+      "groups": [
+        {
+          "id": "ai",
+          "label": "AI assistants"
+        }
+      ],
+      "links": [
+        {
+          "from": "ai",
+          "to": "mcp",
+          "label": "Calls actions"
+        },
+        {
+          "from": "mcp",
+          "to": "api",
+          "label": "Sends requests"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "Stores rows"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "PostgreSQL",
+        "MCP",
+        "GCP"
+      ],
+      "source": "From Projects · Wishlist"
+    }
+  },
+  {
+    "name": "KYLLM: How is Zervo built? Show me a diagram.",
+    "spec": {
+      "title": "Assistants write only after staff confirm",
+      "parts": [
+        {
+          "id": "staff",
+          "label": "Staff",
+          "kind": "person"
+        },
+        {
+          "id": "web",
+          "label": "Next.js",
+          "kind": "app"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "kind": "service"
+        },
+        {
+          "id": "ai",
+          "label": "AI assistants",
+          "kind": "model"
+        },
+        {
+          "id": "db",
+          "label": "PostgreSQL",
+          "detail": "FHIR R4",
+          "kind": "database"
+        }
+      ],
+      "links": [
+        {
+          "from": "staff",
+          "to": "web",
+          "label": "Uses"
+        },
+        {
+          "from": "web",
+          "to": "api",
+          "label": "Sends requests"
+        },
+        {
+          "from": "api",
+          "to": "ai",
+          "label": "Asks"
+        },
+        {
+          "from": "ai",
+          "to": "staff",
+          "label": "Waits for confirm"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "Stores rows"
+        }
+      ],
+      "subject": "ai",
+      "stack": [
+        "FastAPI",
+        "PostgreSQL",
+        "Next.js",
+        "Terraform",
+        "AWS"
+      ],
+      "source": "From Projects · Zervo"
+    }
+  },
+  {
+    "name": "KYLLM: How does huly-cli work? Diagram it.",
+    "spec": {
+      "title": "huly-cli sits between users and Huly",
+      "parts": [
+        {
+          "id": "people",
+          "label": "People",
+          "kind": "person"
+        },
+        {
+          "id": "agents",
+          "label": "Coding agents",
+          "kind": "assistant"
+        },
+        {
+          "id": "cli",
+          "label": "huly-cli",
+          "kind": "app"
+        },
+        {
+          "id": "huly",
+          "label": "Workspace",
+          "kind": "external"
+        }
+      ],
+      "links": [
+        {
+          "from": "people",
+          "to": "cli",
+          "label": "Runs commands"
+        },
+        {
+          "from": "agents",
+          "to": "cli",
+          "label": "Runs commands"
+        },
+        {
+          "from": "cli",
+          "to": "huly",
+          "label": "Manages and searches"
+        }
+      ],
+      "stack": [
+        "Python",
+        "PyPI"
+      ],
+      "source": "From Projects · huly-cli"
+    }
+  },
+  {
+    "name": "KYLLM: How does Leafmark work? Draw the architecture.",
+    "spec": {
+      "title": "Rules run locally before the model scores",
+      "parts": [
+        {
+          "id": "ext",
+          "label": "Extension",
+          "kind": "extension"
+        },
+        {
+          "id": "rules",
+          "label": "Rules",
+          "detail": "Run locally first",
+          "kind": "service"
+        },
+        {
+          "id": "or",
+          "label": "OpenRouter",
+          "kind": "external"
+        },
+        {
+          "id": "model",
+          "label": "Model",
+          "kind": "model"
+        },
+        {
+          "id": "user",
+          "label": "You",
+          "kind": "person"
+        }
+      ],
+      "links": [
+        {
+          "from": "ext",
+          "to": "rules",
+          "label": "Checks new bookmark"
+        },
+        {
+          "from": "rules",
+          "to": "or",
+          "label": "Sends URL"
+        },
+        {
+          "from": "or",
+          "to": "model",
+          "label": "Sends folders"
+        },
+        {
+          "from": "model",
+          "to": "ext",
+          "label": "Returns scores"
+        },
+        {
+          "from": "ext",
+          "to": "user"
+        }
+      ],
+      "subject": "ext",
+      "stack": [
+        "JavaScript",
+        "OpenRouter"
+      ],
+      "source": "From Projects · Leafmark"
+    }
+  },
+  {
+    "name": "KYLLM: How is VSenses built? Show me a diagram.",
+    "spec": {
+      "title": "VSenses: Next.js, FastAPI, PostgreSQL",
+      "parts": [
+        {
+          "id": "staff",
+          "label": "Staff",
+          "kind": "person"
+        },
+        {
+          "id": "web",
+          "label": "Next.js",
+          "kind": "app"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "kind": "service"
+        },
+        {
+          "id": "db",
+          "label": "PostgreSQL",
+          "kind": "database"
+        }
+      ],
+      "links": [
+        {
+          "from": "staff",
+          "to": "web",
+          "label": "Logs in"
+        },
+        {
+          "from": "web",
+          "to": "api",
+          "label": "Sends requests"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "Stores rows"
+        }
+      ],
+      "stack": [
+        "FastAPI",
+        "PostgreSQL",
+        "Next.js",
+        "Terraform",
+        "GCP"
+      ],
+      "source": "From Projects · VSenses"
+    }
+  },
+  {
+    "name": "KYLLM: How did Kyle build the Single Customer View pipeline? Show the architecture.",
+    "spec": {
+      "title": "Daily Single Customer View pipeline",
+      "parts": [
+        {
+          "id": "src",
+          "label": "Systems",
+          "kind": "database",
+          "count": 4
+        },
+        {
+          "id": "db",
+          "label": "Databricks",
+          "detail": "PySpark, SQL",
+          "kind": "pipeline"
+        },
+        {
+          "id": "splink",
+          "label": "Splink",
+          "detail": "Record linkage",
+          "kind": "model"
+        },
+        {
+          "id": "delta",
+          "label": "Delta Lake",
+          "detail": "~7 million keys",
+          "kind": "storage"
+        },
+        {
+          "id": "bu",
+          "label": "Units",
+          "detail": "10+ business units",
+          "kind": "person"
+        }
+      ],
+      "links": [
+        {
+          "from": "src",
+          "to": "db",
+          "label": "Sends records"
+        },
+        {
+          "from": "db",
+          "to": "splink",
+          "label": "Runs matching"
+        },
+        {
+          "from": "splink",
+          "to": "delta",
+          "label": "Writes unique keys"
+        },
+        {
+          "from": "delta",
+          "to": "bu",
+          "label": "Serves keys"
+        }
+      ],
+      "stack": [
+        "Azure Databricks",
+        "PySpark",
+        "SQL",
+        "Splink",
+        "Delta Lake"
+      ],
+      "source": "From Experience · Data Engineer II, Thinking Machines Data Science"
+    }
+  },
+  {
+    "name": "Hand spec: VSenses on GCP, logos and a subject inside a group",
+    "spec": {
+      "title": "Every booking goes through one FastAPI service",
+      "groups": [
+        {
+          "id": "gcp",
+          "label": "Google Cloud"
+        }
+      ],
+      "parts": [
+        {
+          "id": "staff",
+          "label": "Staff",
+          "detail": "Front desk",
+          "kind": "person"
+        },
+        {
+          "id": "web",
+          "label": "Next.js",
+          "detail": "Booking app",
+          "kind": "app"
+        },
+        {
+          "id": "api",
+          "label": "Cloud Run",
+          "detail": "FastAPI",
+          "kind": "container",
+          "group": "gcp"
+        },
+        {
+          "id": "db",
+          "label": "Cloud SQL",
+          "detail": "PostgreSQL",
+          "kind": "database",
+          "group": "gcp"
+        },
+        {
+          "id": "tf",
+          "label": "Terraform",
+          "detail": "Provisions GCP",
+          "kind": "pipeline"
+        }
+      ],
+      "links": [
+        {
+          "from": "staff",
+          "to": "web",
+          "label": "Books"
+        },
+        {
+          "from": "web",
+          "to": "api",
+          "label": "Calls"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "Writes"
+        },
+        {
+          "from": "tf",
+          "to": "gcp",
+          "label": "Provisions"
+        }
+      ],
+      "subject": "api",
+      "stack": [
+        "FastAPI",
+        "PostgreSQL",
+        "Next.js",
+        "Terraform"
+      ],
+      "source": "From projects/vsenses.md"
+    }
+  },
+  {
+    "name": "Hand spec: 8 parts, 3 groups, chips, a group as the subject",
+    "spec": {
+      "title": "Three assistants share one MCP gateway",
+      "groups": [
+        {
+          "id": "ai",
+          "label": "AI assistants"
+        },
+        {
+          "id": "core",
+          "label": "Wishlist backend"
+        },
+        {
+          "id": "data",
+          "label": "Storage"
+        }
+      ],
+      "parts": [
+        {
+          "id": "claude",
+          "label": "Claude",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "gpt",
+          "label": "ChatGPT",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "codex",
+          "label": "Codex",
+          "kind": "assistant",
+          "group": "ai"
+        },
+        {
+          "id": "mcp",
+          "label": "MCP server",
+          "detail": "29 actions",
+          "kind": "service",
+          "group": "core"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "detail": "Wishlist API",
+          "kind": "service",
+          "group": "core"
+        },
+        {
+          "id": "pg",
+          "label": "PostgreSQL",
+          "detail": "Wishlists",
+          "kind": "database",
+          "group": "data"
+        },
+        {
+          "id": "redis",
+          "label": "Redis",
+          "detail": "Sessions",
+          "kind": "cache",
+          "group": "data"
+        },
+        {
+          "id": "browser",
+          "label": "Browser",
+          "detail": "wishlist.fit",
+          "kind": "browser"
+        }
+      ],
+      "links": [
+        {
+          "from": "ai",
+          "to": "mcp",
+          "label": "Calls tools"
+        },
+        {
+          "from": "mcp",
+          "to": "api",
+          "label": "Runs actions"
+        },
+        {
+          "from": "api",
+          "to": "data",
+          "label": "Reads, writes"
+        },
+        {
+          "from": "browser",
+          "to": "api",
+          "label": "Edits lists"
+        }
+      ],
+      "subject": "core",
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "MCP",
+        "OAuth",
+        "GCP",
+        "Terraform"
+      ],
+      "source": "From a made-up stress spec"
+    }
+  },
+  {
+    "name": "Hand spec: one column, four boxes, every link labelled",
+    "spec": {
+      "title": "A post goes live through a merged PR",
+      "parts": [
+        {
+          "id": "editor",
+          "label": "Editor",
+          "detail": "Runs in next dev",
+          "kind": "app"
+        },
+        {
+          "id": "post",
+          "label": "Post JSON",
+          "detail": "content/blog",
+          "kind": "storage"
+        },
+        {
+          "id": "github",
+          "label": "GitHub",
+          "detail": "Pull request",
+          "kind": "external"
+        },
+        {
+          "id": "vercel",
+          "label": "Vercel",
+          "detail": "Builds the site",
+          "kind": "cloud"
+        }
+      ],
+      "links": [
+        {
+          "from": "editor",
+          "to": "post",
+          "label": "Saves"
+        },
+        {
+          "from": "post",
+          "to": "github",
+          "label": "Commit"
+        },
+        {
+          "from": "github",
+          "to": "vercel",
+          "label": "Deploys"
+        }
+      ],
+      "subject": "post",
+      "source": "From this post"
+    }
+  },
+  {
+    "name": "Hand spec: two groups side by side, linked group to group",
+    "spec": {
+      "title": "Jobs move from the queue to the workers",
+      "groups": [
+        {
+          "id": "q",
+          "label": "Queue"
+        },
+        {
+          "id": "w",
+          "label": "Workers"
+        }
+      ],
+      "parts": [
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "detail": "Takes jobs",
+          "kind": "service"
+        },
+        {
+          "id": "redis",
+          "label": "Redis",
+          "detail": "Job queue",
+          "kind": "cache",
+          "group": "q"
+        },
+        {
+          "id": "pg",
+          "label": "PostgreSQL",
+          "detail": "Job state",
+          "kind": "database",
+          "group": "q"
+        },
+        {
+          "id": "w1",
+          "label": "Cloud Run",
+          "detail": "Workers",
+          "kind": "container",
+          "group": "w"
+        },
+        {
+          "id": "llm",
+          "label": "Claude",
+          "detail": "Summaries",
+          "kind": "model",
+          "group": "w"
+        }
+      ],
+      "links": [
+        {
+          "from": "api",
+          "to": "redis",
+          "label": "Queues"
+        },
+        {
+          "from": "q",
+          "to": "w",
+          "label": "Pulls"
+        },
+        {
+          "from": "w1",
+          "to": "llm",
+          "label": "Calls"
+        }
+      ],
+      "subject": "w",
+      "source": "From a made-up stress spec"
+    }
+  },
+  {
+    "name": "Hand spec: chips only, eight links",
+    "spec": {
+      "title": "Every client reaches the same API",
+      "groups": [
+        {
+          "id": "clients",
+          "label": "Clients"
+        },
+        {
+          "id": "stores",
+          "label": "Stores"
+        }
+      ],
+      "parts": [
+        {
+          "id": "web",
+          "label": "Browser",
+          "kind": "browser",
+          "group": "clients"
+        },
+        {
+          "id": "cli",
+          "label": "huly-cli",
+          "kind": "app",
+          "group": "clients"
+        },
+        {
+          "id": "agent",
+          "label": "Claude",
+          "kind": "assistant",
+          "group": "clients"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI",
+          "detail": "One API",
+          "kind": "service"
+        },
+        {
+          "id": "auth",
+          "label": "Auth",
+          "detail": "OAuth 2.1",
+          "kind": "service"
+        },
+        {
+          "id": "pg",
+          "label": "PostgreSQL",
+          "kind": "database",
+          "group": "stores"
+        },
+        {
+          "id": "redis",
+          "label": "Redis",
+          "kind": "cache",
+          "group": "stores"
+        }
+      ],
+      "links": [
+        {
+          "from": "clients",
+          "to": "api",
+          "label": "Calls"
+        },
+        {
+          "from": "api",
+          "to": "auth",
+          "label": "Checks"
+        },
+        {
+          "from": "api",
+          "to": "stores",
+          "label": "Reads, writes"
+        }
+      ],
+      "subject": "api",
+      "source": "From a made-up stress spec"
+    }
+  },
+  {
+    "name": "Hand spec: a counted part (four source systems)",
+    "spec": {
+      "title": "Four systems become one customer key",
+      "parts": [
+        {
+          "id": "src",
+          "label": "Systems",
+          "detail": "Enterprise",
+          "kind": "database",
+          "count": 4
+        },
+        {
+          "id": "db",
+          "label": "Databricks",
+          "detail": "PySpark, SQL",
+          "kind": "pipeline"
+        },
+        {
+          "id": "splink",
+          "label": "Splink",
+          "detail": "Record linkage",
+          "kind": "service"
+        },
+        {
+          "id": "delta",
+          "label": "Delta Lake",
+          "detail": "Customer keys",
+          "kind": "storage"
+        },
+        {
+          "id": "bu",
+          "label": "Teams",
+          "detail": "Business units",
+          "kind": "person",
+          "count": 10
+        }
+      ],
+      "links": [
+        {
+          "from": "src",
+          "to": "db",
+          "label": "15M records"
+        },
+        {
+          "from": "db",
+          "to": "splink",
+          "label": "Matches"
+        },
+        {
+          "from": "splink",
+          "to": "delta",
+          "label": "Writes keys"
+        },
+        {
+          "from": "delta",
+          "to": "bu",
+          "label": "Serves 7M keys"
+        }
+      ],
+      "subject": "splink",
+      "source": "From a made-up stress spec"
+    }
+  }
+]
