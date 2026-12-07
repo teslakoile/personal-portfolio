@@ -1,7 +1,7 @@
 /* Wallpaper footer: an 8 x 3 grid of everyday photos. At rest each tile is
    the bridge-style halftone printed in one of the four palette inks. A click
    opens the original photo in a circle from the click point (--lx, --ly,
-   radius --full, set by FooterTile.tsx) with a light spring; a second click
+   radius --full, set by FooterTile.tsx), easing in and out; a second click
    closes it. With a mouse on the desktop grid, FooterWall.tsx draws the wall
    in WebGL over these tiles (.drawn), adding a glass lens under the mouse. */
 .wall { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, 128px); gap: 6px; padding: 6px; }
@@ -11,18 +11,18 @@
 .tile img {
   width: 100%; height: 100%; object-fit: cover; display: block;
   clip-path: circle(0px at var(--lx, 50%) var(--ly, 50%));
-  /* the same light spring as the WebGL reveal: about 18% past, then settles */
-  transition: clip-path 0.8s linear(0, 0.182, 0.384, 0.583, 0.763, 0.914, 1.03, 1.111, 1.16, 1.182, 1.182, 1.166, 1.14, 1.11, 1.078, 1.048, 1.023, 1.002, 0.987, 0.978, 0.973, 0.971, 0.973, 0.976, 0.981, 0.986, 0.991, 0.995, 0.998, 1.001, 1.003, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.001, 1, 1);
+  /* the same ease in and out as the WebGL reveal */
+  transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .tile.on img { clip-path: circle(var(--full, 75%) at var(--lx, 50%) var(--ly, 50%)); }
 /* closing: the photo stays whole and a hole grows through it from the click
-   point with the same spring, showing the halftone; at the end it is .off */
+   point with the same easing, showing the halftone; at the end it is .off */
 @property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .tile.closing img {
   clip-path: none; transition: none;
   -webkit-mask: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
   mask: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
-  animation: tileHole 0.8s linear(0, 0.182, 0.384, 0.583, 0.763, 0.914, 1.03, 1.111, 1.16, 1.182, 1.182, 1.166, 1.14, 1.11, 1.078, 1.048, 1.023, 1.002, 0.987, 0.978, 0.973, 0.971, 0.973, 0.976, 0.981, 0.986, 0.991, 0.995, 0.998, 1.001, 1.003, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.001, 1, 1) forwards;
+  animation: tileHole 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes tileHole { to { --hole: var(--full, 200px); } }
 /* drawn: the canvas paints the tiles; they stay for layout and clicks */
