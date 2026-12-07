@@ -1,21 +1,29 @@
-// Bakes each badge in public/badges into public/badges/outlined/<name>.png:
-// the badge at 2x, a white rim and a warm hairline that follow its shape, and
+// Bakes each badge in public/badges into public/badges/outlined/<name>.webp:
+// the badge at 3x, a white rim and a warm hairline that follow its shape, and
 // its contact and cast shadows. The page then shows a plain <img> with no CSS
 // filters, which is what made /samples/cert-board slow to scroll.
 //
 //   node scripts/badges/bake.mjs
 //
-// Sizes are at 2x for a 108px badge: 216px art, 4px rim, 2px line, on a
-// 264px canvas (132px on screen, so 12px of room on each side for shadow).
+// Sizes are at 3x for a 108px badge (S = 3): 324px art, 6px rim, 3px line,
+// on a 444px canvas (148px on screen, so 20px of room on each side: the cast
+// shadow drops 7px and blurs about 12px more, and 12px clipped it). 3x keeps the art sharp on 2x screens while a hovered badge grows
+// to 1.12x; the sources are 340 to 400px, so 3x is close to native.
 import sharp from "sharp";
 import { readdirSync, mkdirSync } from "node:fs";
 import { join, parse } from "node:path";
 
 const SRC = "public/badges";
 const OUT = join(SRC, "outlined");
-const ART = 216, PAD = 24, W = ART + PAD * 2;
-const RIM = 4, LINE = 2;
+const S = 3;
+const ART = 108 * S;
+// the canvas padding, changed per pass below: 20px for the one-image badge,
+// 32px for the layered one, whose lifted shadow drops further
+let PAD = 20 * S, W = ART + PAD * 2;
+const RIM = 2 * S, LINE = 1 * S;
 // trim the white square around the AI/ML Pre-Sales tile: 13% each side, rounded
+/** Background tiles in public/badges that are not badges (this file and textures.mjs). */
+const TILES = new Set(["felt.png", "grain.png", "plaster.png", "fiber.png", "brushed.png"]);
 const CROP = { "gcp-aiml-presales": 0.13 };
 
 mkdirSync(OUT, { recursive: true });
@@ -75,35 +83,72 @@ async function shadow(alpha, dy, sigma, opacity) {
     const sy = y - dy;
     shifted[y * W + x] = sy >= 0 && sy < W ? alpha[sy * W + x] : 0;
   }
-  return sharp(layer(shifted, [28, 25, 23], opacity), raw).blur(sigma).png().toBuffer();
+  return sharp(layer(shifted, [28, 25, 23], opacity), { raw: { width: W, height: W, channels: 4 } }).blur(sigma).png().toBuffer();
 }
 
-for (const file of readdirSync(SRC)) {
-  if (!/\.(png|svg)$/.test(file) || file === "felt.png" || file === "grain.png") continue;
+const blank = () => sharp({ create: { width: W, height: W, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } });
+const webp = (img) => img.webp({ nearLossless: true, quality: 80, effort: 6 });
+
+const badges = readdirSync(SRC).filter((f) => /\.(png|svg)$/.test(f) && !TILES.has(f));
+
+// Pass 1: <name>.webp, the badge with its shadows in one image (felt, pinned,
+// display case). Near-lossless WebP: about half the size of the PNG with no
+// visible change.
+for (const file of badges) {
   const name = parse(file).name;
   const px = await art(file, name);
   const alpha = new Uint8Array(W * W);
   for (let i = 0; i < W * W; i++) alpha[i] = px[i * 4 + 3];
   const rim = dilate(alpha, RIM);
   const line = dilate(rim, LINE);
-  await sharp({ create: { width: W, height: W, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([
-      { input: await shadow(line, 14, 8, 0.16) },
-      { input: await shadow(line, 2, 1, 0.2) },
-      { input: layer(line, [120, 108, 96], 0.45), ...raw },
-      { input: layer(rim, [255, 255, 255], 1), ...raw },
-      { input: px, ...raw },
-    ])
-    .png({ compressionLevel: 9, palette: false })
-    .toFile(join(OUT, `${name}.png`));
+  await webp(blank().composite([
+    { input: await shadow(line, 7 * S, 4 * S, 0.16) },
+    { input: await shadow(line, 1 * S, 0.5 * S, 0.2) },
+    { input: layer(line, [120, 108, 96], 0.45), ...raw },
+    { input: layer(rim, [255, 255, 255], 1), ...raw },
+    { input: px, ...raw },
+  ])).toFile(join(OUT, `${name}.webp`));
   console.log(name);
 }
 
-// The felt grain for the board backing, as a 160px tile: warm dark specks at
+// Pass 2: the on-brand boards animate the badge and its shadow apart, so each
+// badge is three images on one 172px canvas (32px of room on each side):
+//   <name>-art.webp   the badge with its rim and line, no shadow
+//   <name>-rest.webp  the shadow at rest: a tight contact shadow and a short cast
+//   <name>-lift.webp  the shadow while the badge is raised: wider, softer, lower
+// The shadows are blurred, so they are stored at 1x (a third of the pixels).
+PAD = 32 * S; W = ART + PAD * 2;
+const raw2 = { raw: { width: W, height: W, channels: 4 } };
+const at1x = async (img) => webp(sharp(await img.png().toBuffer()).resize(W / S, W / S));
+for (const file of badges) {
+  const name = parse(file).name;
+  const px = await art(file, name);
+  const alpha = new Uint8Array(W * W);
+  for (let i = 0; i < W * W; i++) alpha[i] = px[i * 4 + 3];
+  const rim = dilate(alpha, RIM);
+  const line = dilate(rim, LINE);
+  await webp(blank().composite([
+    { input: layer(line, [120, 108, 96], 0.45), ...raw2 },
+    { input: layer(rim, [255, 255, 255], 1), ...raw2 },
+    { input: px, ...raw2 },
+  ])).toFile(join(OUT, `${name}-art.webp`));
+  await (await at1x(blank().composite([
+    { input: await shadow(line, 7 * S, 4 * S, 0.16) },
+    { input: await shadow(line, 1 * S, 0.5 * S, 0.2) },
+  ]))).toFile(join(OUT, `${name}-rest.webp`));
+  await (await at1x(blank().composite([
+    { input: await shadow(line, 12 * S, 7 * S, 0.17) },
+    { input: await shadow(line, 4 * S, 3 * S, 0.08) },
+  ]))).toFile(join(OUT, `${name}-lift.webp`));
+  console.log(name, "layers");
+}
+
+// The felt grain for the board backing, as a 160px tile drawn from a 320px
+// image (2x, so the specks stay sharp on 2x screens; CSS sets the 160px size): warm dark specks at
 // up to 16% alpha. A PNG tile is drawn once; the SVG feTurbulence it replaces
 // was rasterized again whenever the board repainted.
 {
-  const T = 160, buf = Buffer.alloc(T * T * 4);
+  const T = 320, buf = Buffer.alloc(T * T * 4);
   let seed = 7;
   const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   for (let i = 0; i < T * T; i++) {

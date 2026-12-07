@@ -10,10 +10,12 @@ import k from "./clusters.module.css";
     then Azure, Databricks, AWS, and Astronomer last (5 badges). */
 const ORDER = ["OpenAI", "Google Cloud", "Microsoft Azure", "Databricks", "Amazon Web Services", "Astronomer"];
 
-/** Order inside a provider: certifications by level, then other badges. Google
+/** Order inside a provider: most senior on the left. OpenAI runs API
+    Deployment, Technical, then Foundational. Google
     Cloud runs Professional, Leader, Digital Leader, and the AI/ML Pre-Sales
     partner badge last. Titles not listed keep their data order. */
 const RANK = [
+  "API Deployment Practitioner", "AI Technical Practitioner", "Foundational Knowledge",
   "Professional Machine Learning Engineer", "Generative AI Leader", "Cloud Digital Leader", "AI/ML Pre-Sales Technical Expert",
   "Azure AI Engineer Associate", "Azure Fundamentals",
 ];
@@ -31,7 +33,21 @@ const BRAND: ClusterLook[] = ["ruled", "bleed", "matte"];
  * with the title, then the provider and validity. `board` mounts them on one
  * recessed panel, `frame` in a framed shadow box, `open` straight on the paper.
  */
-export function BadgeClusters({ certs, look }: { certs: BoardCert[]; look: ClusterLook }) {
+/** Board finishes for the on-brand looks (/samples/cert-board/iterate). */
+export type BoardTexture = "grain" | "paper" | "dots" | "grid" | "linen" | "stone" | "well"
+  | "wDeep" | "wRouted" | "wLit" | "wFelt" | "wFeltLight" | "wFeltPale" | "wPlaster" | "wFiber" | "wBrushed";
+
+/** Provider logos under each group: `color` as they are (85% opacity),
+    `vivid` at full color with a pressed edge, `ink` pressed into
+    the board in the label's grey, `tint` in muted color with the same light edge. */
+export type BadgeLogos = "color" | "vivid" | "ink" | "tint";
+
+/** How the provider label sits in the board: `hard` 1px light edge, `soft`
+    blurred edge and a soft hairline round the logo, `inset` cut into the felt;
+    `fine`, `clean`, and `faint` are thinner or fainter versions of `hard`. */
+export type BadgePress = "hard" | "fine" | "clean" | "faint" | "soft" | "inset";
+
+export function BadgeClusters({ certs, look, texture = "wFeltLight", logos = "vivid", press = "clean" }: { certs: BoardCert[]; look: ClusterLook; texture?: BoardTexture; logos?: BadgeLogos; press?: BadgePress }) {
   const groups = byIssuer(certs)
     .sort((a, b) => ORDER.indexOf(a.issuer) - ORDER.indexOf(b.issuer))
     .map((g) => ({ ...g, certs: [...g.certs].sort((a, b) => rank(a.title) - rank(b.title)) }));
@@ -41,7 +57,7 @@ export function BadgeClusters({ certs, look }: { certs: BoardCert[]; look: Clust
   const baked = look === "felt" || look === "pinned" || named;
   return (
     <div className={look === "bleed" ? k.wrapBleed : k.wrap}>
-      <div className={`${k.surface} ${k[look]} ${baked && !brand ? `${k.frame} ${k.textured} ${k.felt}` : ""} ${brand ? k.brand : ""}`}>
+      <div className={`${k.surface} ${k[look]} ${baked && !brand ? `${k.frame} ${k.textured} ${k.felt}` : ""} ${brand ? `${k.brand} ${k[`t_${texture}`] ?? ""} ${k[`logo_${logos}`] ?? ""} ${k[`press_${press}`] ?? ""}` : ""}`}>
         {look === "ruled" ? <>
           <span className={`${k.x} ${k.xtl}`} aria-hidden="true" /><span className={`${k.x} ${k.xtr}`} aria-hidden="true" />
           <span className={`${k.x} ${k.xbl}`} aria-hidden="true" /><span className={`${k.x} ${k.xbr}`} aria-hidden="true" />
@@ -52,8 +68,14 @@ export function BadgeClusters({ certs, look }: { certs: BoardCert[]; look: Clust
             style={{ ["--cols" as string]: g.certs.length === 4 ? 2 : Math.min(g.certs.length, 3) }}>
             {g.certs.map((c) => (
               <Tilt key={c.title} style={look === "pinned" ? pinStyle(n++) : undefined} href={c.url} label={`${c.title}, ${c.issuer}, ${c.range}`} className={`${k.badge} ${c.gone ? k.gone : ""}`} max={8}
-                attrs={{ "data-chip": c.title, "data-note": `${c.issuer} · ${c.status}`, ...(brand ? { "data-chip-gap": "20" } : {}) }}>
-                {baked
+                attrs={{ "data-chip": c.title, "data-note": c.issuer, "data-chip-sub": c.dates, ...(brand ? { "data-chip-gap": "20", "data-chip-delay": "120" } : {}) }}>
+                {brand
+                  ? <span className={k.stack}>
+                      <img src={c.layers.rest} alt="" className={k.shRest} />
+                      <img src={c.layers.lift} alt="" className={k.shLift} />
+                      <img src={c.layers.art} alt="" className={k.art} />
+                    </span>
+                  : baked
                   ? <img src={c.outlined} alt="" className={k.baked} />
                   : <img src={c.badge} alt="" className={c.badge.includes("presales") ? k.crop : undefined} />}
               </Tilt>
@@ -104,7 +126,7 @@ export function DisplayCase({ certs }: { certs: BoardCert[] }) {
             {g.certs.map((c) => (
               <span key={c.title} className={k.pocket}>
                 <Tilt href={c.url} label={`${c.title}, ${c.issuer}, ${c.range}`} className={`${k.badge} ${c.gone ? k.gone : ""}`} max={8}
-                  attrs={{ "data-chip": c.title, "data-note": `${c.issuer} · ${c.status}` }}>
+                  attrs={{ "data-chip": c.title, "data-note": c.issuer, "data-chip-sub": c.dates }}>
                   <img src={c.outlined} alt="" className={k.baked} />
                 </Tilt>
               </span>

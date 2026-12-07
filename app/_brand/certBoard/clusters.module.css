@@ -66,7 +66,7 @@
   position: relative; isolation: isolate;
   background:
     radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 65%),
-    url("/badges/felt.png"),
+    url("/badges/felt.png") 0 0 / 160px 160px,
     #e9e3da;
 }
 .textured::after {
@@ -114,13 +114,13 @@
 
 
 /* baked badges (1D to 1F): outline and shadows are in the PNG
-   (scripts/badges/bake.mjs), so no CSS filter runs. The image is 132px with
-   12px of shadow room on each side, around a 108px badge. */
-.badge img.baked { filter: none; width: 132px; height: 132px; max-width: none; margin: -12px; }
-.pocket .badge img.baked { width: 127px; height: 127px; margin: -11.5px; }
+   (scripts/badges/bake.mjs), so no CSS filter runs. The image is 148px with
+   20px of shadow room on each side, around a 108px badge. */
+.badge img.baked { filter: none; width: 148px; height: 148px; max-width: none; margin: -20px; }
+.pocket .badge img.baked { width: 142.5px; height: 142.5px; margin: -19.25px; }
 @media (max-width: 720px) {
-  .badge img.baked { width: 112px; height: 112px; margin: -10px; }
-  .pocket .badge img.baked { width: 93px; height: 93px; margin: -8.5px; }
+  .badge img.baked { width: 126px; height: 126px; margin: -17px; }
+  .pocket .badge img.baked { width: 104px; height: 104px; margin: -14px; }
 }
 
 /* 1D with names: the provider printed under each group, as on 1F */
@@ -132,7 +132,7 @@
    grey, + crosshairs at joints, no drop shadow on the board itself. */
 .brand {
   position: relative; padding: 48px 32px 40px;
-  background: url("/badges/grain.png"), var(--sunk);
+  background: url("/badges/grain.png") 0 0 / 160px 160px, var(--sunk);
 }
 
 /* ruled: a hairline panel with the page's + crosshair at each corner */
@@ -165,25 +165,212 @@
 .brand .badges { gap: 22px; }
 .brand .group { gap: 16px; }
 
-/* emphasis: the hovered or focused badge grows and lifts, every other badge
-   fades back, and its provider's name darkens. Opacity and transform only,
-   so it costs no repaint of the baked images. */
-.brand .badge img.baked { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
-.brand .badge:hover img.baked, .brand .badge:focus-visible img.baked { transform: translateY(-4px) scale(1.12); }
-.brand:has(.badge:hover, .badge:focus-visible) .badge:not(:hover, :focus-visible) img.baked { opacity: 0.38; }
+/* the layered badge (bake.mjs pass 2): its resting shadow, its raised shadow,
+   and the badge itself, stacked on one 172px canvas around a 108px badge */
+.brand .stack { --b: 108px; display: grid; width: var(--b); height: var(--b); }
+.brand .stack img {
+  grid-area: 1 / 1; width: calc(var(--b) * 172 / 108); height: calc(var(--b) * 172 / 108);
+  max-width: none; margin: calc(var(--b) * -32 / 108); filter: none;
+  /* only the badge's own 108px box takes the pointer: the canvas's clear
+     32px margin overlaps the next badge and hovered empty felt */
+  pointer-events: none;
+  /* keep each layer on the GPU: a layer made when a hover starts and dropped
+     when it ends is drawn again each time, which flashed on quick passes */
+  will-change: transform, opacity;
+}
+
+/* emphasis: the hovered or focused badge rises off the felt, every other badge
+   fades back, and its provider's name darkens. Opacity and transform only.
+   Hover in: the badge lifts with a slight overshoot; the tight resting shadow
+   goes at once, and a wider, softer shadow grows and drops away beneath it.
+   Hover out: one duration and one curve (--settle) for the badge and both
+   shadows, so each shadow's strength follows the badge's height all the way
+   down: the raised shadow draws in under the badge as the resting one returns. */
+.brand .stack { --settle: 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+.brand .stack .art { transition: transform var(--settle); }
+.brand .stack .shLift { opacity: 0; transform: translateY(-6px) scale(0.94); transition: opacity var(--settle), transform var(--settle); }
+.brand .stack .shRest { transition: opacity var(--settle), transform var(--settle); }
+.brand .badge:is(:hover, :focus-visible) .art {
+  transform: translateY(-6px) scale(1.1);
+  transition: transform 0.36s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.brand .badge:is(:hover, :focus-visible) .shLift {
+  opacity: 1; transform: scale(1.06);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand .badge:is(:hover, :focus-visible) .shRest {
+  opacity: 0; transform: scale(0.96);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand:has(.badge:hover, .badge:focus-visible) .badge:not(:hover, :focus-visible) .stack { opacity: 0.38; transition-delay: 0.08s; }
 .brand .group:has(.badge:hover, .badge:focus-visible) .caseLabel { color: var(--ink); }
-.brand:has(.badge:hover, .badge:focus-visible) .group:not(:has(.badge:hover, .badge:focus-visible)) .caseLabel { opacity: 0.38; }
-.brand .caseLabel { transition: color 0.16s ease, opacity 0.22s ease; }
+.brand:has(.badge:hover, .badge:focus-visible) .group:not(:has(.badge:hover, .badge:focus-visible)) .caseLabel { opacity: 0.38; transition-delay: 0.08s; }
+/* the rest of the board dims only once a badge has been hovered for 0.08s,
+   so a pointer passing over a badge does not blink the board, and it
+   brightens only after 0.12s with no badge hovered, so crossing the 22px gap
+   between badges does not flash it */
+.brand .stack { will-change: opacity; }
+.brand .stack, .brand .caseLabel { transition: color 0.16s ease, opacity 0.22s ease 0.12s; }
+.brand .badge:is(:hover, :focus-visible) .stack, .brand .group:has(.badge:hover, .badge:focus-visible) .caseLabel { transition-delay: 0s; }
 .brand .badge:hover, .brand .badge:focus-visible { position: relative; z-index: 3; }
+/* reduced motion: no movement; the shadows swap at once */
 @media (prefers-reduced-motion: reduce) {
-  .brand .badge img.baked, .brand .caseLabel { transition: none; }
-  .brand .badge:hover img.baked, .brand .badge:focus-visible img.baked { transform: none; }
+  .brand .stack, .brand .stack img, .brand .caseLabel { transition: none !important; }
+  .brand .stack img { transform: none !important; }
 }
 
 @media (max-width: 720px) {
   /* phones: the three single-badge providers share rows, long names shorten */
   .brand.surface { gap: 36px 18px; padding-inline: 10px; }
   .brand .badges { gap: 14px; }
+  .brand .stack { --b: 92px; }
   .brand .long { display: none; }
   .brand .short { display: inline; }
+}
+
+/* ---------- board finishes (BoardTexture), for /samples/cert-board/iterate ----------
+   All static backgrounds: painted once, nothing animates. */
+/* paper: no tint, no grain; the board is the page's own paper inside its hairline */
+.brand.t_paper { background: var(--paper); }
+/* dots: a 1px warm dot every 16px on the sunk grey, like dotted graph paper */
+.brand.t_dots {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(120 108 96 / 0.22) 1px, transparent 1.2px) 7px 7px / 16px 16px,
+    var(--sunk);
+}
+/* grid: the page's hairline grid at 24px on paper, fading toward the edges */
+.brand.t_grid {
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--paper);
+}
+.brand.t_grid::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 35%, var(--paper) 100%);
+}
+.brand.t_grid > * { position: relative; }
+.brand.t_grid > .x { position: absolute; }
+/* linen: a fine woven thread over the grain, like a bookcloth board */
+.brand.t_linen {
+  background:
+    repeating-linear-gradient(0deg, rgb(120 108 96 / 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(120 108 96 / 0.035) 0 1px, transparent 1px 3px),
+    url("/badges/grain.png") 0 0 / 160px 160px, #efebe5;
+}
+/* stone: a deeper warm grey with the grain, so the white rims stand out */
+.brand.t_stone { background: url("/badges/grain.png") 0 0 / 160px 160px, #e9e4dd; }
+.brand.t_stone .caseLabel { color: rgb(68 64 60 / 0.9); }
+/* well: the sunk grey pressed in, a soft inner shade along the top edge */
+.brand.t_well {
+  background: url("/badges/grain.png") 0 0 / 160px 160px, var(--sunk);
+  box-shadow: inset 0 10px 18px -12px rgb(60 50 40 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.6);
+}
+
+/* ---------- pressed-well studies: F7 with other surfaces and shading ----------
+   --shade is the inner shadow of the cut, --lip the light on its lower edge. */
+.brand[class*="t_w"] {
+  --shade: inset 0 12px 20px -14px rgb(60 50 40 / 0.22);
+  --lip: 0 1px 0 rgb(255 255 255 / 0.9);
+  box-shadow: var(--shade), var(--lip);
+}
+/* deep: a darker grey, a longer shade from the top and a faint one on the sides */
+.brand.t_wDeep {
+  background: url("/badges/grain.png") 0 0 / 160px 160px, #ece8e2;
+  --shade: inset 0 18px 28px -16px rgb(60 50 40 / 0.32), inset 10px 0 18px -16px rgb(60 50 40 / 0.14), inset -10px 0 18px -16px rgb(60 50 40 / 0.14);
+}
+/* routed: a channel cut into the page, a 2px dark step at the top edge */
+.brand.t_wRouted {
+  background: url("/badges/grain.png") 0 0 / 160px 160px, var(--sunk);
+  --shade: inset 0 2px 0 rgb(60 50 40 / 0.08), inset 0 0 0 1px rgb(60 50 40 / 0.05), inset 0 14px 18px -14px rgb(60 50 40 / 0.2);
+}
+/* lit: a gallery light from above the middle, darker toward the corners */
+.brand.t_wLit {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% -10%, rgb(255 255 255 / 0.7), transparent 70%),
+    radial-gradient(ellipse 120% 140% at 50% 40%, transparent 55%, rgb(60 50 40 / 0.08) 100%),
+    url("/badges/grain.png") 0 0 / 160px 160px, #ebe7e1;
+}
+/* felt: the cut lined with felt, like a jeweller's tray */
+.brand.t_wFelt {
+  background: url("/badges/felt.png") 0 0 / 160px 160px, #e6e1da;
+  --shade: inset 0 16px 24px -14px rgb(50 40 30 / 0.3), inset 0 0 0 1px rgb(50 40 30 / 0.06);
+}
+/* plaster: soft troweled mottling */
+.brand.t_wPlaster { background: url("/badges/plaster.png") 0 0 / 256px 256px, url("/badges/grain.png") 0 0 / 160px 160px, #efebe5; }
+/* rag paper: short pale and dark fibers */
+.brand.t_wFiber { background: url("/badges/fiber.png") 0 0 / 256px 256px, #f0ede8; }
+/* brushed: fine horizontal streaks, like suede mat board */
+.brand.t_wBrushed { background: url("/badges/brushed.png") 0 0 / 192px 192px, #ede8e1; }
+
+/* lighter felt trays: W4's felt and shading on a paler grey */
+.brand.t_wFeltLight, .brand.t_wFeltPale {
+  --shade: inset 0 16px 24px -14px rgb(50 40 30 / 0.3), inset 0 0 0 1px rgb(50 40 30 / 0.06);
+}
+.brand.t_wFeltLight { background: url("/badges/felt.png") 0 0 / 160px 160px, #ece8e2; }
+.brand.t_wFeltPale { background: url("/badges/felt.png") 0 0 / 160px 160px, #f1eee9; }
+
+/* pressed logos (BadgeLogos): the provider logo printed into the board like
+   its name, with the same 1px light edge under it. Static filters on 13px
+   images, so they paint once. */
+.logo_ink .caseLabel img {
+  opacity: 0.85;
+  filter: brightness(0) invert(0.34) drop-shadow(0 1px 0 rgb(255 255 255 / 0.55));
+}
+.logo_ink .group:has(.badge:hover, .badge:focus-visible) .caseLabel img {
+  filter: brightness(0) invert(0.1) drop-shadow(0 1px 0 rgb(255 255 255 / 0.55));
+}
+/* vivid: the logo at full color and opacity, set into the board with a 1px
+   light edge below and a faint dark edge above, like the name's letterpress */
+.logo_vivid .caseLabel img {
+  opacity: 1;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.85)) drop-shadow(0 -0.5px 0 rgb(60 50 40 / 0.22));
+}
+.logo_tint .caseLabel img {
+  opacity: 0.9;
+  filter: saturate(0.7) drop-shadow(0 1px 0 rgb(255 255 255 / 0.7));
+}
+
+/* ---------- label depth (BadgePress) ----------
+   hard: the 1px light edge above (sharp, and it reads as a second copy when
+   zoomed). soft: the same edge blurred by 1px, and a soft hairline around each
+   logo. inset: the name is cut into the felt, darker along the top of each
+   letter and lighter along the bottom, with a soft light lip under it. */
+.press_soft .caseLabel { text-shadow: 0 0.75px 1px rgb(255 255 255 / 0.7); }
+.press_soft .caseLabel img {
+  opacity: 1;
+  filter: drop-shadow(0 0.75px 1px rgb(255 255 255 / 0.85)) drop-shadow(0 0 0.5px rgb(60 50 40 / 0.35));
+}
+/* inset: the text is see-through to a background clipped to the letters, and
+   the light text-shadow paints over that background inside each letter, so the
+   lower half of every stroke lightens like the far wall of a cut */
+.press_inset .caseLabel {
+  color: transparent;
+  background-color: rgb(78 73 68);
+  background-clip: text; -webkit-background-clip: text;
+  text-shadow: 0 1px 1.5px rgb(255 255 255 / 0.6);
+}
+.press_inset .group:has(.badge:hover, .badge:focus-visible) .caseLabel { color: transparent; background-color: var(--ink); }
+.press_inset .caseLabel { transition: background-color 0.16s ease, opacity 0.22s ease; }
+.press_inset .caseLabel img {
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px rgb(255 255 255 / 0.8)) drop-shadow(0 -0.5px 0.5px rgb(40 30 20 / 0.3));
+}
+
+/* refined hard press: keep D1's crisp light edge, but thinner or fainter so it
+   does not read as a second copy when zoomed in */
+/* fine: the edge 0.5px below (one device pixel on a 2x screen), same strength */
+.press_fine .caseLabel { text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.7); }
+.press_fine .caseLabel img {
+  opacity: 1;
+  filter: drop-shadow(0 0.5px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 -0.5px 0 rgb(60 50 40 / 0.18));
+}
+/* fine, no outline: 0.5px edge, no dark edge above the logos, a touch darker name */
+.press_clean .caseLabel { color: rgb(80 76 71 / 0.9); text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.75); }
+.press_clean .caseLabel img { opacity: 1; filter: drop-shadow(0 0.5px 0 rgb(255 255 255 / 0.9)); }
+/* faint: D1's 1px offset with the edge at half strength */
+.press_faint .caseLabel { text-shadow: 0 1px 0 rgb(255 255 255 / 0.32); }
+.press_faint .caseLabel img {
+  opacity: 1;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.45)) drop-shadow(0 -0.5px 0 rgb(60 50 40 / 0.14));
 }
