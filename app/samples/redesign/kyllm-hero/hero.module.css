@@ -157,7 +157,16 @@
 .sources { display: flex; flex-wrap: wrap; gap: 6px; }
 .next { display: flex; flex-wrap: wrap; gap: 7px; }
 /* a follow-up longer than the sheet wraps to a second line inside its pill */
-.next > span { max-width: 100%; }
+.next > span { position: relative; max-width: 100%; }
+/* one line at most: the rest ends in an ellipsis, and hovering shows the whole question */
+.nextQ { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow-wrap: anywhere; }
+.next > span[data-tip]::before {
+  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; width: max-content; max-width: 100%;
+  padding: var(--tip-pad); border-radius: var(--tip-radius); background: var(--tip-bg); color: #fff;
+  font: var(--tip-title); font-variant-numeric: tabular-nums; text-align: left; pointer-events: none;
+  opacity: 0; transform: translateY(var(--tip-shift)); transition: opacity var(--tip-in), transform var(--tip-in);
+}
+@media (hover: hover) { .next > span[data-tip]:hover::before { opacity: 1; transform: translateY(0); } }
 .next button { max-width: 100%; height: auto; min-height: 30px; padding-top: 5px; padding-bottom: 5px; white-space: normal; text-align: left; line-height: 1.35; }
 .next > span { animation: rise 0.35s var(--ease) both; animation-delay: calc(0.1s + var(--i) * 70ms); }
 .latest {

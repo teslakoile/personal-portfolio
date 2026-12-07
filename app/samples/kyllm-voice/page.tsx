@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "KYLLM Voice | Samples", robots: { in
  */
 
 const STARTERS = [
-  { name: "A. Current", note: "What the chat and the hero bar show now, picked 2026-12-06 from the candidates above.", qs: ["Who is Kyle and what does he do?", "Can you give me a quick summary of Kyle's experience?", "What tools and languages does he use most?"] },
+  { name: "A. Current", note: "What the chat and the hero bar show now, picked 2026-12-06 from the candidates above.", qs: ["Who is Kyle and what does he do?", "What kind of client work does Kyle do?", "What tools and languages does he use most?"] },
   { name: "B. Previous", note: "Shipped until 2026-12-05; the hero bar also typed \"How does the MCP server work?\".", qs: ["Tell me more about Kyle", "What has he built with AI agents?", "Which talks has he given?"] },
   { name: "C. Side Work", note: "Leads with his own projects and community work.", qs: ["What does Kyle do?", "What are his side projects?", "Has he given any talks?"] },
   { name: "D. Shortest", note: "Three to four words each.", qs: ["Who is Kyle?", "What has he built?", "How can I reach him?"] },
