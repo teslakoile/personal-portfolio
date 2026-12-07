@@ -1,0 +1,113 @@
+/* Certification board options (page.tsx). Tokens from app/_brand/brand.module.css. */
+.page { display: grid; gap: 56px; padding: 40px 0 80px; }
+.head { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 24px; }
+.head h1 { margin: 0; font-size: 22px; font-weight: 500; }
+.head p { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.option { display: grid; gap: 12px; content-visibility: auto; contain-intrinsic-block-size: auto 700px; min-width: 0; }
+.cap { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 24px; font-size: 14px; color: var(--ink-2); }
+.cap b { margin-right: 10px; font-weight: 500; color: var(--coral); }
+
+/* the AI/ML Pre-Sales badge is a dark tile on a white square: trim the white */
+.crop { clip-path: inset(13% round 7%); }
+.cropSticker { clip-path: inset(10% round 9%); }
+.gone img { filter: grayscale(1); opacity: 0.5; }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 7px; font-size: 11.5px; font-weight: 500; color: var(--ink-3); border: 1px dashed var(--line-2); border-radius: var(--r-chip); }
+.out { color: var(--coral); opacity: 0; transition: opacity 0.14s ease; }
+
+/* ---------- 1. Badge Wall ---------- */
+/* square hairline cells on the paper, like the shipped issuer grid: the grid
+   starts 1px over the frame's left rule and ends 1px over the row's bottom rule */
+.pinPanel {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 0 -1px -1px; border-top: 1px solid var(--line);
+}
+.pin { display: grid; justify-items: center; align-content: start; padding: 30px 10px 26px; text-align: center; color: inherit; text-decoration: none; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pinBadge {
+  width: 124px; height: 124px; object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgb(28 25 23 / 0.16));
+  transition: transform 0.2s ease;
+}
+.pinTitle { margin-top: 12px; font-size: 13px; line-height: 1.3; font-weight: 500; color: var(--ink); text-wrap: balance; max-width: 140px; }
+.pinDate { margin-top: 4px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pin:hover .pinBadge, .pin:focus-visible .pinBadge { transform: translateY(-3px); }
+.pin:hover .pinTitle { text-decoration: underline; text-decoration-color: var(--coral); text-underline-offset: 3px; }
+.pin:hover .out, .pin:focus-visible .out { opacity: 1; }
+
+/* ---------- 2. Plaque Wall ---------- */
+.plaqueGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 -1px -1px; border-top: 1px solid var(--line); }
+.plaque {
+  position: relative; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  color: inherit; text-decoration: none; transition: background-color 0.2s ease;
+}
+.plaque:hover, .plaque:focus-visible { background: #fff; }
+.well { display: grid; place-items: center; height: 200px; border-bottom: 1px dashed var(--line); }
+.well img { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 8px rgb(28 25 23 / 0.14)); }
+.plaqueText { display: grid; gap: 2px; padding: 16px 20px 22px; }
+.plaqueTitle { font-size: 15px; line-height: 1.3; font-weight: 500; color: var(--ink); }
+.plaqueIssuer { font-size: 13px; color: var(--ink-2); }
+.plaqueDate { margin-top: 4px; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.plaqueArrow { position: absolute; top: 16px; right: 18px; color: var(--coral); opacity: 0; transition: opacity 0.14s ease; z-index: 1; }
+.plaque:hover .plaqueArrow, .plaque:focus-visible .plaqueArrow { opacity: 1; }
+
+/* ---------- 3. Issuer Shelves ---------- */
+.shelfWrap { container-type: inline-size; margin-bottom: -1px; }
+.shelfGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-left: -1px; border-top: 1px solid var(--line); }
+.shelfCell { min-width: 0; padding: 26px 28px 24px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.shelfCell:nth-child(3n + 1) { padding-left: var(--gutter); }
+.shelfCell:nth-child(3n) { padding-right: var(--gutter); }
+.shelfHead { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+.shelfHead img { width: 22px; height: 22px; object-fit: contain; }
+.shelfHead small { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
+.shelf { display: flex; gap: 4px; padding: 20px 0 14px; }
+.medal { flex: none; display: block; width: 76px; height: 76px; border-radius: 8px; transition: transform 0.18s ease, opacity 0.18s ease; opacity: 0.55; }
+.medal img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgb(28 25 23 / 0.14)); }
+.medalOn { opacity: 1; transform: translateY(-4px); }
+.medal:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.caption { display: grid; gap: 2px; min-height: 44px; }
+.caption span { font-size: 15px; font-weight: 500; }
+.caption small { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@container (max-width: 899px) {
+  .shelfGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelfCell, .shelfCell:nth-child(3n + 1), .shelfCell:nth-child(3n) { padding-inline: 28px; }
+  .shelfCell:nth-child(odd) { padding-left: var(--gutter); }
+}
+@container (max-width: 599px) {
+  .shelfGrid { grid-template-columns: minmax(0, 1fr); }
+  .shelfCell, .shelfCell:nth-child(odd) { padding-inline: var(--gutter); }
+}
+
+/* ---------- 4. Sticker Sheet ---------- */
+.sheet { position: relative; height: 400px; margin: 0 var(--gutter) 40px; }
+.sticker {
+  position: absolute; width: 150px; display: grid; justify-items: center; color: var(--ink); text-decoration: none;
+  transform: rotate(var(--rot)); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the die cut: a white outline that follows the badge's own shape */
+.sticker img {
+  width: 140px; height: 140px; object-fit: contain;
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 8px 10px rgb(28 25 23 / 0.22));
+}
+.stickerLabel { margin-top: 8px; font-size: 12.5px; line-height: 1.3; font-weight: 500; text-align: center; text-wrap: balance; opacity: 0; transition: opacity 0.16s ease; }
+.stickerLabel small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.sticker:hover, .sticker:focus-visible { z-index: 2; transform: rotate(0deg) scale(1.06); }
+.sticker:hover .stickerLabel, .sticker:focus-visible .stickerLabel { opacity: 1; }
+.sticker.gone { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pinBadge, .plaque, .medal, .sticker, .stickerLabel, .out, .plaqueArrow { transition: none; }
+}
+
+@media (max-width: 720px) {
+  .pinPanel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pin { padding: 22px 6px 20px; }
+  .pinBadge { width: 92px; height: 92px; }
+  .plaqueGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plaqueText { padding: 12px 14px 16px; }
+  .well { height: 130px; }
+  .well img { width: 104px; height: 104px; }
+  .sheet { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; margin-inline: 16px; }
+  .sticker { position: static; width: auto; transform: rotate(calc(var(--rot) * 0.5)); }
+  .sticker img { width: 96px; height: 96px; }
+  .stickerLabel { opacity: 1; }
+}
