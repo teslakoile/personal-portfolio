@@ -26,10 +26,10 @@ export const CASES: Case[] = [
   { id: "p-leafmark", group: "Project", q: "What is Leafmark?", cv: false, files: ["projects/leafmark.md"], block: "none" },
   { id: "p-huly", group: "Project", q: "What is huly-cli?", cv: false, files: ["projects/huly-cli.md"], block: "none" },
   { id: "p-vsenses", group: "Project", q: "What does VSenses do?", cv: false, files: ["projects/vsenses.md"], block: "none" },
-  { id: "p-stack", group: "Project", q: "What stack does Servo use?", cv: false, files: ["projects/servo.md"], mention: ["FastAPI"] },
+  { id: "p-stack", group: "Project", q: "What stack does Zervo use?", cv: false, files: ["projects/zervo.md"], mention: ["FastAPI"] },
   // how it works: a diagram
   { id: "d-wishlist", group: "Diagram", q: "How does Wishlist work?", cv: false, files: ["projects/wishlist.md"], block: "diagram" },
-  { id: "d-servo", group: "Diagram", q: "How is Servo built?", cv: false, files: ["projects/servo.md"], block: "diagram" },
+  { id: "d-servo", group: "Diagram", q: "How is Zervo built?", cv: false, files: ["projects/zervo.md"], block: "diagram" },
   { id: "d-flee", group: "Diagram", q: "How does Flee the Faculty work?", cv: false, files: ["projects/flee-the-faculty.md"], block: "diagram" },
   { id: "d-mcp", group: "Diagram", q: "Can you show how the Wishlist MCP server fits in?", files: ["projects/wishlist.md"], block: "diagram" },
   // patterns: a chart; one number: no chart
