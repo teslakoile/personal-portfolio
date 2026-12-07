@@ -152,6 +152,8 @@
 .after > * { animation: rise 0.35s var(--ease) both; }
 .after > :nth-child(2) { animation-delay: 0.12s; }
 .after > :nth-child(3) { animation-delay: 0.24s; }
+/* the answer review flagged this answer */
+.note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-3, #78716c); }
 .sources { display: flex; flex-wrap: wrap; gap: 6px; }
 .next { display: flex; flex-wrap: wrap; gap: 7px; }
 /* a follow-up longer than the sheet wraps to a second line inside its pill */
