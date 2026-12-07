@@ -125,7 +125,7 @@ function Card({ p, cover, coverSet, hostLabels, motion }: { p: Project; cover: b
   return (
     <article className={s.project}>
       {cover && shot ? (
-        <div className={s.projCover} data-drift={motion === "drift" ? "" : undefined} role="img" aria-label={`${p.name} preview`} style={{ "--c": shot.tone, backgroundImage: `url(/projects/covers/bg-${shot.ground}.webp)` } as CSSProperties}>
+        <div className={s.projCover} data-clickable="" data-drift={motion === "drift" ? "" : undefined} role="img" aria-label={`${p.name} preview`} style={{ "--c": shot.tone, backgroundImage: `url(/projects/covers/bg-${shot.ground}.webp)` } as CSSProperties}>
           <div className={s.coverStack} style={{ "--w": shot.w, "--wn": shot.wn } as CSSProperties}>
             {shot.pieces.flatMap((x) => [x.file, x.narrow].map((file, n) => (file ? (
               // eslint-disable-next-line @next/next/no-img-element

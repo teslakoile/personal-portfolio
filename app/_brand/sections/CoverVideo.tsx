@@ -10,7 +10,9 @@ import s from "./sections.module.css";
  * narrow tile only. Neither shows with reduced motion. The still stays underneath, so the tile never shows
  * the loop's empty first frame before it plays.
  *
- * "loop" plays while the tile is on screen and pauses when it leaves.
+ * "loop" plays while the tile is on screen and pauses when it leaves. With a
+ * mouse over the tile, the film fades out to the still cover until the
+ * pointer leaves (.projCover:hover in sections.module.css).
  * "hover" plays from the start while the pointer is over the card (or focus
  * is in it) and falls back to the still when it leaves.
  */
@@ -51,5 +53,5 @@ export function CoverVideo({ src, mode, film = false }: { src: string; mode: "lo
     };
   }, [mode]);
 
-  return <video ref={ref} className={s.coverVideo} data-on={on ? "" : undefined} data-film={film ? "" : undefined} src={src} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />;
+  return <video ref={ref} className={s.coverVideo} data-on={on ? "" : undefined} data-film={film ? "" : undefined} data-loop={mode === "loop" ? "" : undefined} src={src} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />;
 }

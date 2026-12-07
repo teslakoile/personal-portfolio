@@ -501,6 +501,8 @@
 .coverVideo[data-on] { opacity: 1; }
 @container (max-width: 380px) { .coverVideo { display: block; } }
 .coverVideo[data-film] { display: block; }
+/* a playing film gives way to the still cover under a mouse */
+@media (hover: hover) { .projCover:hover .coverVideo[data-loop] { opacity: 0; } }
 /* a cover drifting: the ground pans slowly and the piece floats; each card's
    delay puts it out of step with its neighbours */
 .projCover[data-drift] { background-size: 118% auto; animation: coverDrift 16s ease-in-out infinite alternate; }
