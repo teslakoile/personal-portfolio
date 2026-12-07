@@ -31,8 +31,8 @@ export const SHOW_DIAGRAM: Anthropic.Beta.BetaTool = {
   name: "show_diagram",
   description: [
     "Draw one architecture diagram under your answer, from a knowledge-base file you have read in this answer (a role's file in experience/ counts once you have read his CV). Use it when the visitor asks how a project works or how it is built and the file names at least three parts: people, apps, services, models, data, or the tools in its stack line. Otherwise answer in text.",
-    "Name the parts and the links between them; the chat places them on its grid. Every part name must be a phrase the file writes, in its order, e.g. \"Splink\" or \"Your rules\" from \"your own rules\"; you may leave out a word or two but never paraphrase. Every word of a detail must come from the file; a detail that doesn't is left off. Part names fit at most 13 characters (11 inside a group); details fit about 16. Label every link with a short verb phrase of 1 to 3 words, at most 24 characters, for what moves or happens along the arrow (\"Sends bookings\", \"Reads rows\", \"Deploys\"); its words come from the file or are generic verbs and nouns such as sends, reads, writes, stores, returns, serves, rows, or data, and any name or number in it comes from the file. When the file says how many of a part there are (\"four enterprise systems\"), draw one part with count 4 and a plural name (\"Systems\") instead of putting the number in its detail. Link two parts in one direction only.",
-    "Group parts that belong together, such as the parts that run inside one system. A list the file names, such as \"Claude, ChatGPT, or Codex\", is one part per name in a group (parts with no details in a group are drawn as small chips), and the link goes from the group. Put the tools from the file's stack line in stack. A stack tool can also be a part when the file names no other part for that role, e.g. FastAPI as the API and PostgreSQL as its database; link those in the order a request reaches them, labelled with what the request does (\"Queries\", \"Stores rows\"). Build and deploy tools such as Terraform stay in stack only.",
+    "Name 3 to 8 parts in all, counting each name in a list as a part, and the links between them; the chat places them on its grid. Every part name must be a phrase the file writes, in its order (name the people who use it as the file does, such as \"Friends\", or leave them out; never a generic \"People\" or \"Users\" the file doesn't write), e.g. \"Splink\" or \"Your rules\" from \"your own rules\"; you may leave out a word or two but never paraphrase. Every word of a detail must come from the file; a detail that doesn't is left off. Part names fit at most 13 characters (11 inside a group), so count before you call; when the file's name for a part is longer, drop words from it, such as \"Extension\" for \"Chrome extension\". Details fit about 16. Label every link with a short verb phrase of 1 to 3 words, at most 24 characters, for what moves or happens along the arrow (\"Sends bookings\", \"Reads rows\", \"Deploys\"); its words come from the file or are generic verbs and nouns such as sends, reads, writes, stores, returns, serves, rows, or data, and any name or number in it comes from the file. When the file says how many of a part there are (\"four enterprise systems\"), draw one part with count 4 and a plural name (\"Systems\") instead of putting the number in its detail. Link two parts in one direction only.",
+    "Group parts that belong together, such as the parts that run inside one system. A list the file names, such as \"Claude, ChatGPT, or Codex\", is one part per name in a group (parts with no details in a group are drawn as small chips): give each of those parts group set to the group's id, and link from the group. Put the tools from the file's stack line in stack. A stack tool can also be a part when the file names no other part for that role, e.g. FastAPI as the API and PostgreSQL as its database; link those in the order a request reaches them, labelled with what the request does (\"Queries\", \"Stores rows\"). Build and deploy tools such as Terraform stay in stack only.",
   ].join(" "),
   input_schema: {
     type: "object",
@@ -41,12 +41,12 @@ export const SHOW_DIAGRAM: Anthropic.Beta.BetaTool = {
       source: { type: "string", description: "Path of the file the parts come from, e.g. \"projects/wishlist.md\"" },
       parts: {
         type: "array",
-        description: "3 to 8 parts",
+        description: "3 to 8 parts in all, counting each part inside a group",
         items: {
           type: "object",
           properties: {
             id: { type: "string", description: "Short lowercase id, e.g. \"mcp\"" },
-            label: { type: "string", description: "The part's name as the file writes it, in sentence case for a plain noun (\"People\", \"Coding agents\") and with its own casing for a product or code name (\"huly-cli\", \"pgvector\", \"GitHub\"). A product name such as \"GitHub\" or \"Cloud Run\" draws its official logo" },
+            label: { type: "string", description: "The part's name as the file writes it, at most 13 characters (11 inside a group), so \"Officers\" for \"Investment officers\"; in sentence case for a plain noun (\"People\", \"Coding agents\") and with its own casing for a product or code name (\"huly-cli\", \"pgvector\", \"GitHub\"). A product name such as \"GitHub\" or \"Cloud Run\" draws its official logo" },
             detail: { type: "string", description: "A few words from the file, about 16 characters, e.g. \"runs Gemma\"" },
             kind: { type: "string", enum: [...PART_KINDS], description: "person: someone who uses it; assistant: an outside AI that calls it (Claude, ChatGPT); model: a model or AI feature inside it; app, service, pipeline, database, storage, extension, browser, external (a third-party API), cloud, container, loadbalancer, dns, cache, registry, monitor" },
             group: { type: "string", description: "The id of the group the part sits in" },
@@ -188,7 +188,8 @@ export function checkDiagram(kb: Kb, read: Set<string>, input: unknown): Diagram
     listGroups.push({ id: str(o.id), label: KIND_PLURAL[o.kind as PartKind] });
     return names.map((n, i) => ({ id: `${str(o.id)}-${i + 1}`, label: n, kind: o.kind, group: str(o.id) }));
   });
-  if (rawParts.length < 3 || rawParts.length > 8) errs.push("A diagram takes 3 to 8 parts. With fewer than three, answer in text.");
+  if (rawParts.length < 3) errs.push(`A diagram takes 3 to 8 parts, and this one has ${rawParts.length}. With fewer than three, answer in text.`);
+  if (rawParts.length > 8) errs.push(`A diagram takes 3 to 8 parts, and this one has ${rawParts.length}, counting each part in a group. Leave out the least important parts, or keep a list such as "Claude, ChatGPT, or Codex" to its first two names.`);
   const rawGroups = [...(Array.isArray(a.groups) ? a.groups : []), ...listGroups];
   if (rawGroups.length > 3) errs.push("Use at most 3 groups.");
   const ids = new Set<string>();
