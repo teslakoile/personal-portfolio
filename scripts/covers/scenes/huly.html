@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>huly-cli cover in motion</title>
+<!--
+  The huly-cli cover as a short film, made with .claude/skills/cover-film.
+  An issue is moved to Done from the terminal, and the change lands in the
+  project's issue list in Huly. Rendered by scripts/covers/scene.mjs. There
+  is no pointer: the tool is used from the keyboard, and Enter is shown as a
+  press of the card.
+
+  Scenes (seconds):
+    0.0  term   a terminal titled "huly": the command
+                "huly issues update WEB-41 --status done" is typed, Enter is
+                pressed (the card dips), and after a short wait for the
+                server the success line "✓ Issue WEB-41 updated." prints with
+                a fresh prompt under it
+    3.3  list   the card turns white and opens into the Website project's
+                issues, grouped by status: WEB-41 lights up (3.7) and leaves
+                In Progress (3.95), WEB-40 and the Done header move up, WEB-41
+                grows into the slot under Done (4.32) as the counts roll over
+                (2 to 1, 2 to 3), and its status icon turns to a check (4.5)
+    5.87 back to the terminal, empty again, so frame T is frame 0
+
+  Strings are huly-cli's own (teslakoile/huly-cli, origin/master):
+  the command, its argument and flag from src/huly_cli/commands/issues.py
+  (`issues update`, "Issue identifier (e.g. DEMO-1).", `--status`, the
+  status key "done" from STATUS_IDS in src/huly_cli/models.py), and the
+  success line from print_success(f"Issue {identifier} updated.") in the
+  same file, which src/huly_cli/output.py prints as a bold green "✓" and the
+  message. The "huly" title bar, prompt, and terminal colours follow the
+  still cover (r-huly-n.webp). The issue list stands in for Huly's own
+  tracker list (status groups with counts, identifier, status icon, title,
+  assignee); its look is simplified, and the project, identifiers, titles,
+  and people are made up.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+@font-face { font-family: "Geist"; font-weight: 100 900; font-display: block; src: url("../../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: block; src: url("../../../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2") format("woff2"); }
+#tile { color: #1d1b19; font-family: "Geist", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#ptr, #ring, #toast { display: none; }
+
+/* the header that stays: the terminal's title bar */
+#hd { left: 0; top: 0; gap: 0; width: 100%; height: 26px; padding: 0 11px; color: #8d877d; font-size: 10.5px; font-weight: 500; }
+.who .dots { display: flex; gap: 5px; margin-right: 11px; }
+.who .dots i { width: 7px; height: 7px; border-radius: 50%; background: #4a4641; }
+
+/* term: the terminal */
+.trm { width: 268px; height: 96px; color: #ece8e1; }
+.trm .who { height: 26px; padding: 0 11px; }
+.trm .bar { position: absolute; left: 0; right: 0; top: 25px; height: 1px; background: #34302b; }
+.trm .body { padding: 9px 12px 0; font: 500 10px/16px "Geist Mono", monospace; white-space: nowrap; }
+.trm .ln { display: flex; align-items: center; height: 16px; }
+.trm .pr { flex: none; width: 12px; color: #f4b740; }
+.trm .id { color: #86d1d9; }
+.trm .ok { color: #8fd18f; }
+.trm .ok b { font-weight: 700; }
+.trm .chk { flex: none; width: 12px; }
+.trm .caret { display: inline-block; width: 6px; height: 12px; background: #ece8e1; }
+
+/* list: the project's issues in Huly, grouped by status */
+.lst { width: 268px; height: 158px; }
+.lst header { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-bottom: 1px solid #ebe8e3; }
+.lst header img { width: 14px; height: 14px; }
+.lst header b { font-size: 11.5px; font-weight: 650; letter-spacing: -0.005em; }
+.lst header span { color: #8a857d; font-size: 10.5px; font-weight: 500; }
+.lst .rows { position: relative; height: 120px; }
+.lst .r { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 7px; height: 20px; padding: 0 12px; background: #fff; font-size: 10.5px; white-space: nowrap; border-bottom: 1px solid #f1efeb; }
+.lst .g { gap: 6px; background: #f7f6f3; font-size: 10px; font-weight: 600; color: #3c3833; }
+.lst .g .n { color: #8a857d; font-weight: 500; }
+.lst .slot { position: relative; display: inline-block; height: 13px; overflow: hidden; vertical-align: top; }
+.lst .slot i { display: block; height: 13px; line-height: 13px; font-style: normal; }
+.lst .key { width: 40px; color: #8a857d; font-size: 10px; font-weight: 500; }
+.lst .t { flex: 1; font-weight: 500; }
+.lst .av { flex: none; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; }
+.lst .ic { position: relative; flex: none; width: 11px; height: 11px; }
+.lst .ic svg { position: absolute; inset: 0; }
+.lst .mv { z-index: 2; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><span class="dots"><i></i><i></i><i></i></span>huly</p>
+    <div class="L trm">
+      <p class="who"><span class="dots"><i></i><i></i><i></i></span>huly</p>
+      <div class="bar"></div>
+      <div class="body">
+        <p class="ln"><svg class="pr" width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 1.8 3.4 3.2-3.4 3.2"/></svg><span class="cmd"><span class="t">huly issues update </span><span class="t id">WEB-41</span><span class="t"> --status done</span></span><span class="caret c1"></span></p>
+        <p class="ln out ok"><svg class="chk" width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m0.8 5.3 2.3 2.3 4.8-5"/></svg><span style="color:#ece8e1">Issue WEB-41 updated.</span></p>
+        <p class="ln out"><svg class="pr" width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 1.8 3.4 3.2-3.4 3.2"/></svg><span class="caret c2"></span></p>
+      </div>
+    </div>
+    <div class="L lst">
+      <header><img src="../../../public/projects/marks/huly.svg" alt=""><b>Website</b><span>Issues</span></header>
+      <div class="rows">
+        <div class="r g gip"><span class="ic"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="#e8962f" stroke-width="1.5"/><path d="M6 3.2a2.8 2.8 0 0 1 0 5.6z" fill="#e8962f"/></svg></span>In Progress<span class="n slot"><i>2</i><i>1</i></span></div>
+        <div class="r mv"><span class="key">WEB-41</span><span class="ic"><svg class="s-ip" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="#e8962f" stroke-width="1.5"/><path d="M6 3.2a2.8 2.8 0 0 1 0 5.6z" fill="#e8962f"/></svg><svg class="s-done" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="#4a9a5b"/><path d="m3.6 6.1 1.7 1.6 3.1-3.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">Fix login redirect loop</span><span class="av" style="background:#7a6fd0"></span></div>
+        <div class="r r40"><span class="key">WEB-40</span><span class="ic"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="#e8962f" stroke-width="1.5"/><path d="M6 3.2a2.8 2.8 0 0 1 0 5.6z" fill="#e8962f"/></svg></span><span class="t">Add rate limit to sign-up</span><span class="av" style="background:#d07a4f"></span></div>
+        <div class="r g gdn"><span class="ic"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="#4a9a5b"/><path d="m3.6 6.1 1.7 1.6 3.1-3.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Done<span class="n slot"><i>2</i><i>3</i></span></div>
+        <div class="r r38"><span class="key">WEB-38</span><span class="ic"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="#4a9a5b"/><path d="m3.6 6.1 1.7 1.6 3.1-3.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">Update setup docs</span><span class="av" style="background:#4f8fc0"></span></div>
+        <div class="r r37"><span class="key">WEB-37</span><span class="ic"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="#4a9a5b"/><path d="m3.6 6.1 1.7 1.6 3.1-3.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="t">Export issues as CSV</span><span class="av" style="background:#7a6fd0"></span></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M0 0"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script>
+const { p, ease, smooth, lerp, mix, $, $$, bump } = Film;
+const T = 197 / 30; // the return cut at BACK (on a frame), then Film.SETTLE for its springs
+window.T = T;
+/* huly-cli's ground colours (scripts/covers/grounds.py), with a deeper orange */
+const PAL = ["#ee6f35", "#f4bd46", "#d9541f", "#f39a3a", "#fdeaa6"];
+const BACK = 176 / 30; // 5.87 s
+const CUTS = [[3.3, "term", "list"], [BACK, "list", "term"]];
+const SIZE = { term: [268, 96], list: [268, 158] };
+const LAYER = { term: ".trm", list: ".lst" };
+const RESET = BACK - 0.02; // the terminal goes back to empty while the list hides it
+const ENTER = 2.1, OUT = 2.5; // Enter is pressed; the server answers
+const DARK = "#1d1b19";
+
+let P;
+function setup() { P = { typed: Film.chars(".trm .t") }; }
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  const { at } = Film.card(t, CUTS, SIZE, LAYER, bump(t, [ENTER], 0.22));
+  Film.header(t, 3.3, BACK);
+  // the card is the terminal's colour and turns white (and back) in the one
+  // frame of the fade through where the old layer has gone and the new one
+  // has not come in, so no frame shows a grey card or dark text on white
+  const w = t >= 3.3 + 0.075 && t < BACK + 0.075 ? 1 : 0;
+  $("#card").style.background = mix(DARK, "#ffffff", w);
+
+  // term: the command is typed, Enter, then the success line and a new prompt
+  const live = t < RESET;
+  const t0 = 0.3, per = 0.042;
+  P.typed.forEach((c, i) => { c.style.visibility = live && t >= t0 + i * per ? "visible" : "hidden"; });
+  // hidden characters still take their width, so the caret sits after the
+  // last one typed: move it back over the untyped ones
+  const n = live ? Math.max(0, Math.min(P.typed.length, Math.floor((t - t0) / per) + 1)) : 0;
+  const typedAll = t0 + P.typed.length * per;
+  const blink = (a) => Math.floor((t - a) / 0.45) % 2 === 0;
+  const c1 = $(".trm .c1");
+  c1.style.marginLeft = `${-(P.typed.length - n) * 6}px`;
+  c1.style.visibility = !live || t < t0 || (t < OUT && (t < typedAll + 0.05 || blink(typedAll))) ? "visible" : "hidden";
+  const out = live && t >= OUT;
+  $$(".trm .out").forEach((el) => { el.style.visibility = out ? "visible" : "hidden"; });
+  $(".trm .c2").style.visibility = out && blink(OUT) ? "visible" : "hidden";
+
+  // list: WEB-41 lights up and leaves In Progress; WEB-40 and the Done
+  // header move up, which opens a slot under Done; WEB-41 grows into that
+  // slot (in place, so it never covers another row) and the counts roll over
+  const leave = ease(p(t, 3.95, 0.12));
+  const k2 = Film.dspring(t - 4.02, 2.2, 0.8);
+  const arrive = Film.dspring(t - 4.32, 2.6, 0.5);
+  const there = t >= 4.32;
+  const glow = ease(p(t, 3.7, 0.18)) * (there ? 1 - ease(p(t, 5.0, 0.45)) : 1);
+  const y = (el, a, b, kk) => { el.style.top = `${lerp(a, b, kk)}px`; };
+  $(".lst .gip").style.top = "0px";
+  y($(".lst .r40"), 40, 20, k2);
+  y($(".lst .gdn"), 60, 40, k2);
+  $(".lst .r38").style.top = "80px";
+  $(".lst .r37").style.top = "100px";
+  const mv = $(".lst .mv");
+  mv.style.top = there ? "60px" : "20px";
+  mv.style.opacity = String(there ? ease(p(t, 4.32, 0.1)) : 1 - leave);
+  mv.style.transform = `scale(${there ? 0.92 + 0.08 * arrive : 1 - 0.04 * leave})`;
+  mv.style.background = mix("#ffffff", "#fff4e0", glow);
+  // the status icon turns to a check as it lands
+  const s = Film.dspring(t - 4.5, 2.6, 0.45);
+  const done = t >= 4.5 && t < BACK + 0.2;
+  $(".lst .s-ip").style.opacity = done ? "0" : "1";
+  const sd = $(".lst .s-done");
+  sd.style.opacity = done ? "1" : "0";
+  sd.style.transform = `scale(${done ? 0.5 + 0.5 * s : 0.5})`;
+  // counts roll over
+  const roll = Film.dspring(t - 4.32, 2.4, 0.6);
+  const rolled = t < BACK + 0.2 ? roll : 0;
+  $$(".lst .slot i").forEach((el) => { el.style.transform = `translateY(${-13 * rolled}px)`; });
+};
+</script>
+</html>

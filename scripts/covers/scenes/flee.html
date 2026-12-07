@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Flee the Faculty cover in motion</title>
+<!--
+  The Flee the Faculty cover as a short film, made with
+  .claude/skills/cover-film. The Learner explains a school concept out loud
+  to a Pupil who holds a wrong idea, the Pupil gets it, and the rescue lands
+  on the Class Report. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  talk    Zion's wrong idea; the reply bubble says "Click the mic above
+                 AraBOT to speak."; the pointer clicks the mic, the bubble
+                 shows "AraBOT is listening..." and the explanation comes in
+                 word by word as the browser transcribes it; the pointer
+                 clicks the bubble to finish
+    2.9  reply   the explanation as AraBOT's bubble; Zion's bubble shows the
+                 thinking dots, then his "gets it" line
+    4.5  report  the card opens into AraBOT's Class Report: Zion's row lights
+                 up and his dot turns from Needs Help to Saved, his score
+                 rolls in, Students helped rolls from 2 / 4 to 3 / 4, and the
+                 Teacher's "Very good, Zion. You may leave the classroom."
+                 comes up on the card's bottom edge
+    6.8  back to talk, so frame T is frame 0
+
+  Strings are the game's own, from origin/main of the game client
+  (github.com/Uhan7/Flee-the-Faculty) and the backend service:
+    Assets/Scripts/StudentDialogueInteraction.cs and
+    DialogueSpeechCaptureFlow.cs: "Click the mic above AraBOT to speak."
+    DialogueSpeechCaptureOverlay.cs: "AraBOT is listening..."
+    TeacherEvaluationController.cs: "AraBOT's Class Report", "Students
+      helped", "Very good, {name}. You may leave the classroom."
+    EvaluationReportView.cs: "Needed: {quota}", the Saved and Needs Help
+      dot colours (#2F7D46, #B45632), a score per pupil as a percentage
+    presets/photosynthesis.json (backend): Zion's opening line, "Plants eat
+      the dirt, right? That's what the soil is for."
+    ../student-prompt.md, the student table: Zion and his "gets it" line,
+      "ohhhhhhhhhhhhhh"; Emmie and Ruben are from the same cast
+  Made up: the explanation (it is what a player might say), the scores, and
+  which pupils are saved. Simplified: the game shows the conversation as
+  dialogue boxes over the classroom and the mic above AraBOT's sprite; here
+  it is one chat card, as on the still cover, with the mic inside the reply
+  bubble. The report is one paper page in the game, shown here as a white
+  card with three of the four pupils, and in the game it opens after the
+  whole evaluation rather than one pupil at a time. The game prints the
+  statuses in capitals; the film shows them as dots only.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+#tile { color: #16323c; }
+/* narrower than the card: 9.5px type, a smaller check, tighter padding */
+#toast { gap: 4px; height: 24px; padding: 0 7px 0 5px; background: #16323c; font-size: 9.5px; font-weight: 500; letter-spacing: -0.02em; }
+#toast .chk { width: 12px; height: 12px; background: #2F7D46; }
+.who { color: #16323c; }
+.who img { width: 9px; height: 15px; border-radius: 0; object-fit: contain; }
+
+/* the chat pieces, after the still cover (scripts/covers/pieces.html, .f) */
+.them { display: flex; align-items: flex-end; gap: 7px; }
+.av { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #c4ebf3; color: #0f6f86; font-size: 9.5px; font-weight: 700; }
+.bub { text-wrap: balance; padding: 6px 10px; border-radius: 4px; background: #e2f5f9; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.bub small { display: block; margin-bottom: 1px; color: #0f7f9a; font-size: 9.5px; font-weight: 700; }
+.me { text-wrap: balance; position: relative; display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 11px 0 7px; border-radius: 4px; background: #1c1917; color: #fff; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.mic { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #6fd6ea; color: #10262d; }
+.mic svg { width: 12px; height: 12px; }
+
+/* talk: Zion's wrong idea and the reply bubble */
+.tlk { width: 268px; height: 158px; padding: 12px 13px; }
+.tlk .them { margin-top: 9px; }
+.tlk .bub { width: 200px; }
+.tlk .me { width: 214px; height: 46px; margin-top: 9px; }
+.tlk .msg { position: relative; flex: 1; height: 30px; }
+.tlk .msg > span { position: absolute; left: 0; top: 0; right: 0; }
+.tlk .msg .hint { color: rgb(255 255 255 / 0.62); }
+.tlk .msg .wait { color: rgb(255 255 255 / 0.62); top: 7.5px; }
+.tlk .ring2 { position: absolute; left: 7px; top: 12.5px; width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid #6fd6ea; }
+
+/* reply: the explanation as AraBOT's bubble, and Zion's answer */
+.rpl { width: 268px; height: 142px; padding: 12px 13px; }
+.rpl .me { width: 214px; height: 46px; margin-top: 9px; }
+.rpl .them { margin-top: 9px; }
+.rpl .bub { position: relative; width: 118px; height: 38px; }
+.rpl .dots { position: absolute; left: 10px; top: 24px; display: flex; gap: 4px; }
+.rpl .dots i { width: 5px; height: 5px; border-radius: 50%; background: #0f7f9a; }
+.rpl .ans { display: inline-block; transform-origin: 0 50%; }
+
+/* report: AraBOT's Class Report */
+.rpt { width: 274px; height: 154px; padding: 13px 14px; }
+.rpt h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -0.01em; }
+.rpt .sum { display: flex; align-items: center; gap: 12px; height: 25px; margin-top: 8px; padding: 0 10px; border-radius: 4px; background: #e2f5f9; font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rpt .sum .k { color: #3c6672; font-weight: 500; }
+.rpt .sum b { font-weight: 650; line-height: 14px; }
+.rpt .sum b, .rpt .sum .k { display: inline-block; vertical-align: top; line-height: 14px; }
+.rpt .sum .need { margin-left: auto; }
+.rpt .grid { margin-top: 8px; border: 1px solid #d3e6eb; border-radius: 4px; overflow: hidden; }
+.rpt .row { display: flex; align-items: center; gap: 7px; height: 21px; padding: 0 10px; border-top: 1px solid #e8f3f6; font-size: 10.5px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rpt .row:first-child { border-top: 0; }
+.rpt .dot { width: 7px; height: 7px; border-radius: 50%; }
+.rpt .ok { background: #2F7D46; } .rpt .no { background: #B45632; }
+.rpt .sc { margin-left: auto; color: #3c6672; line-height: 14px; }
+.slot { position: relative; display: inline-block; height: 14px; overflow: hidden; vertical-align: top; }
+.slot i { display: block; height: 14px; line-height: 14px; font-style: normal; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/flee-the-faculty.png" alt="">Flee the Faculty</p>
+    <div class="L tlk">
+      <p class="who"><img src="../../../public/projects/marks/flee-the-faculty.png" alt="">Flee the Faculty</p>
+      <div class="them"><span class="av">Z</span><p class="bub"><small>Zion</small>Plants eat the dirt, right? That's what the soil is for.</p></div>
+      <div class="me">
+        <span class="mic"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3.2 7.4a.7.7 0 0 1 1.4 0 3.4 3.4 0 0 0 6.8 0 .7.7 0 0 1 1.4 0 4.8 4.8 0 0 1-4.1 4.75V14a.7.7 0 0 1-1.4 0v-1.85A4.8 4.8 0 0 1 3.2 7.4Z"/></svg></span>
+        <span class="ring2"></span>
+        <span class="msg"><span class="hint">Click the mic above AraBOT to speak.</span><span class="wait">AraBOT is listening...</span><span class="said"><span class="w">Plants</span> <span class="w">make</span> <span class="w">food</span> <span class="w">from</span> <span class="w">air,</span> <span class="w">water,</span> <span class="w">and</span> <span class="w">light.</span></span></span>
+      </div>
+    </div>
+    <div class="L rpl">
+      <p class="who"><img src="../../../public/projects/marks/flee-the-faculty.png" alt="">Flee the Faculty</p>
+      <div class="me">
+        <span class="mic"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3.2 7.4a.7.7 0 0 1 1.4 0 3.4 3.4 0 0 0 6.8 0 .7.7 0 0 1 1.4 0 4.8 4.8 0 0 1-4.1 4.75V14a.7.7 0 0 1-1.4 0v-1.85A4.8 4.8 0 0 1 3.2 7.4Z"/></svg></span>
+        <span>Plants make food from air, water, and light.</span>
+      </div>
+      <div class="them"><span class="av">Z</span><p class="bub"><small>Zion</small><span class="dots"><i></i><i></i><i></i></span><span class="ans">ohhhhhhhhhhhhhh</span></p></div>
+    </div>
+    <div class="L rpt">
+      <h3>AraBOT's Class Report</h3>
+      <div class="sum"><span><span class="k">Students helped</span>&nbsp; <b><span class="slot"><i>2</i><i>3</i></span> / 4</b></span><span class="need"><span class="k">Needed</span>&nbsp; <b>3</b></span></div>
+      <div class="grid">
+        <div class="row"><i class="dot ok"></i>Emmie<span class="sc"><span class="slot"><i>92%</i></span></span></div>
+        <div class="row zion"><i class="dot no z0"></i>Zion<span class="sc"><span class="slot"><i>48%</i><i>88%</i></span></span></div>
+        <div class="row"><i class="dot no"></i>Ruben<span class="sc"><span class="slot"><i>41%</i></span></span></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"><span class="chk"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>Very good, Zion. You may leave the classroom.</div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script>
+const { p, ease, inOut, spring, lerp, mix, $, $$, bump } = Film;
+const T = 7.5; // the return cut at 6.8, then Film.SETTLE for its springs
+window.T = T;
+/* Flee the Faculty's ground colours (scripts/covers/grounds.py), with a deeper teal */
+const PAL = ["#1f96c2", "#8fdbe8", "#146f93", "#48bcd9", "#d4f3f7"];
+const CUTS = [[2.9, "talk", "reply"], [4.5, "reply", "report"], [6.8, "report", "talk"]];
+const SIZE = { talk: [268, 158], reply: [268, 142], report: [274, 154] };
+const LAYER = { talk: ".tlk", reply: ".rpl", report: ".rpt" };
+const RESET = 6.78; // the talk card goes back to its start while the report hides it
+const CLICKS = [0.7, 2.55];
+const TOAST = 5.5;
+const W0 = 1.15, WPER = 0.13; // the transcript's first word, and the time between words
+
+let P;
+function setup() {
+  const at = (sel) => Film.at(sel, "talk", SIZE, LAYER);
+  const mic = at(".tlk .mic"), me = at(".tlk .me");
+  P = {
+    mic: [mic[0] + 1, mic[1] + 2],
+    // while the explanation comes in, the pointer waits under the card, below the bubble
+    rest: [me[0] + 20, me[1] + 40],
+    // the bubble is clicked at its bottom right, past the end of the text
+    done: [me[0] + 92, me[1] + 15],
+    // it comes in from below the tile, under the mic, and leaves the same way
+    enter: [mic[0] + 6, Film.H + 30],
+    exit: [me[0] + 104, Film.H + 30],
+  };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  const live = t < RESET;
+  Film.ground(t, T, PAL);
+  const up = Film.lift(t, TOAST, 6.8);
+  const { h } = Film.card(t, CUTS, SIZE, LAYER, bump(t, [CLICKS[1]], 0.22), up);
+  Film.header(t, 4.5, 6.8);
+  Film.toast(t, TOAST, 6.8, h, up);
+
+  // talk: the hint, then listening once the mic is clicked, then the words
+  const words = $$(".tlk .said .w");
+  const on = live && t >= CLICKS[0] + 0.05;
+  const firstWord = live && t >= W0;
+  $(".tlk .hint").style.visibility = on ? "hidden" : "visible";
+  $(".tlk .wait").style.visibility = on && !firstWord ? "visible" : "hidden";
+  words.forEach((w, i) => {
+    const a = W0 + i * WPER;
+    w.style.opacity = String(live ? ease(p(t, a, 0.1)) : 0);
+  });
+  // while it listens, the mic glows and a ring breathes out from it
+  const listen = live ? ease(p(t, CLICKS[0], 0.15)) * (1 - ease(p(t, CLICKS[1], 0.15))) : 0;
+  const mic = $(".tlk .mic");
+  mic.style.scale = String(1 - 0.14 * bump(t, [CLICKS[0]]));
+  mic.style.background = mix("#6fd6ea", "#a8ecf7", listen);
+  const pulse = ((t - CLICKS[0]) / 0.8) % 1;
+  const ring = $(".tlk .ring2");
+  ring.style.opacity = String(listen * 0.8 * (1 - pulse));
+  ring.style.transform = `scale(${1 + 0.45 * ease(pulse)})`;
+  $(".tlk .me").style.scale = String(1 - 0.04 * bump(t, [CLICKS[1]]));
+
+  // reply: thinking dots, then Zion's answer springs in
+  const ansAt = 3.65;
+  $$(".rpl .dots i").forEach((d, i) => {
+    const w = 0.5 + 0.5 * Math.sin((t - i * 0.12) * Math.PI * 2 * 1.6);
+    d.style.opacity = String((0.35 + 0.65 * w) * (1 - ease(p(t, ansAt - 0.08, 0.08))));
+    d.style.transform = `translateY(${-2 * w}px)`;
+  });
+  const ans = $(".rpl .ans");
+  ans.style.opacity = String(ease(p(t, ansAt, 0.12)));
+  ans.style.transform = `scale(${0.8 + 0.2 * Film.dspring(t - ansAt, 2.8, 0.45)})`;
+
+  // report: Zion's row lights up, his dot turns to Saved, his score and
+  // Students helped roll over
+  const lit = ease(p(t, 4.95, 0.2)) * (1 - 0.6 * ease(p(t, 6.2, 0.4)));
+  $(".rpt .zion").style.background = `rgb(47 125 70 / ${0.1 * lit})`;
+  $(".rpt .zion").style.boxShadow = `inset 2px 0 0 rgb(47 125 70 / ${lit})`;
+  const z0 = $(".rpt .z0");
+  z0.style.background = mix("#B45632", "#2F7D46", ease(p(t, 5.05, 0.15)));
+  z0.style.transform = `scale(${1 + 0.5 * Math.sin(Math.PI * p(t, 5.05, 0.35))})`;
+  const rollS = Film.dspring(t - 5.1, 2.8, 0.62), rollC = Film.dspring(t - 5.25, 2.8, 0.62);
+  $$(".rpt .zion .slot i").forEach((el) => { el.style.transform = `translateY(${-14 * rollS}px)`; });
+  $$(".rpt .sum .slot i").forEach((el) => { el.style.transform = `translateY(${-14 * rollC}px)`; });
+  const zs = $(".rpt .zion .slot i:last-child");
+  zs.style.color = mix("#3c6672", "#2F7D46", ease(p(t, 5.1, 0.25)));
+  zs.style.fontWeight = "650";
+
+  // pointer: up to the mic, waits under the card while the words come in,
+  // clicks the bubble to finish, and leaves before the reply
+  Film.pointer(t, [
+    [0, ...P.enter], [0.04, ...P.enter], [0.66, ...P.mic], [0.76, ...P.mic], [1.2, ...P.rest], [2.0, ...P.rest], [2.45, ...P.done], [2.66, ...P.done],
+    [3.2, ...P.exit], [6.9, ...P.exit], [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

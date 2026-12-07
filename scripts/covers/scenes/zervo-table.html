@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Zervo cover in motion, with the Service Master table</title>
+<!--
+  The Zervo cover as a short film, after the covers on rachelchen.tech: one
+  card that changes shape through the feature, a pointer that uses it, and a
+  ground of one colour whose soft shapes sweep across it, with a band of light
+  that crosses once per loop. The Zervo AI header stays at
+  the top of the card from the composer through the confirm card. Rendered frame by frame by
+  scripts/covers/scene.mjs, which calls window.frame(t) for t in [0, T).
+
+  Scenes (seconds):
+    0.0  compose   "Ask anything"; the pointer clicks in, the request is typed,
+                   CBC and 750 are picked out, and Send is pressed
+    2.2  thinking  the request as the user's bubble, Zervo AI typing
+    3.0  confirm   the card that asks first: the old price is struck,
+                   the new one comes in, Save changes is pressed
+    5.1  table     the card opens into the Service Master page: the CBC row
+                   lights up, 500.00 rolls to 750.00, and the assistant's
+                   "Updated one service." toast comes up with Undo on the
+                   card's bottom edge
+    7.5  back to compose, so frame T is frame 0
+
+  The Service Master title and the
+  Service and Price (PHP) columns are from
+  components/admin/service-master-catalog-screen.tsx; the rows are made up.
+
+  Strings are Zervo's own (components/assistant/assistant-panel.tsx and
+  assistant-action-card.tsx and its tests in servosystems/servo-frontend):
+  the composer's "Ask anything" (shortened from "Ask anything, or drop a file
+  here..."), Send message, Save changes, Saving..., "Updated one service.",
+  Undo. The record is made up. The thinking card shows the request as the user's
+  bubble with typing dots in place of the panel's live steps, which are too
+  small to read at this size.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+#tile { color: #1e293b; }
+.who { color: #475569; }
+
+
+/* compose: the panel's composer */
+.cmp { width: 240px; height: 88px; padding: 12px 13px; }
+.cmp .txt { margin-top: 8px; font-size: 12.5px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
+.cmp .ph { position: absolute; left: 13px; top: 35px; color: #94a3b8; font-size: 12.5px; font-weight: 500; }
+.cmp .hl { border-radius: 3px; }
+.cmp .caret { display: inline-block; width: 1.5px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #2563eb; }
+.cmp .plus { position: absolute; left: 11px; bottom: 9px; color: #94a3b8; }
+.cmp .send { position: absolute; right: 10px; bottom: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #fff; }
+
+/* thinking: the request as the user's bubble, and Zervo AI typing */
+.thk { width: 240px; height: 88px; padding: 12px 13px; }
+.thk .ask { width: max-content; margin: 8px 0 0 auto; padding: 5px 9px; border-radius: 8px 8px 2px 8px; background: #2563eb; color: #fff; font-size: 11px; font-weight: 500; }
+.thk .dots { display: flex; gap: 4px; margin-top: 10px; }
+.thk .dots i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; }
+
+/* confirm: the card that asks before the assistant writes */
+.cfm { width: 264px; height: 150px; padding: 12px 13px; }
+.cfm h3 { margin: 8px 0 0; font-size: 13px; font-weight: 650; letter-spacing: -0.01em; }
+.cfm .sub { margin-top: 2px; color: #64748b; font-size: 10.5px; }
+.cfm .price { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding: 7px 10px; border-radius: 4px; background: #eff6ff; font-size: 10.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cfm .price .k { margin-right: auto; color: #64748b; }
+.cfm .old { position: relative; color: #64748b; }
+.cfm .strike { position: absolute; left: 0; top: 52%; height: 1px; background: #64748b; }
+.cfm .arr { color: #2563eb; }
+.cfm .new { font-weight: 650; }
+.cfm footer { display: flex; gap: 7px; margin-top: 10px; }
+.cfm button { position: relative; height: 26px; padding: 0 12px; border-radius: 4px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font: 650 10.5px "Inter", sans-serif; }
+.cfm .ok { border-color: #2563eb; background: #2563eb; color: #fff; }
+.cfm .ok span { display: block; }
+.cfm .ok .saving { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* table: the Service Master page */
+.tbl { width: 248px; height: 132px; padding: 13px 14px; }
+.tbl .top { display: flex; align-items: baseline; gap: 6px; }
+.tbl .top b { font-size: 12.5px; font-weight: 650; letter-spacing: -0.01em; }
+.tbl .top span { color: #64748b; font-size: 10px; }
+.tbl .grid { margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+.tbl .row { position: relative; display: grid; grid-template-columns: 1fr 76px; column-gap: 12px; align-items: center; height: 21px; padding: 0 12px; border-top: 1px solid #f1f5f9; font-size: 10px; white-space: nowrap; }
+.tbl .row:first-child { border-top: 0; }
+.tbl .head { height: 19px; background: #f8fafc; color: #64748b; font-weight: 600; font-size: 9.5px; }
+.tbl .c { color: #64748b; }
+.tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl .row > span { display: block; }
+.tbl .slot { position: relative; display: block; width: max-content; height: 13px; margin-left: auto; overflow: hidden; }
+.tbl .slot i { display: block; height: 13px; line-height: 13px; font-style: normal; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/zervo.png" alt="">Zervo AI</p>
+    <div class="L cmp">
+      <p class="who"><img src="../../../public/projects/marks/zervo.png" alt="">Zervo AI</p>
+      <p class="ph">Ask anything</p>
+      <p class="txt"><span class="t">Change the </span><span class="t hl">CBC</span><span class="t"> price to </span><span class="t hl">750</span><span class="caret"></span></p>
+      <svg class="plus" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      <span class="send" aria-label="Send message"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></span>
+    </div>
+    <div class="L thk">
+      <p class="who"><img src="../../../public/projects/marks/zervo.png" alt="">Zervo AI</p>
+      <p class="ask">Change the CBC price to 750</p>
+      <p class="dots"><i></i><i></i><i></i></p>
+    </div>
+    <div class="L cfm">
+      <p class="who"><img src="../../../public/projects/marks/zervo.png" alt="">Zervo AI</p>
+      <h3>Update a service</h3>
+      <p class="sub">Complete Blood Count (LAB-CBC)</p>
+      <div class="price"><span class="k">Standard price</span><span class="old">PHP 500.00<i class="strike"></i></span><svg class="arr" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg><b class="new">PHP 750.00</b></div>
+      <footer><button class="ok"><span class="lbl">Save changes</span><span class="saving">Saving...</span></button><button class="no">Cancel</button></footer>
+    </div>
+    <div class="L tbl">
+      <p class="top"><b>Service Master</b><span>3 active</span></p>
+      <div class="grid">
+        <div class="row head"><span>Service</span><span class="r">Price (PHP)</span></div>
+        <div class="row cbc"><span>Complete Blood Count</span><span class="r"><span class="slot"><i class="o">500.00</i><i class="n">750.00</i></span></span></div>
+        <div class="row"><span>Urinalysis</span><span class="r">250.00</span></div>
+        <div class="row"><span>Lipid Profile</span><span class="r">900.00</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"><span class="chk"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>Updated one service.<button>Undo</button></div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script>
+const { p, ease, inOut, spring, lerp, mix, $, $$, bump, OFF } = Film;
+const T = 8.2; // the return cut at 7.5, then Film.SETTLE for its springs
+window.T = T;
+/* the ground's colours: base, then four blobs; they stay the same all film */
+const PAL = ["#1e40af", "#60a5fa", "#172554", "#3b82f6", "#bfdbfe"];
+const CUTS = [[2.2, "compose", "thinking"], [3.0, "thinking", "confirm"], [5.1, "confirm", "table"], [7.5, "table", "compose"]];
+const SIZE = { compose: [240, 88], thinking: [240, 88], confirm: [264, 150], table: [248, 132] };
+const LAYER = { compose: ".cmp", thinking: ".thk", confirm: ".cfm", table: ".tbl" };
+const RESET = 7.48; // the composer goes back to empty while the table hides it
+const CLICKS = [0.66, 2.1, 4.42];
+const TOAST = 6.15;
+
+let P;
+function setup() {
+  const at = (sel, name) => Film.at(sel, name, SIZE, LAYER);
+  const field = at(".cmp .txt", "compose");
+  const save = at(".cfm .ok", "confirm");
+  P = {
+    typed: Film.chars(".cmp .t"),
+    field: [field[0] - 40, field[1] + 4],
+    // while the request is typed, the pointer waits under the card, clear of the text
+    rest: [field[0] + 30, field[1] + 46],
+    send: at(".cmp .send", "compose"),
+    // Save is clicked on its right side, below the label, so the arrow never covers the words
+    save: [save[0] + 26, save[1] + 5],
+    // off the tile's right edge, where the pointer comes in from and leaves to
+    edge: Film.W + 14,
+    enter: [Film.W + 14, field[1] + 40],
+  };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  const live = t < RESET;
+  Film.ground(t, T, PAL);
+  const up = Film.lift(t, TOAST, 7.5);
+  const { h } = Film.card(t, CUTS, SIZE, LAYER, bump(t, CLICKS.slice(1), 0.22), up);
+  Film.header(t, 5.1, 7.5);
+  Film.toast(t, TOAST, 7.5, h, up);
+
+  // compose: typed one character at a time, then CBC and 750 picked out
+  const t0 = 0.75, per = 0.032;
+  P.typed.forEach((c, i) => { c.style.display = live && t >= t0 + i * per ? "" : "none"; });
+  const typedAll = t0 + P.typed.length * per;
+  $(".cmp .ph").style.opacity = t < t0 || !live ? "1" : "0";
+  $$(".cmp .hl").forEach((el, i) => {
+    const kk = live ? ease(p(t, typedAll + 0.05 + i * 0.12, 0.3)) : 0;
+    el.style.color = mix("#1e293b", "#2563eb", kk);
+    el.style.background = `rgb(37 99 235 / ${0.12 * kk})`;
+    el.style.boxShadow = kk ? `0 0 0 2px rgb(37 99 235 / ${0.12 * kk})` : "none";
+  });
+  const focused = t >= 0.66 && t < 2.2;
+  $(".cmp .caret").style.visibility = focused && (t < typedAll || Math.floor(t / 0.45) % 2 === 0) ? "visible" : "hidden";
+  $("#card").style.outline = focused ? `2px solid rgb(37 99 235 / ${0.35 * ease(p(t, 0.66, 0.2))})` : "none";
+  const send = $(".cmp .send");
+  send.style.background = mix("#cbd5e1", "#2563eb", live ? ease(p(t, typedAll, 0.25)) : 0);
+  send.style.scale = String(1 - 0.16 * bump(t, [2.1]));
+
+  // thinking: the dots pulse one after another
+  $$(".thk .dots i").forEach((d, i) => {
+    const w = 0.5 + 0.5 * Math.sin((t - i * 0.12) * Math.PI * 2 * 1.6);
+    d.style.opacity = String(0.35 + 0.65 * w);
+    d.style.transform = `translateY(${-2 * w}px)`;
+  });
+
+  // confirm: the old price is struck and the new one lands
+  const old = $(".cfm .old");
+  $(".cfm .strike").style.width = `${ease(p(t, 3.6, 0.3)) * old.offsetWidth}px`;
+  old.style.opacity = String(1 - 0.25 * ease(p(t, 3.6, 0.3)));
+  const arr = ease(p(t, 3.85, 0.15));
+  $(".cfm .arr").style.opacity = String(arr);
+  $(".cfm .arr").style.transform = `translateX(${(1 - arr) * -3}px)`;
+  const nb = $(".cfm .new");
+  nb.style.opacity = String(ease(p(t, 3.85, 0.15)));
+  nb.style.display = "inline-block";
+  nb.style.transform = `scale(${0.9 + 0.1 * spring(p(t, 3.85, 0.5))})`;
+  const ok = $(".cfm .ok");
+  ok.style.scale = String(1 - 0.06 * bump(t, [4.42]));
+  const saving = live && t >= 4.5;
+  $(".cfm .ok .lbl").style.visibility = saving ? "hidden" : "visible";
+  $(".cfm .ok .saving").style.visibility = saving ? "visible" : "hidden";
+  ok.style.background = saving ? "#1d4ed8" : "#2563eb";
+
+  // table: the CBC row lights up and its price rolls over
+  const lit = ease(p(t, 5.55, 0.2)) * (1 - 0.6 * ease(p(t, 6.9, 0.45)));
+  $(".tbl .cbc").style.background = `rgb(37 99 235 / ${0.11 * lit})`;
+  $(".tbl .cbc").style.boxShadow = `inset 2px 0 0 rgb(37 99 235 / ${lit})`;
+  const roll = Film.dspring(t - 5.7, 2.8, 0.62);
+  $$(".tbl .slot i").forEach((el) => { el.style.transform = `translateY(${-13 * roll}px)`; });
+  const nv = $(".tbl .slot .n");
+  nv.style.color = mix("#1e293b", "#2563eb", ease(p(t, 5.7, 0.25)) * (1 - ease(p(t, 6.9, 0.45))));
+  nv.style.fontWeight = "650";
+
+  // pointer: in to the field, waits below the card while typing, presses
+  // Send and leaves; comes back for Save and leaves before the table
+  Film.pointer(t, [
+    [0, ...P.enter], [0.04, ...P.enter], [0.62, ...P.field], [0.72, ...P.field], [1.12, ...P.rest], [1.55, ...P.rest], [2.0, ...P.send], [2.22, ...P.send],
+    [2.8, P.edge, P.send[1] + 30], [3.62, P.edge, P.save[1] + 24], [4.32, ...P.save], [4.56, ...P.save], [5.15, P.edge, P.save[1] + 34], [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

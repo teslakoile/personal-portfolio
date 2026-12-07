@@ -7,6 +7,7 @@ import s from "./sections.module.css";
 import { PROJECTS, type Project } from "./projectsData";
 import { LinkIcon, linkKind } from "../linkIcons";
 import { ProjectScroller } from "./ProjectScroller";
+import { CoverVideo } from "./CoverVideo";
 import { ProjectCarousel, type Arrows, type Autoplay, type Indicator } from "./ProjectCarousel";
 
 /** Projects, in the order of projectsData.ts. Each card leads with the
@@ -105,21 +106,34 @@ export const COVERS_REDESIGN: Record<string, Cover> = {
 };
 export type CoverSet = "redesign" | "fallback";
 
+/* Covers in motion (the landing page since 2026-12-07, option V on
+   /samples/projects-entry; option W plays them on hover): each project's
+   cover film, a short loop of the product being used, drawn as the whole tile
+   from scripts/covers/scenes/<name>.html by scripts/covers/scene.mjs
+   (.claude/skills/cover-film/SKILL.md). */
+const MOTION: Record<string, string> = {
+  Zervo: "f-zervo-table", VSenses: "f-vsenses", Wishlist: "f-wishlist", Leafmark: "f-leafmark", "Flee the Faculty": "f-flee", "huly-cli": "f-huly",
+};
+/** loop: plays while on screen; hover: plays while the pointer is on the card; drift: the ground drifts and the piece floats, with no video */
+export type CoverMotion = "loop" | "hover" | "drift";
+
 /** "app.zervo.tech" as "zervo.tech": a site link's label when it would repeat the card's title. */
 const host = (href: string) => new URL(href).hostname.replace(/^(app|www)\./, "");
 
-function Card({ p, cover, coverSet, hostLabels }: { p: Project; cover: boolean; coverSet: CoverSet; hostLabels: boolean }) {
+function Card({ p, cover, coverSet, hostLabels, motion }: { p: Project; cover: boolean; coverSet: CoverSet; hostLabels: boolean; motion?: CoverMotion }) {
   const shot = (coverSet === "fallback" ? COVERS : COVERS_REDESIGN)[p.name];
+  const film = coverSet === "redesign" && (motion === "loop" || motion === "hover") ? MOTION[p.name] : undefined;
   return (
     <article className={s.project}>
       {cover && shot ? (
-        <div className={s.projCover} role="img" aria-label={`${p.name} preview`} style={{ "--c": shot.tone, backgroundImage: `url(/projects/covers/bg-${shot.ground}.webp)` } as CSSProperties}>
+        <div className={s.projCover} data-clickable="" data-drift={motion === "drift" ? "" : undefined} role="img" aria-label={`${p.name} preview`} style={{ "--c": shot.tone, backgroundImage: `url(/projects/covers/bg-${shot.ground}.webp)` } as CSSProperties}>
           <div className={s.coverStack} style={{ "--w": shot.w, "--wn": shot.wn } as CSSProperties}>
             {shot.pieces.flatMap((x) => [x.file, x.narrow].map((file, n) => (file ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={file} data-on={x.narrow ? (n ? "narrow" : "wide") : undefined} data-flat={x.flat === true || (x.flat === "wide" && n === 0) ? "" : undefined} src={`/projects/covers/${file}.webp`} alt="" loading="lazy" />
             ) : null)))}
           </div>
+          {film && motion !== "drift" ? <CoverVideo src={`/projects/covers/${film}.mp4`} mode={motion as "loop" | "hover"} film={film.startsWith("f-")} /> : null}
         </div>
       ) : null}
       <div className={s.projHead}>
@@ -150,9 +164,9 @@ function Card({ p, cover, coverSet, hostLabels }: { p: Project; cover: boolean; 
 }
 
 /** How the section shows its cards and leads to /projects, compared at
-    /samples/projects-entry. The landing page uses option U: the scroller with
-    side arrows and the coral pill under the cards. */
-export type ProjectsEntry = { /** beside the heading, under the cards, or in the carousel's control row */ at: "head" | "end" | "row"; coral: boolean; /** a text link with an arrow in place of the pill */ link?: boolean; /** the carousel's controls sit at the left of their row, as in "row", even with the link elsewhere */ left?: boolean; /** six at most, three at a time, rotating on its own */ carousel?: boolean; /** a native horizontal scroller, like the blog's Coverflow, with plain arrows */ scroll?: boolean; /** ms between the scroller's steps on its own */ rotate?: number; indicator?: Indicator; autoplay?: Autoplay; arrows?: Arrows };
+    /samples/projects-entry. The landing page uses option V: the scroller with
+    side arrows, the coral pill under the cards, and the cover films playing. */
+export type ProjectsEntry = { /** beside the heading, under the cards, or in the carousel's control row */ at: "head" | "end" | "row"; coral: boolean; /** a text link with an arrow in place of the pill */ link?: boolean; /** the carousel's controls sit at the left of their row, as in "row", even with the link elsewhere */ left?: boolean; /** six at most, three at a time, rotating on its own */ carousel?: boolean; /** a native horizontal scroller, like the blog's Coverflow, with plain arrows */ scroll?: boolean; /** ms between the scroller's steps on its own */ rotate?: number; indicator?: Indicator; autoplay?: Autoplay; arrows?: Arrows; /** the covers move: see MOTION */ motion?: CoverMotion };
 
 function AllPill({ coral, small, link }: { coral: boolean; small?: boolean; link?: boolean }) {
   if (link) {
@@ -177,7 +191,7 @@ export function Projects({ num, covers = false, coverSet = "redesign", hostLabel
       <SectionHead num={num} title="Projects" note={entry?.at === "head" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined} />
       {entry?.scroll ? (
         <ProjectScroller row={entry.at === "row"} edges={entry.arrows === "edges"} rotate={entry.rotate} end={entry.at === "end" || entry.at === "row" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined}>
-          {SHOWN.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} />)}
+          {SHOWN.map((p) => <Card key={p.name} p={p} cover={covers} coverSet={coverSet} hostLabels={hostLabels} motion={entry.motion} />)}
         </ProjectScroller>
       ) : entry?.carousel ? (
         <ProjectCarousel items={SHOWN.map((p) => ({ name: p.name, mark: p.mark }))} indicator={entry.indicator} autoplay={entry.autoplay} arrows={entry.arrows} row={entry.at === "row" || entry.left} end={entry.at === "end" || entry.at === "row" ? <AllPill coral={entry.coral} link={entry.link} /> : undefined}>

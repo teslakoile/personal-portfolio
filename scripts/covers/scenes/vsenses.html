@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>VSenses cover in motion</title>
+<!--
+  The VSenses cover as a short film, made with .claude/skills/cover-film. The
+  front desk books a walk-in from the Quick Booking panel and the booking
+  lands on the bed grid. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  form   Quick Booking, opened from Bed 2 at 11:30 AM: the client's
+                name is typed, Hot Stone is picked (Duration fills in), and
+                Create Quick Booking is pressed
+    3.0  grid   the card opens into the Ground Floor bed grid: the booking
+                appears in Bed 2 at 11:30 AM and the toast "Booking created
+                for Dec 6." comes up on the card's bottom edge
+    5.3  back to the form, so frame T is frame 0
+
+  Strings are VSenses' own (src/grid/booking-panel.tsx and
+  src/messages/en.json in vsenses-frontend): Quick Booking, Client, Service,
+  Duration, Bed, Start, Create Quick Booking, Creating..., "Booking created
+  for {date}.". The bed grid follows src/grid/bed-grid-workspace.tsx and the
+  colours app/globals.css (--vs-ink, --vs-line, --vs-cream, --vs-forest,
+  --vs-status-ongoing, --vs-status-complete, --vs-warn-o for a booking).
+  The names, services, and times are made up.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+#tile { color: #1F2614; }
+#toast { padding: 0 10px 0 7px; background: #1F2614; }
+#toast .chk { background: #5E7A4A; }
+.who { color: #3F4F2A; }
+
+/* form: the Quick Booking panel, opened from an empty slot, so Bed and Start
+   are already set */
+.frm { width: 268px; height: 164px; padding: 12px 13px; }
+.frm .f { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; margin-top: 5px; padding: 0 8px; border: 1px solid #E5DFCE; border-radius: 4px; background: #fff; font-size: 10.5px; white-space: nowrap; }
+.frm .who + .f { margin-top: 8px; }
+.frm .k { color: #7A7E6E; font-weight: 500; }
+.frm .v { font-weight: 600; }
+.frm .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.frm .caret { display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -2px; background: #3F4F2A; }
+.frm .go { position: relative; width: 100%; height: 26px; margin-top: 9px; padding: 0 12px; border: 0; border-radius: 4px; background: #3F4F2A; color: #fff; font: 650 10.5px "Inter", sans-serif; }
+.frm .go .busy { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* grid: the bed grid for one floor, two beds */
+.grd { width: 264px; height: 138px; padding-bottom: 8px; }
+.grd .cols:last-child { border-bottom: 1px solid #EFEADC; }
+.grd header { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 11px; border-bottom: 1px solid #E5DFCE; background: #FBF8EF; }
+.grd header b { font-size: 11.5px; font-weight: 650; letter-spacing: -0.005em; }
+.grd .cols { display: grid; grid-template-columns: 62px 1fr 1fr; }
+.grd .cols > div { border-left: 1px solid #EFEADC; }
+.grd .cols > div:first-child { border-left: 0; }
+.grd .bh { display: flex; align-items: center; height: 20px; padding: 0 9px; border-bottom: 1px solid #E5DFCE; color: #4A4F3F; font-size: 10px; font-weight: 600; }
+.grd .lane { position: relative; height: 84px; background: repeating-linear-gradient(#fff 0 27px, #EFEADC 27px 28px); }
+.grd .rail time { position: absolute; left: 9px; white-space: nowrap; padding-top: 4px; color: #7A7E6E; font-size: 9.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.grd .bk { position: absolute; left: 4px; right: 4px; padding: 5px 7px; border-radius: 3px; overflow: hidden; color: #fff; }
+.grd .bk b { display: block; font-size: 10.5px; font-weight: 650; line-height: 1.3; }
+.grd .bk span { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 500; opacity: 0.9; white-space: nowrap; }
+.grd .bk.bo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.2) 0 2px, transparent 2px 5px); }
+.grd .on { background: #798F5E; } .grd .bo { background: #B86B2E; } .grd .done { background: #8D968B; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/vsenses.png" alt="">Quick Booking</p>
+    <div class="L frm">
+      <p class="who"><img src="../../../public/projects/marks/vsenses.png" alt="">Quick Booking</p>
+      <div class="f client"><span class="k">Client</span><span class="v"><span class="t">Carla Dizon</span><span class="caret"></span></span></div>
+      <div class="two">
+        <div class="f svc"><span class="k">Service</span><span class="v pick">Hot Stone</span></div>
+        <div class="f dur"><span class="k">Duration</span><span class="v pick">60 min</span></div>
+      </div>
+      <div class="two">
+        <div class="f"><span class="k">Bed</span><span class="v">Bed 2</span></div>
+        <div class="f"><span class="k">Start</span><span class="v">11:30 AM</span></div>
+      </div>
+      <button class="go"><span class="lbl">Create Quick Booking</span><span class="busy">Creating...</span></button>
+    </div>
+    <div class="L grd">
+      <header><b>Ground Floor</b></header>
+      <div class="cols"><div class="bh"></div><div class="bh">Bed 1</div><div class="bh">Bed 2</div></div>
+      <div class="cols">
+        <div class="lane rail"><time style="top:0">11:00 AM</time><time style="top:28px">11:30 AM</time><time style="top:56px">12:00 PM</time></div>
+        <div class="lane"><div class="bk on" style="top:2px;height:52px"><b>Ana Cruz</b><span>Deep Tissue</span></div></div>
+        <div class="lane"><div class="bk done" style="top:2px;height:24px"><b>Dina Lim</b></div><div class="bk bo new" style="top:30px;height:52px"><b>Carla Dizon</b><span>Hot Stone</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"><span class="chk"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3L13 4.5"/></svg></span>Booking created for Dec 6.</div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script>
+const { p, ease, spring, lerp, mix, $, $$, bump, OFF } = Film;
+const T = 6.0; // the return cut at 5.3, then Film.SETTLE for its springs
+window.T = T;
+/* VSenses' ground colours (scripts/covers/grounds.py), with a deeper clay */
+const PAL = ["#d9623a", "#f4a878", "#a9431f", "#ee8b55", "#f8c4a2"];
+const CUTS = [[3.0, "form", "grid"], [5.3, "grid", "form"]];
+const SIZE = { form: [268, 164], grid: [264, 138] };
+const LAYER = { form: ".frm", grid: ".grd" };
+const RESET = 5.28; // the form goes back to empty while the grid hides it
+const CLICKS = [0.66, 1.75, 2.5];
+const TOAST = 3.9;
+
+let P;
+function setup() {
+  const at = (sel) => Film.at(sel, "form", SIZE, LAYER);
+  const client = at(".frm .client"), svc = at(".frm .svc");
+  P = { typed: Film.chars(".frm .t"), client: [client[0] + 20, client[1] + 2], edge: Film.W + 14, enter: [Film.W + 14, client[1] + 30], svc: [svc[0] - 14, svc[1] + 7], go: [at(".frm .go")[0] + 62, at(".frm .go")[1] + 5] };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  const up = Film.lift(t, TOAST, 5.3);
+  const { h } = Film.card(t, CUTS, SIZE, LAYER, bump(t, [CLICKS[2]], 0.22), up);
+  Film.header(t, 3.0, 5.3);
+  Film.toast(t, TOAST, 5.3, h, up);
+
+  // form: the name is typed, Hot Stone is picked and Duration fills in
+  const live = t < RESET;
+  const t0 = 0.8, per = 0.045;
+  P.typed.forEach((c, i) => { c.style.display = live && t >= t0 + i * per ? "" : "none"; });
+  const typedAll = t0 + P.typed.length * per;
+  $(".frm .caret").style.visibility = t >= 0.66 && t < 1.7 && (t < typedAll || Math.floor(t / 0.45) % 2 === 0) ? "visible" : "hidden";
+  const focus = (sel, a, b) => { const k = live ? ease(p(t, a, 0.15)) * (1 - ease(p(t, b, 0.15))) : 0; $(sel).style.borderColor = mix("#E5DFCE", "#3F4F2A", k); $(sel).style.boxShadow = `0 0 0 2px rgb(63 79 42 / ${0.18 * k})`; };
+  focus(".frm .client", 0.66, 1.65);
+  focus(".frm .svc", 1.75, 2.2);
+  $$(".frm .pick").forEach((el, i) => {
+    const k = live ? Film.dspring(t - 1.8 - i * 0.15, 2.8, 0.45) : 0;
+    el.style.opacity = String(live ? ease(p(t, 1.8 + i * 0.15, 0.12)) : 0);
+    el.style.display = "inline-block";
+    el.style.transformOrigin = "100% 50%";
+    el.style.transform = `scale(${0.8 + 0.2 * k})`;
+  });
+  const go = $(".frm .go");
+  go.style.scale = String(1 - 0.08 * bump(t, [CLICKS[2]]));
+  const busy = live && t >= 2.58;
+  $(".frm .go .lbl").style.visibility = busy ? "hidden" : "visible";
+  $(".frm .go .busy").style.visibility = busy ? "visible" : "hidden";
+  go.style.background = busy ? "#2F3C1F" : "#3F4F2A";
+
+  // grid: the booking grows into its empty slot in Bed 2 (in place, so it
+  // never overlaps the booking above it), then the toast comes up
+  const nb = $(".grd .new");
+  const grow = Film.dspring(t - 3.45, 2.6, 0.45);
+  nb.style.opacity = String(ease(p(t, 3.45, 0.12)));
+  nb.style.transform = `scale(${0.9 + 0.1 * grow})`;
+  const glow = ease(p(t, 3.55, 0.2)) * (1 - ease(p(t, 4.6, 0.4)));
+  nb.style.boxShadow = `0 0 0 2px rgb(184 107 46 / ${0.35 * glow}), 0 6px 14px -6px rgb(110 60 20 / ${0.6 * glow})`;
+
+  // pointer
+  Film.pointer(t, [
+    // in to Client; while the name is typed it moves on to Service and waits
+    // there; then down to the button, and out to the right
+    [0, ...P.enter], [0.04, ...P.enter], [0.62, ...P.client], [0.72, ...P.client], [1.3, ...P.svc], [1.82, ...P.svc],
+    [2.38, ...P.go], [2.6, ...P.go], [3.2, P.edge, P.go[1] + 26], [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

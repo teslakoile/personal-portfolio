@@ -22,11 +22,12 @@ import s from "./sections.module.css";
  * With `edges`, the arrows sit on the frame's sides on desktop; a phone keeps
  * them under the card with the count, since the frame meets the screen there.
  *
- * It steps one card every `rotate` ms on its own, paused while the pointer is
- * over it, while focus is inside it, while it is off screen, and while the tab
+ * It steps one card every `rotate` ms on its own, paused while a mouse is
+ * over a card's cover (the image or film; the rest of the card does not
+ * count), while focus is inside it, while it is off screen, and while the tab
  * is hidden. A sideways scroll, drag, key, or arrow by the visitor pauses it
- * for QUIET ms after their last move, and a pointer that leaves waits one
- * `rotate` before the next step. A vertical wheel over it scrolls the page and
+ * for QUIET ms after their last move, and a mouse that leaves a cover waits
+ * one `rotate` before the next step. A vertical wheel over it scrolls the page and
  * does not count. With reduced motion it never moves on its own.
  */
 const ROTATE = 6000;
@@ -74,6 +75,12 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
   const hush = (ms: number) => { quietUntil.current = Math.max(quietUntil.current, performance.now() + ms); };
   const hold = useRef({ hover: false, focus: false, away: false });
   const drag = useRef<{ x: number; left: number; id: number; moving: boolean } | null>(null);
+
+  /** the mouse moved onto or off a cover */
+  const onCover = (on: boolean) => {
+    if (hold.current.hover && !on) hush(rotate);
+    hold.current.hover = on;
+  };
 
   const cell = () => (box.current ? box.current.clientWidth / vis : 1);
   const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
@@ -199,8 +206,8 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
       role="region"
       aria-roledescription="carousel"
       aria-label="Projects"
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") hold.current.hover = true; }}
-      onPointerLeave={(e) => { if (e.pointerType === "mouse") { hold.current.hover = false; hush(rotate); } }}
+      onPointerOver={(e) => { if (e.pointerType === "mouse") onCover((e.target as Element).closest(`.${s.projCover}`) !== null); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") onCover(false); }}
       onFocus={(e) => { hold.current.focus = e.target.matches(":focus-visible"); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) hold.current.focus = false; }}
     >

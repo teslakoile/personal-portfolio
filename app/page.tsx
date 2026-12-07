@@ -83,7 +83,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} projectsEntry={{ at: "end", coral: true, scroll: true, arrows: "edges", rotate: 5000 }} />
+      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} projectsEntry={{ at: "end", coral: true, scroll: true, arrows: "edges", rotate: 5000, motion: "loop" }} />
     </div>
   );
 }

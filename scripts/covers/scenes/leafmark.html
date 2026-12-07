@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Leafmark cover in motion</title>
+<!--
+  The Leafmark cover as a short film, made with .claude/skills/cover-film.
+  Leafmark was not sure where a new bookmark belongs, so it asks in the
+  toolbar popup; the reader picks a folder and the bookmark lands in
+  Recently Filed. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  ask    the popup's Waiting for You card: the bookmark, "Not sure
+                between these.", and two folder chips with Jev's scores; the
+                pointer comes in and clicks References › GenAI & Agents
+    2.2  filed  the card becomes the popup's Recently Filed list: the
+                bookmark drops in at the top with "References › GenAI &
+                Agents · by you", and the header's count rolls from 5 to 6
+                filed this week
+    5.0  back to the question, so frame T is frame 0
+
+  Strings are Leafmark's own (extension/review.html and extension/review.js,
+  with show() from extension/lib/dom.js for the " › " path separator):
+  Leafmark, "{n} filed this week", Waiting for You · {n}, "Not sure between
+  these.", Recently Filed, and the filing lines "· by you", "· by your rule",
+  "· Jev {p}%". Colours and type are extension/style.css (--ink, --ink-soft,
+  --rule, --moss, --sage, --sage-wash, the serif wordmark, labels, and note).
+  The bookmarks, hosts, folders, and scores are made up.
+
+  Simplified: the card is white, not the popup's paper; the chips have 4px
+  corners, not pills; the card's Other Folder... and Leave in Inbox links and
+  the third chip are left out to fit the tile; the filed list shows the
+  popup's Recently Filed section on its own (in the popup it sits under the
+  now empty Waiting for You section).
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+#tile { color: #34362e; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.who { gap: 7px; color: #34362e; }
+.who img { width: 16px; height: 16px; border-radius: 0; }
+.who .wm { font: 400 13px/1 var(--serif); letter-spacing: 0.04em; }
+.who .sum { display: flex; align-items: center; margin-left: auto; color: #6e6b60; font-size: 9.5px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.who .slot { display: inline-block; height: 12px; margin-right: 3px; overflow: hidden; }
+.who .slot i { display: block; height: 12px; line-height: 12px; font-style: normal; }
+#hd { right: 13px; }
+.lbl { color: #6e6b60; font: 400 10px/1.2 var(--serif); letter-spacing: 0.1em; white-space: nowrap; }
+
+/* ask: the Waiting for You card */
+.ask { width: 268px; height: 160px; padding: 12px 13px; }
+.ask .lbl { margin-top: 7px; }
+.ask .ti { margin-top: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.ask .host { margin-top: 1px; color: #6e6b60; font-size: 9.5px; font-weight: 500; }
+.ask .note { margin-top: 4px; color: #6e6b60; font: italic 400 10.5px/1.3 var(--serif); }
+.ask .chips { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 6px; }
+.ask .chip { display: flex; align-items: center; height: 20px; padding: 0 9px; border: 1px solid transparent; border-radius: 4px; background: rgb(151 174 114 / 0.2); font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+.ask .pct { margin-left: 6px; color: #6e6b60; font-size: 9.5px; font-variant-numeric: tabular-nums; }
+
+/* filed: the Recently Filed list */
+.fld { width: 268px; height: 163px; padding: 12px 13px; }
+.fld .lbl { margin-top: 7px; }
+.fld .list { margin-top: 3px; }
+.fld .row { position: relative; overflow: hidden; border-top: 1px solid #ddd6c6; }
+.fld .row:first-child { border-top: 0; }
+.fld .in { padding: 4px 0; }
+.fld .ti { font-size: 11px; font-weight: 500; line-height: 1.25; white-space: nowrap; }
+.fld .m { line-height: 1.2; color: #6e6b60; font-size: 9.5px; font-weight: 500; white-space: nowrap; }
+.fld .new { margin: 0 -13px; padding: 0 13px; }
+.fld .new + .row { border-top-color: transparent; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/leafmark.png" alt=""><span class="wm">Leafmark</span><span class="sum"><span class="slot"><i>5</i><i>6</i></span>filed this week</span></p>
+    <div class="L ask">
+      <p class="who"><img src="../../../public/projects/marks/leafmark.png" alt=""><span class="wm">Leafmark</span></p>
+      <p class="lbl">Waiting for You · 1</p>
+      <p class="ti">A Field Guide to LLM Evals</p>
+      <p class="host">fieldnotes.dev</p>
+      <p class="note">Not sure between these.</p>
+      <div class="chips">
+        <span class="chip c1">References › GenAI &amp; Agents<span class="pct">46%</span></span>
+        <span class="chip c2">Learning › Courses<span class="pct">38%</span></span>
+      </div>
+    </div>
+    <div class="L fld">
+      <p class="who"><img src="../../../public/projects/marks/leafmark.png" alt=""><span class="wm">Leafmark</span></p>
+      <p class="lbl">Recently Filed</p>
+      <div class="list">
+        <div class="row new"><div class="in"><p class="ti">A Field Guide to LLM Evals</p><p class="m">References › GenAI &amp; Agents · by you</p></div></div>
+        <div class="row"><div class="in"><p class="ti">Rust Error Handling Patterns</p><p class="m">Learning › Rust · Jev 94%</p></div></div>
+        <div class="row"><div class="in"><p class="ti">Q3 Planning Notes</p><p class="m">Work › Planning · by your rule</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script>
+const { p, ease, lerp, mix, $, $$, bump } = Film;
+const T = 5.7; // the return cut at 5.0, then Film.SETTLE for its springs
+window.T = T;
+/* Leafmark's ground colours (scripts/covers/grounds.py), with a deeper violet */
+const PAL = ["#5d49b8", "#c79adf", "#3f2f8f", "#8a78d6", "#f6b7d2"];
+const CUTS = [[2.2, "ask", "filed"], [5.0, "filed", "ask"]];
+const FULL = 163; // the filed list with all three rows
+const SIZE = { ask: [268, 160], filed: [268, FULL] };
+const LAYER = { ask: ".ask", filed: ".fld" };
+const CLICK = 1.7;
+const CLICKS = [CLICK];
+const DROP = 2.65; // the new row opens at the top of the list
+const ROLL = 2.85; // the count rolls from 5 to 6
+
+let P, ROW;
+function setup() {
+  const at = (sel) => Film.at(sel, "ask", SIZE, LAYER);
+  const c1 = at(".ask .c1"), w1 = $(".ask .c1").offsetWidth;
+  // clicked at the chip's right end, past its score, so the arrow covers no text
+  P = { chip: [c1[0] + w1 / 2 - 5, c1[1] + 3], enter: [Film.W + 14, c1[1] + 30], edge: Film.W + 14 };
+  ROW = $(".fld .new").offsetHeight;
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  // the filed list grows by one row as the bookmark drops in, so the card
+  // grows with it and never shows an empty band under the list
+  const k = Film.dspring(t - DROP, 2.4, 0.7);
+  SIZE.filed[1] = FULL - ROW * (1 - k);
+  Film.card(t, CUTS, SIZE, LAYER, bump(t, CLICKS, 0.22));
+
+  // ask: the chip lights its border while the pointer is on it, and dips when pressed
+  const c1 = $(".ask .c1");
+  const hov = ease(p(t, 1.12, 0.15)) * (1 - ease(p(t, 1.85, 0.15)));
+  c1.style.borderColor = `rgb(151 174 114 / ${hov})`;
+  c1.style.translate = `0 ${bump(t, CLICKS, 0.18)}px`;
+  c1.style.background = `rgb(151 174 114 / ${0.2 + 0.1 * bump(t, CLICKS, 0.25)})`;
+
+  // filed: the bookmark's row opens at the top and pushes the others down
+  const nr = $(".fld .new");
+  nr.style.height = `${ROW * k}px`;
+  const o = ease(p(t, DROP + 0.14, 0.14));
+  nr.querySelector(".in").style.opacity = String(o);
+  nr.querySelector(".in").style.transform = `scale(${0.94 + 0.06 * Film.dspring(t - DROP - 0.1, 2.6, 0.5)})`;
+  nr.querySelector(".in").style.transformOrigin = "0 50%";
+  $(".fld .new + .row").style.borderTopColor = mix("#ffffff", "#ddd6c6", Film.clamp(k));
+  const lit = ease(p(t, DROP + 0.1, 0.2)) * (1 - 0.7 * ease(p(t, 4.1, 0.5)));
+  nr.style.background = `rgb(151 174 114 / ${0.2 * lit})`;
+  nr.style.boxShadow = `inset 2px 0 0 rgb(79 107 60 / ${lit})`;
+
+  // header: 5 filed this week rolls over to 6, and back to 5 with the return cut
+  const live = t < 5.0 + Film.IN_AT; // back to 5 as the question comes back in
+  const roll = live ? Film.dspring(t - ROLL, 2.8, 0.62) : 0;
+  $$("#hd .slot i").forEach((el) => { el.style.transform = `translateY(${-12 * roll}px)`; });
+  $("#hd .slot i:last-child").style.color = mix("#6e6b60", "#4f6b3c", live ? ease(p(t, ROLL, 0.25)) * (1 - ease(p(t, 4.1, 0.5))) : 0);
+
+  // pointer: in from the right to the first chip, a beat on it, the click,
+  // then out to the right before the list
+  Film.pointer(t, [
+    [0, ...P.enter], [0.25, ...P.enter], [1.25, ...P.chip], [1.8, ...P.chip], [2.5, P.edge, P.chip[1] + 30], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>
