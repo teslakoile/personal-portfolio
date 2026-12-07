@@ -13,6 +13,7 @@ Next.js 16 app router, React 19, Tailwind v4, deployed on Vercel at kylenaranjo.
 - `npm run dev`: dev server on :3000. It runs `next dev --webpack` because Turbopack rejects a git worktree's symlinked `node_modules`.
 - `npm run lint`, `npx tsc --noEmit`, `npm run build`: run all three before you call a change done.
 - `npm run shot`: headless screenshots, below.
+- `npm run frames`: a contact sheet of real-time frames after a click or hover, for checking motion. Options are in `scripts/frames.mjs`.
 
 ## Visual checks
 
@@ -33,6 +34,7 @@ The capture turns off the site's smooth scrolling and hides the Next dev badge. 
 - Light, warm off-white surfaces with one coral accent on the live or interactive element, never as a large fill: `#F5482D` at every size, including small text and the primary button. Kyle chose this on 2026-10-15 over a darker `#D2381F` for small sizes, so coral text under 24px and white on a coral button sit below WCAG AA (3.4:1 and 3.6:1).
 - Real brand logos from `public/logos/`. Never fabricate screenshots, dashboards, or product mockups of confidential work.
 - Build design options as real routes under `app/samples/` so they can be compared rendered, not described in prose.
+- Any motion design (icon state changes, transitions, micro-interactions): read the "This site's motion rules" section at the top of `.claude/skills/motion-design/SKILL.md` first, and check real frames with `npm run frames` before you show Kyle.
 - KYLLM and tab-icon motion: read `.claude/skills/avatar-animation/SKILL.md` first. New motion goes on `/samples/favicon-kyllm-anim` as an option and ships only when Kyle names it.
 - Project covers (the image tile above a project card): read `.claude/skills/project-cover/SKILL.md` first. Sources are in `scripts/covers/`.
 
