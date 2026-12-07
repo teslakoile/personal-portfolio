@@ -26,7 +26,7 @@ Both are built on the shared `film.js` and `film.css`. Kyle approved the motion 
 | Which film a project plays | `MOTION` in `app/_brand/sections/Projects.tsx` |
 | Playback on the page | `app/_brand/sections/CoverVideo.tsx`, `.coverVideo` in `sections.module.css` |
 | Films side by side | `/samples/cover-film` (`app/samples/cover-film/page.tsx`) |
-| Films in the landing scroller | option V on `/samples/projects-entry` |
+| Films in the landing scroller | `app/page.tsx` (`motion: "loop"`), the same as option V on `/samples/projects-entry` |
 
 ## The standard
 
@@ -112,7 +112,7 @@ A film is about 70 to 110 KB per second, mostly from the moving ground and grain
 
 ### 5. Register it
 
-Set the project's entry in `MOTION` in `Projects.tsx` to `"f-<name>"`. A name that starts with `f-` draws the whole tile, so `CoverVideo` shows it at every tile width. Option V on `/samples/projects-entry` plays it in the landing scroller.
+Set the project's entry in `MOTION` in `Projects.tsx` to `"f-<name>"`. A name that starts with `f-` draws the whole tile, so `CoverVideo` shows it at every tile width. The landing page plays it in the Projects scroller (on since 2026-12-07). With a mouse over a cover, the film fades to the still cover, the cursor turns into the pointing hand, and the scroller stops stepping until the mouse leaves the cover.
 
 ### 6. Show Kyle
 

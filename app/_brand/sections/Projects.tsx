@@ -106,7 +106,8 @@ export const COVERS_REDESIGN: Record<string, Cover> = {
 };
 export type CoverSet = "redesign" | "fallback";
 
-/* Covers in motion (/samples/projects-entry options V and W): each project's
+/* Covers in motion (the landing page since 2026-12-07, option V on
+   /samples/projects-entry; option W plays them on hover): each project's
    cover film, a short loop of the product being used, drawn as the whole tile
    from scripts/covers/scenes/<name>.html by scripts/covers/scene.mjs
    (.claude/skills/cover-film/SKILL.md). */
@@ -163,8 +164,8 @@ function Card({ p, cover, coverSet, hostLabels, motion }: { p: Project; cover: b
 }
 
 /** How the section shows its cards and leads to /projects, compared at
-    /samples/projects-entry. The landing page uses option U: the scroller with
-    side arrows and the coral pill under the cards. */
+    /samples/projects-entry. The landing page uses option V: the scroller with
+    side arrows, the coral pill under the cards, and the cover films playing. */
 export type ProjectsEntry = { /** beside the heading, under the cards, or in the carousel's control row */ at: "head" | "end" | "row"; coral: boolean; /** a text link with an arrow in place of the pill */ link?: boolean; /** the carousel's controls sit at the left of their row, as in "row", even with the link elsewhere */ left?: boolean; /** six at most, three at a time, rotating on its own */ carousel?: boolean; /** a native horizontal scroller, like the blog's Coverflow, with plain arrows */ scroll?: boolean; /** ms between the scroller's steps on its own */ rotate?: number; indicator?: Indicator; autoplay?: Autoplay; arrows?: Arrows; /** the covers move: see MOTION */ motion?: CoverMotion };
 
 function AllPill({ coral, small, link }: { coral: boolean; small?: boolean; link?: boolean }) {
