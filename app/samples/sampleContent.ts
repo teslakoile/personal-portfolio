@@ -375,6 +375,13 @@ export const sample = {
   // earlier exploration pages; newer designs read `tags` + `link` instead.
   speaking: [
     {
+      meta: "Conference · Taiwan",
+      title: "PyCon Taiwan 2026",
+      description: "Eval-driven development for GenAI systems with the OpenAI Agents SDK and Pydantic.",
+      tags: ["Conference", "Evals", "Python"],
+      link: null as string | null,
+    },
+    {
       meta: "Conference Talk",
       title: "Geeks On A Beach: AI Show and Tell",
       description: "Configuring AI coding assistants with subagents, agent skills, and AGENTS.md.",
