@@ -41,8 +41,9 @@ export type Source = { section: SectionId; name: string } | { link: LinkId };
  *          ("Looking Up Wishlist") and `detail` the file's section ("Projects")
  *   write  the answer text, from its first word to the sources mark
  *   check  the model writing its source list, then the route checking that
- *          every citation in the answer has a valid source; its end carries
- *          the result as `detail` ("2 sources, 3 citations") and `ok`
+ *          every citation in the answer has a valid source, then a small
+ *          model flagging an answer that is malicious or harmful; its end
+ *          carries the result as `detail` ("2 sources, 3 citations") and `ok`
  */
 export type StepKind = "think" | "tool" | "write" | "check";
 export type StepEvent =
@@ -103,6 +104,8 @@ export type StreamEvent =
   | { t: "diagram"; diagram: Diagram }
   /** sources[n - 1] is the source for citation [n]; null when the model named an invalid one */
   | { t: "meta"; sources: (Source | null)[]; next: string[] }
+  /** a note under the answer, such as the answer review flagging it */
+  | { t: "note"; v: string }
   | { t: "error"; v: string }
   | { t: "done" };
 

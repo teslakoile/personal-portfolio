@@ -76,7 +76,7 @@ const toSrc = (s: Source): Src =>
 
 /** One live answer as it streams in. */
 /** sources[n - 1] is the source for citation [n], or null when the route found it invalid; `meta` is true once they arrive */
-type Live = { text: string; chart?: Chart; diagram?: Diagram; sources: (Src | null)[]; meta: boolean; next: string[]; error?: string; finished: boolean; run: StepRun };
+type Live = { text: string; chart?: Chart; diagram?: Diagram; sources: (Src | null)[]; meta: boolean; next: string[]; note?: string; error?: string; finished: boolean; run: StepRun };
 const NO_RUN: StepRun = { t0: 0, steps: [] };
 const NO_LIVE: Live = { text: "", sources: [], meta: false, next: [], finished: false, run: NO_RUN };
 
@@ -182,6 +182,7 @@ function Turn({ q, liveState, animate, live, site, onMood, onDone, onPick }: {
             {stage === "done" && liveState.diagram && !liveState.error ? <AnswerDiagram diagram={liveState.diagram} /> : null}
             {stage === "done" ? (
               <div className={h.after}>
+                {liveState.note ? <p className={h.note}>{liveState.note}</p> : null}
                 {sources.length ? <div className={h.sources}>{sources.map((src, i) => <SrcChip key={`${i}-${src.name}`} src={src} site={site} lit={!!lit && JSON.stringify(lit) === JSON.stringify(src)} />)}</div> : null}
                 {plain ? <CopyButton text={plain} /> : null}
                 {live && next.length ? (
@@ -242,7 +243,9 @@ async function fetchAnswer(question: string, history: ProtocolTurn[], signal: Ab
         else if (e.t === "text") update((l) => ({ ...l, text: l.text + e.v }));
         else if (e.t === "chart") update((l) => ({ ...l, chart: e.chart }));
         else if (e.t === "diagram") update((l) => ({ ...l, diagram: e.diagram }));
-        else if (e.t === "meta") update((l) => ({ ...l, sources: e.sources.map((x) => (x ? toSrc(x) : null)), meta: true, next: e.next }));
+        // the answer is complete once its sources arrive; the run stays open until the check ends
+        else if (e.t === "meta") update((l) => ({ ...l, sources: e.sources.map((x) => (x ? toSrc(x) : null)), meta: true, next: e.next, finished: true }));
+        else if (e.t === "note") update((l) => ({ ...l, note: e.v }));
         else if (e.t === "error") return fail(e.v);
         else if (e.t === "done") update((l) => ({ ...l, finished: true, run: end(l, "ok") }));
       }
