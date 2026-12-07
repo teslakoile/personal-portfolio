@@ -1,5 +1,7 @@
 import { Row } from "../kit";
+import { ContactIcon } from "../../samples/quiet/Logo";
 import { DitherRule } from "../DitherRule";
+import { BackToTop } from "./BackToTop";
 import { FooterTile } from "./FooterTile";
 import { FooterWall } from "./FooterWall";
 import f from "./footer.module.css";
@@ -85,9 +87,9 @@ export function Footer({ mobile = "strip", tone = "light" }: { mobile?: FooterMo
       <div className={f.quiet} data-kyllm-avoid="wide">
         <span>© 2026 Kyle Naranjo</span>
         <nav aria-label="Elsewhere">
-          <a href="https://linkedin.com/in/kyle-naranjo">LinkedIn</a>
-          <a href="https://github.com/teslakoile">GitHub</a>
-          <a href="/Kyle-Naranjo-CV.pdf">CV</a>
+          <a href="https://linkedin.com/in/kyle-naranjo" target="_blank" rel="noreferrer"><ContactIcon kind="linkedin" size={14} />LinkedIn</a>
+          <a href="https://github.com/teslakoile" target="_blank" rel="noreferrer"><ContactIcon kind="github" size={14} />GitHub</a>
+          <BackToTop />
         </nav>
       </div>
     </footer>
