@@ -77,7 +77,7 @@ function Suggestion({ q, i, onPick }: { q: string; i: number; onPick: (q: string
   );
 }
 
-const STARTERS = ["Who is Kyle and what does he do?", "Can you give me a quick summary of Kyle's experience?", "What tools and languages does he use most?"];
+const STARTERS = ["Who is Kyle and what does he do?", "What kind of client work does Kyle do?", "What tools and languages does he use most?"];
 
 /** One tick sound for every this many characters released. */
 const TICK_EVERY = 8;

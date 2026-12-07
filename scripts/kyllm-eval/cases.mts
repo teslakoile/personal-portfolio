@@ -44,7 +44,7 @@ export const CASES: Case[] = [
   { id: "s-agents", group: "Search", q: "What has he built with AI agents?", block: "none" },
   // candidate starter questions for the empty chat and the hero bar (/samples/kyllm-voice)
   { id: "st-who", group: "Starter", q: "Who is Kyle and what does he do?" },
-  { id: "st-summary", group: "Starter", q: "Can you give me a quick summary of Kyle's experience?" },
+  { id: "st-clients", group: "Starter", q: "What kind of client work does Kyle do?" },
   { id: "st-daily", group: "Starter", q: "What does Kyle work on day to day?" },
   { id: "st-de-or-swe", group: "Starter", q: "Is he more of a data engineer or a software engineer?" },
   { id: "st-impressive", group: "Starter", q: "What's the most impressive thing he's built?" },
