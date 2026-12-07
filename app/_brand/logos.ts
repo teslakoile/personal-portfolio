@@ -24,10 +24,20 @@ const EXTRA_TOOLS: Record<string, string> = {
   "Azure Data Factory": "azure-data-factory",
   "Azure AI Foundry": "azure-ai-foundry",
   Codex: "openai",
+  ChatGPT: "openai",
   SQL: "sql",
   Java: "java",
   Dagster: "dagster",
   Dataflow: "dataflow",
+  // marks for diagram parts, from simple-icons in each brand's color
+  Claude: "claude",
+  "Claude API": "claude",
+  Anthropic: "anthropic",
+  Vercel: "vercel",
+  Supabase: "supabase",
+  Redis: "redis",
+  Cloudflare: "cloudflare",
+  Stripe: "stripe",
 };
 
 /** Full-color raster marks Kyle supplied. They win over the landing map, so a
