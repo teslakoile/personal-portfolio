@@ -31,18 +31,21 @@ export function Tilt({ children, className, max = 6, href, label, attrs, style: 
     tx.set(-((e.clientY - box.top) / box.height - 0.5) * 2 * max * 0.8);
   };
   const rest = () => { tx.set(0); ty.set(0); };
-  const style = { ...extra, rotateX, rotateY, transformPerspective: 700 };
+  // The link stays flat and only its inner span leans, so the area that takes
+  // the pointer never moves under it: a leaning link moved its own edge, lost
+  // the hover, sprang back, and won it again, which flickered.
+  const lean = <motion.span style={{ display: "block", width: "100%", height: "100%", willChange: "transform", rotateX, rotateY, transformPerspective: 700 }}>{children}</motion.span>;
   if (href) {
     return (
-      <motion.a href={href} target="_blank" rel="noreferrer" aria-label={label} className={className} {...attrs}
-        style={style} onPointerMove={move} onPointerLeave={rest}>
-        {children}
-      </motion.a>
+      <a href={href} target="_blank" rel="noreferrer" aria-label={label} className={className} {...attrs}
+        style={extra} onPointerMove={move} onPointerLeave={rest}>
+        {lean}
+      </a>
     );
   }
   return (
-    <motion.div className={className} style={style} onPointerMove={move} onPointerLeave={rest}>
-      {children}
-    </motion.div>
+    <div className={className} style={extra} onPointerMove={move} onPointerLeave={rest}>
+      {lean}
+    </div>
   );
 }

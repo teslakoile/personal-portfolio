@@ -12,6 +12,8 @@ export type BoardCert = {
   status: string;
   /** "Jul 2025 - Jul 2027" or "Mar 2026 - Present" */
   range: string;
+  /** the tooltip's dates: "Jul 2025 – Jul 2027", or "Mar 2026 – Present" when it does not expire */
+  dates: string;
   gone: boolean;
   /** the public credential, or the issuer's program page when there is none */
   url: string;
@@ -21,6 +23,8 @@ export type BoardCert = {
   badge: string;
   /** the same badge with its outline and shadows baked in (scripts/badges/bake.mjs) */
   outlined: string;
+  /** the on-brand boards' layers: the badge alone, its resting shadow, its raised shadow */
+  layers: { art: string; rest: string; lift: string };
 };
 
 /** Official badge art per credential, downloaded 2026-12-07 from each issuer:
@@ -62,12 +66,15 @@ export function boardCerts(now = new Date()): BoardCert[] {
       year: c.issued.split(" ")[1],
       status: gone ? `Expired ${c.expires}` : c.expires ? `Valid to ${c.expires}` : `Since ${c.issued}`,
       range: c.expires ? `${c.issued} - ${c.expires}` : `${c.issued} - Present`,
+      dates: `${c.issued} – ${c.expires ?? "Present"}`,
       gone,
       verified,
       url: verified ? c.url : PROGRAM_PAGE[c.title] ?? "",
       blurb: c.blurb,
       badge: `/badges/${BADGE[c.title]}`,
-      outlined: `/badges/outlined/${BADGE[c.title].replace(/\.(png|svg)$/, ".png")}`,
+      outlined: `/badges/outlined/${BADGE[c.title].replace(/\.(png|svg)$/, ".webp")}`,
+      layers: Object.fromEntries((["art", "rest", "lift"] as const).map((l) =>
+        [l, `/badges/outlined/${BADGE[c.title].replace(/\.(png|svg)$/, `-${l}.webp`)}`])) as BoardCert["layers"],
     };
   });
 }
