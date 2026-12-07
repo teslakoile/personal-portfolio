@@ -5,7 +5,7 @@ import { spreadSound } from "../../_home/sound";
 import f from "./footer.module.css";
 
 /** One footer photo: halftone at rest. A click (or a tap) opens the original
-    photo in a circle from the click point with a light spring, and a second
+    photo in a circle from the click point, easing in and out, and a second
     click grows the halftone back from its click point the same way. On the desktop grid FooterWall draws
     the same thing in WebGL over this tile, with a glass lens under the
     mouse; this tile then only keeps the layout and passes the click on. */

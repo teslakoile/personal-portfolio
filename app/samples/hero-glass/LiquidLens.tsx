@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- same plain <img> the hero uses; it doubles as the GL texture */
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { animate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { animate, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "motion/react";
 import { spreadSound } from "@/app/_home/sound";
 import s from "./glass.module.css";
 
@@ -333,7 +333,11 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
     const px = e.clientX - rect.current.left;
     const py = e.clientY - rect.current.top;
     const to = far(px, py);
-    const ease = reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const };
+    // the standard ease in and out, as on the footer tiles (FooterWall); it
+    // eases the circle's area, not its radius, so the photo fills at the pace
+    // of the curve instead of mostly in the first third
+    const ease = reduce ? { duration: 0 } : { duration: 0.5, ease: [0.4, 0, 0.2, 1] as const };
+    const grow = (mv: MotionValue<number>) => (p: number) => mv.set(Math.sqrt(radius ** 2 + (to ** 2 - radius ** 2) * p));
     run.current?.stop();
     origin.current = { x: px, y: py };
     spreadOn.current = !spreadOn.current;
@@ -342,13 +346,13 @@ export function LiquidLens({ stretch = false, dither, radius = RADIUS, fill = fa
       // the dither grows from the lens over the photo
       hole.jump(0);
       spread.jump(radius);
-      run.current = animate(spread, to, ease);
+      run.current = animate(0, 1, { ...ease, onUpdate: grow(spread) });
     } else {
       // the clear photo grows from the lens through the dither, then the
       // dither is hidden
       spread.jump(to);
       hole.jump(radius);
-      run.current = animate(hole, to, { ...ease, onComplete: () => { spread.jump(0); hole.jump(0); } });
+      run.current = animate(0, 1, { ...ease, onUpdate: grow(hole), onComplete: () => { spread.jump(0); hole.jump(0); } });
     }
   };
 

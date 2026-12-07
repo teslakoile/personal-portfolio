@@ -9,7 +9,7 @@ import f from "./footer.module.css";
  * the wall is in its desktop grid. One canvas sits over the grid and draws
  * every tile: the halftone (the mask tinted in the tile's ink on paper), and
  * on click the original photo, opening in a circle from the click point with
- * a light spring. A second click grows the halftone back the same way.
+ * an ease in and out. A second click grows the halftone back the same way.
  *
  * Under the mouse a liquid glass lens, the hero photo's
  * (app/samples/hero-glass/LiquidLens), shows the other side: the photo
@@ -41,9 +41,23 @@ const PAGE: [number, number, number] = [0xfa, 0xf8, 0xf5];
 const rgb = (c: string): [number, number, number] =>
   INK[c] ?? (/^#[0-9a-f]{6}$/i.test(c) ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)] : INK["var(--b1)"]);
 /** click reveal length, ms */
-const REVEAL_MS = 800;
-/** a light spring: about 15% past the end, settled by the end */
-const spring = (x: number) => (x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(11 * x));
+const REVEAL_MS = 500;
+/** the lens radius at rest, css px (R in LENS_FRAG) */
+const LENS_R = 30;
+/** cubic-bezier(0.4, 0, 0.2, 1), as in footer.module.css: the standard ease
+    in and out, with a shorter ease in than ease out, so the circle picks up
+    speed quickly and settles softly */
+const easeInOut = (x: number) => {
+  const X1 = 0.4, X2 = 0.2, Y2 = 1;
+  const bx = (u: number) => 3 * X1 * u * (1 - u) ** 2 + 3 * X2 * u * u * (1 - u) + u ** 3;
+  let u = x;
+  for (let k = 0; k < 8; k++) {
+    const d = 3 * X1 * (1 - u) ** 2 + 6 * (X2 - X1) * u * (1 - u) + 3 * (1 - X2) * u * u;
+    if (Math.abs(d) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - (bx(u) - x) / d));
+  }
+  return 3 * Y2 * u * u * (1 - u) + u ** 3;
+};
 /** moves `to` seconds' worth toward a target at a fixed rate (1 per `secs`) */
 const toward = (v: number, to: number, dt: number, secs: number) => (to > v ? Math.min(to, v + dt / secs) : Math.max(to, v - dt / secs));
 /** a damped spring, [value, velocity], stepped at 240 Hz for stability */
@@ -76,14 +90,20 @@ uniform vec3 uInk, uPaper;
 uniform vec2 uCoverP, uCoverM;  // object-fit: cover, as uv scales
 uniform vec2 uClick;            // tile uv
 uniform float uAspect, uReveal;
+uniform float uStart;           // the lens radius, in tile heights
 uniform float uFrom;            // the side before the last click: 0 halftone, 1 photo
 uniform float uFlip;            // 1 swaps the two sides, for the glass
 varying vec2 vUv;
-// each click grows a circle from the click point (iris; 1.45 reaches any
-// corner) that shows the other side over the side it had (uFrom), so opening
-// and closing both spread outward
+// each click grows a circle from the click point (iris) that shows the other
+// side over the side it had (uFrom), so opening and closing both spread
+// outward. It starts at the lens's edge, since the glass hides anything
+// smaller, and at uReveal 1 just covers the corner farthest from the click.
+// uReveal eases the circle's area, not its radius, so the tile fills at the
+// pace of the curve instead of mostly in the first third.
 void main() {
-  float rad = uReveal * 1.45;
+  float far = length(max(uClick, 1.0 - uClick) * vec2(uAspect, 1.0)) + 0.035;
+  float r0 = min(uStart, far);
+  float rad = uReveal > 0.0 ? sqrt(mix(r0 * r0, far * far, uReveal)) : 0.0;
   float inside = clamp(1.0 - smoothstep(rad - 0.035, rad, length((vUv - uClick) * vec2(uAspect, 1.0))), 0.0, 1.0);
   float k = mix(uFrom, 1.0 - uFrom, inside);
   k = mix(k, 1.0 - k, uFlip);
@@ -217,7 +237,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     const L = (n: string) => gl.getUniformLocation(lensProg, n);
     const UT = {
       rect: T("uRect"), view: T("uView"), photo: T("uPhoto"), mask: T("uMask"), ink: T("uInk"), paper: T("uPaper"),
-      coverP: T("uCoverP"), coverM: T("uCoverM"), click: T("uClick"), aspect: T("uAspect"), reveal: T("uReveal"),
+      coverP: T("uCoverP"), coverM: T("uCoverM"), click: T("uClick"), aspect: T("uAspect"), reveal: T("uReveal"), start: T("uStart"),
       from: T("uFrom"), flip: T("uFlip"),
     };
     const UL = {
@@ -366,11 +386,11 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
       gl.useProgram(tileProg);
       gl.uniform2f(UT.view, cv.width, cv.height);
       els.forEach((_, i) => {
-        // the reveal: a spring tween from where the tile was to where it is going
+        // the reveal: an eased tween from where the tile was to where it is going
         const tw = tweens.current.get(i);
         if (!tw) return;
         const x = still ? 1 : Math.min(1, (t - tw.start) / REVEAL_MS);
-        R[i] = tw.from + (tw.to - tw.from) * spring(x);
+        R[i] = tw.from + (tw.to - tw.from) * easeInOut(x);
         if (x >= 1) { R[i] = tw.to; tweens.current.delete(i); } else busy = true;
       });
       (live ? [0, 1] : [0]).forEach((flip) => {
@@ -396,6 +416,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
           gl.uniform3f(UT.ink, c[0] / 255, c[1] / 255, c[2] / 255);
           gl.uniform3f(UT.paper, g[0] / 255, g[1] / 255, g[2] / 255);
           gl.uniform1f(UT.reveal, R[i]);
+          gl.uniform1f(UT.start, LENS_R / b.height);
           gl.uniform1f(UT.from, froms.current.get(i) ?? 0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         });
