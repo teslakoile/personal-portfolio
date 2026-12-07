@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { sample } from "../samples/sampleContent";
 import { sectionEnabled } from "../flags";
 import { BrandRoot, Frame, Button } from "./kit";
@@ -13,7 +13,7 @@ import { Projects, type ProjectsEntry } from "./sections/Projects";
 import { Experience } from "./sections/Experience";
 import { Skills } from "./sections/Skills";
 import { Education } from "./sections/Education";
-import { Certifications } from "./sections/Certifications";
+import { CertificationsBoard } from "./sections/CertificationsBoard";
 import { Community } from "./sections/Community";
 import { Recognition } from "./sections/Recognition";
 import { GitHub } from "./sections/GitHub";
@@ -66,13 +66,13 @@ const SECTIONS: { id: string; label: string; node: ReactNode }[] = [
   { id: "experience", label: "Experience", node: <Experience key="experience" /> },
   { id: "skills", label: "Skills", node: <Skills key="skills" /> },
   { id: "education", label: "Education", node: <Education key="education" /> },
-  { id: "certifications", label: "Certifications", node: <Certifications key="certifications" /> },
+  { id: "certifications", label: "Certifications", node: <CertificationsBoard key="certifications" /> },
   { id: "community", label: "Community", node: <Community key="community" /> },
   { id: "recognition", label: "Recognition", node: <Recognition key="recognition" /> },
   { id: "github", label: "GitHub", node: <GitHub key="github" /> },
 ];
 
-export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [], projectsEntry }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[]; /** how Projects leads to /projects (/samples/projects-entry) */ projectsEntry?: ProjectsEntry }) {
+export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [], projectsEntry, certifications }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[]; /** how Projects leads to /projects (/samples/projects-entry) */ projectsEntry?: ProjectsEntry; /** a replacement Certifications section, for previewing a layout in place (/samples/cert-board/home) */ certifications?: ReactNode }) {
   const refined = refinedOnly || polish;
   const has = (o: SiteOption) => options.includes(o);
   const shown = SECTIONS.filter((x) => sectionEnabled(x.id));
@@ -99,7 +99,7 @@ export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, 
           <main className={`${s.main} ${h.content}`}>
             <Frame>
               <KyllmHero kyllm={kyllm} />
-              {shown.map((x) => (x.id === "projects" && polish ? <Projects key="projects" covers={has("covers")} coverSet={has("fallback") ? "fallback" : "redesign"} hostLabels entry={projectsEntry} /> : x.node))}
+              {shown.map((x) => (x.id === "projects" && polish ? <Projects key="projects" covers={has("covers")} coverSet={has("fallback") ? "fallback" : "redesign"} hostLabels entry={projectsEntry} /> : x.id === "certifications" && certifications ? <Fragment key="certifications">{certifications}</Fragment> : x.node))}
               <Footer tone={has("footermid") ? "mid" : has("footer") ? "dark" : "light"} />
             </Frame>
           </main>
