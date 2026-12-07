@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowDown, X } from "lucide-react";
 import { Cite, Kbd, Pill, SendButton } from "../../kyllm-ui/kit";
 import { SmoothText } from "../../kyllm-ui/streaming/SmoothText";
@@ -55,6 +55,27 @@ const TOUCH = "(pointer: coarse)";
  * with the keyboard still up, and only then does the keyboard close.
  */
 const keepFocus = (e: ReactMouseEvent) => e.preventDefault();
+
+/** A starter or follow-up pill. Text past its line limit ends in an ellipsis,
+    and hovering shows the whole question in the site tooltip. */
+function Suggestion({ q, i, onPick }: { q: string; i: number; onPick: (q: string) => void }) {
+  const text = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const el = text.current;
+    if (!el) return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [q]);
+  return (
+    <span style={{ "--i": i } as CSSProperties} data-tip={cut ? q : undefined}>
+      <Pill arrow onClick={() => onPick(q)}><span ref={text} className={h.nextQ}>{q}</span></Pill>
+    </span>
+  );
+}
 
 const STARTERS = ["Who is Kyle and what does he do?", "Can you give me a quick summary of Kyle's experience?", "What tools and languages does he use most?"];
 
@@ -185,9 +206,7 @@ function Turn({ q, liveState, animate, live, site, onMood, onDone, onPick }: {
                 {sources.length ? <div className={h.sources}>{sources.map((src, i) => <SrcChip key={`${i}-${src.name}`} src={src} site={site} lit={!!lit && JSON.stringify(lit) === JSON.stringify(src)} />)}</div> : null}
                 {plain ? <CopyButton text={plain} /> : null}
                 {live && next.length ? (
-                  <div className={h.next} onMouseDown={keepFocus}>{next.map((x, i) => (
-                    <span key={x} style={{ "--i": i } as CSSProperties}><Pill arrow onClick={() => onPick(x)}>{x}</Pill></span>
-                  ))}</div>
+                  <div className={h.next} onMouseDown={keepFocus}>{next.map((x, i) => <Suggestion key={x} q={x} i={i} onPick={onPick} />)}</div>
                 ) : null}
               </div>
             ) : null}
@@ -377,9 +396,7 @@ function Chat({ initial, site, height, focusKey, pending, onClose }: {
               <div className={h.empty}>
                 <KyllmLive mood={liveMood} size={72} touch />
                 <p>Ask me about Kyle&apos;s work</p>
-                <div className={h.next} onMouseDown={keepFocus}>{STARTERS.map((x, i) => (
-                  <span key={x} style={{ "--i": i } as CSSProperties}><Pill arrow onClick={() => pick(x)}>{x}</Pill></span>
-                ))}</div>
+                <div className={h.next} onMouseDown={keepFocus}>{STARTERS.map((x, i) => <Suggestion key={x} q={x} i={i} onPick={pick} />)}</div>
               </div>
             )}
             {turns.map((t, i) => (
