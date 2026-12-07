@@ -67,7 +67,7 @@ export function Footer({ mobile = "strip", tone = "light" }: { mobile?: FooterMo
         <div className={f.mCard}><Contact /></div>
         <FooterWall tiles={tiles}>
           {tiles.map((t, i) => <FooterTile key={i} {...t} i={i} />)}
-          <div className={f.card}><Contact /></div>
+          <div className={f.card} data-card><Contact /></div>
         </FooterWall>
         {mobile === "drift" ? (
           <div className={f.drift}>

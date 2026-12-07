@@ -9,11 +9,17 @@ import f from "./footer.module.css";
  * the wall is in its desktop grid. One canvas sits over the grid and draws
  * every tile: the halftone (the mask tinted in the tile's ink on paper), and
  * on click the original photo, opening in a circle from the click point with
- * a light spring. A second click closes it toward that click. Under the mouse
- * a liquid glass lens, the hero photo's (app/samples/hero-glass/LiquidLens),
- * shows the other side: the photo through the halftone, the halftone through
- * an opened photo. It is cropped to its tile, follows the mouse on a spring,
- * and stretches along its direction of travel.
+ * a light spring. A second click grows the halftone back the same way.
+ *
+ * Under the mouse a liquid glass lens, the hero photo's
+ * (app/samples/hero-glass/LiquidLens), shows the other side: the photo
+ * through the halftone, the halftone through an opened photo. The tiles are
+ * drawn twice into textures, once as they are and once with the sides
+ * swapped, and a last pass copies the first to the canvas and draws the lens
+ * from the second. So the lens is one piece of glass over the whole wall: it
+ * spans gaps and covers two or four tiles at once, and is cut only by the
+ * wall's outer edge and the email card. It follows the mouse on a spring and
+ * stretches along its direction of travel.
  *
  * The DOM tiles underneath keep the layout and take the clicks; on phones,
  * touch screens, or without WebGL they are the footer, with the same click
@@ -29,7 +35,7 @@ const INK: Record<string, [number, number, number]> = {
   "var(--b1)": [0xf2, 0x6a, 0x4b], "var(--b2)": [0x7f, 0xb9, 0x9a], "var(--b3)": [0x86, 0xa9, 0xc8], "var(--b4)": [0xe9, 0xb6, 0x5c],
 };
 const PAPER: [number, number, number] = [0xfa, 0xf9, 0xf7];
-/** the page colour, seen through the glass past the tile's edge */
+/** the page colour, seen through the glass in the gaps and past the wall */
 const PAGE: [number, number, number] = [0xfa, 0xf8, 0xf5];
 /** a palette variable or a #rrggbb colour, as 0 to 255 */
 const rgb = (c: string): [number, number, number] =>
@@ -38,15 +44,6 @@ const rgb = (c: string): [number, number, number] =>
 const REVEAL_MS = 800;
 /** a light spring: about 15% past the end, settled by the end */
 const spring = (x: number) => (x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(11 * x));
-/** the click pulse: dip, swell past rest, settle */
-const pulseAt = (x: number) => {
-  const k: [number, number][] = [[0, 1], [0.3, 0.96], [0.65, 1.015], [1, 1]];
-  for (let i = 1; i < k.length; i++) if (x <= k[i][0]) {
-    const s = (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0]), e = s * s * (3 - 2 * s);
-    return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * e;
-  }
-  return 1;
-};
 /** moves `to` seconds' worth toward a target at a fixed rate (1 per `secs`) */
 const toward = (v: number, to: number, dt: number, secs: number) => (to > v ? Math.min(to, v + dt / secs) : Math.max(to, v - dt / secs));
 /** a damped spring, [value, velocity], stepped at 240 Hz for stability */
@@ -59,33 +56,58 @@ const step = (s: Sp, to: number, dt: number, k: number, c: number, m = 1) => {
   }
 };
 
-const VERT = `
+/** one tile, into a texture the canvas's size */
+const TILE_VERT = `
 attribute vec2 a;
 uniform vec4 uRect;      // x, y, w, h in canvas pixels, y from the top
 uniform vec2 uView;      // canvas size, pixels
-uniform float uScale;    // click pulse, around the tile's centre
 varying vec2 vUv;
 void main() {
-  vec2 c = uRect.xy + uRect.zw * 0.5;
-  vec2 p = c + (uRect.xy + a * uRect.zw - c) * uScale;
+  vec2 p = uRect.xy + a * uRect.zw;
   gl_Position = vec4(p / uView * 2.0 - 1.0, 0.0, 1.0);
   gl_Position.y = -gl_Position.y;
   vUv = a;
 }`;
 
-const FRAG = `
+const TILE_FRAG = `
 precision highp float;
 uniform sampler2D uPhoto, uMask;
-uniform vec3 uInk, uPaper, uPage;
+uniform vec3 uInk, uPaper;
 uniform vec2 uCoverP, uCoverM;  // object-fit: cover, as uv scales
 uniform vec2 uClick;            // tile uv
 uniform float uAspect, uReveal;
-uniform float uFrom;             // the side before the last click: 0 halftone, 1 photo
-// the lens, in tile css px: centre, unit stretch direction, unit light
-// direction (y down); uLensA is 0 on every tile but the one under the mouse
-uniform vec2 uSize, uLens, uDir, uL;
-uniform float uLensA, uK, uLScale, uOn, uDpr;
+uniform float uFrom;            // the side before the last click: 0 halftone, 1 photo
+uniform float uFlip;            // 1 swaps the two sides, for the glass
 varying vec2 vUv;
+// each click grows a circle from the click point (iris; 1.45 reaches any
+// corner) that shows the other side over the side it had (uFrom), so opening
+// and closing both spread outward
+void main() {
+  float rad = uReveal * 1.45;
+  float inside = clamp(1.0 - smoothstep(rad - 0.035, rad, length((vUv - uClick) * vec2(uAspect, 1.0))), 0.0, 1.0);
+  float k = mix(uFrom, 1.0 - uFrom, inside);
+  k = mix(k, 1.0 - k, uFlip);
+  vec3 photo = texture2D(uPhoto, (vUv - 0.5) * uCoverP + 0.5).rgb;
+  float m = texture2D(uMask, (vUv - 0.5) * uCoverM + 0.5).a;
+  gl_FragColor = vec4(mix(mix(uPaper, uInk, m), photo, k), 1.0);
+}`;
+
+/** the canvas: the wall texture, and the lens over it */
+const LENS_VERT = `
+attribute vec2 a;
+void main() { gl_Position = vec4(a * 2.0 - 1.0, 0.0, 1.0); }`;
+
+const LENS_FRAG = `
+precision highp float;
+uniform sampler2D uWall, uOther;  // the tiles as they are, and with sides swapped
+uniform vec2 uView;               // canvas size, pixels
+uniform float uDpr;
+uniform vec3 uPage;
+// in canvas css px, y down: the wall's outer edge and the email card, as
+// x0, y0, x1, y1; the lens centre, unit stretch direction, unit light direction
+uniform vec4 uBox, uCard;
+uniform vec2 uLens, uDir, uL;
+uniform float uLensA, uK, uLScale, uOn;
 // radius, bezel width, refraction depth, and centre zoom: the hero lens's
 // numbers at radius 30 (bezel and depth scale with the radius)
 const float R = 30.0;
@@ -100,36 +122,34 @@ float sdLens(vec2 p) {
   return (length(q) - R) * min(1.0 + uK, 1.0 - uK * 0.6);
 }
 
-// the tile at uv: each click grows a circle from the click point (iris; 1.45
-// reaches any corner) that shows the other side over the side it had (uFrom),
-// so opening and closing both spread outward. flip swaps the two, for the glass.
-vec3 side(vec2 uv, float flip) {
-  float rad = uReveal * 1.45;
-  float inside = clamp(1.0 - smoothstep(rad - 0.035, rad, length((uv - uClick) * vec2(uAspect, 1.0))), 0.0, 1.0);
-  float k = mix(uFrom, 1.0 - uFrom, inside);
-  k = mix(k, 1.0 - k, flip);
-  vec3 photo = texture2D(uPhoto, (uv - 0.5) * uCoverP + 0.5).rgb;
-  float m = texture2D(uMask, (uv - 0.5) * uCoverM + 0.5).a;
-  return mix(mix(uPaper, uInk, m), photo, k);
+// how far inside a box, in device px (negative outside)
+float inBox(vec2 p, vec4 b) {
+  return min(min(p.x - b.x, b.z - p.x), min(p.y - b.y, b.w - p.y)) * uDpr;
 }
 
+// the other side at a canvas css point; the gaps are the page
 vec3 glass(vec2 at) {
-  vec2 uv = at / uSize;
-  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return uPage;
-  return side(uv, 1.0);
+  vec4 c = texture2D(uOther, vec2(at.x * uDpr / uView.x, 1.0 - at.y * uDpr / uView.y));
+  return c.rgb + uPage * (1.0 - c.a);
 }
 
 void main() {
-  vec3 base = side(vUv, 0.0);
-  if (uLensA <= 0.0) { gl_FragColor = vec4(base, 1.0); return; }
+  vec4 c = texture2D(uWall, gl_FragCoord.xy / uView);
+  if (uLensA <= 0.0) { gl_FragColor = c; return; }
+  vec2 P = vec2(gl_FragCoord.x, uView.y - gl_FragCoord.y) / uDpr;
+  // the glass shows only inside the wall's edge and outside the card
+  float clip = clamp(inBox(P, uBox) + 0.5, 0.0, 1.0) * clamp(0.5 - inBox(P, uCard), 0.0, 1.0);
+  if (clip <= 0.0) { gl_FragColor = c; return; }
 
-  vec2 raw = vUv * uSize - uLens;
+  vec2 raw = P - uLens;
   vec2 p = raw / uLScale;
   float d = sdLens(p);
   float px = 1.0 / (uDpr * uLScale);
   float a = clamp(0.5 - d / px, 0.0, 1.0);
   float ds = sdLens(p - vec2(0.0, 6.0));
   float shadow = 0.24 * exp(-pow(max(ds + 4.0, 0.0) / 14.0, 2.0));
+  float wgt = uLensA * clip * clamp(max(a, shadow * 40.0), 0.0, 1.0);
+  if (wgt <= 0.0) { gl_FragColor = c; return; }
 
   vec2 e = vec2(0.5, 0.0);
   vec2 n = normalize(vec2(sdLens(p + e.xy) - sdLens(p - e.xy),
@@ -159,8 +179,8 @@ void main() {
   g += 0.03 * uOn;
   g *= 1.0 - 0.10 * w * w * back;
 
-  vec3 lensed = mix(base * (1.0 - shadow), g, a);
-  gl_FragColor = vec4(mix(base, lensed, uLensA), 1.0);
+  vec3 base = c.rgb + uPage * (1.0 - c.a);
+  gl_FragColor = mix(c, vec4(mix(base * (1.0 - shadow), g, a), 1.0), wgt);
 }`;
 
 export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: ReactNode }) {
@@ -170,7 +190,6 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
   const kept = useRef<Set<number>>(new Set());
   const tweens = useRef<Map<number, { from: number; to: number; start: number }>>(new Map());
   const clicks = useRef<Map<number, [number, number]>>(new Map());
-  const pulses = useRef<Map<number, number>>(new Map());
   const reveal = useRef<number[]>([]);
   /** per tile, the side before its last click: 0 halftone, 1 photo */
   const froms = useRef<Map<number, number>>(new Map());
@@ -184,29 +203,52 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     if (!gl) return;
 
     const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    const u = (n: string) => gl.getUniformLocation(prog, n);
-    const U = {
-      rect: u("uRect"), view: u("uView"), scale: u("uScale"), photo: u("uPhoto"), mask: u("uMask"), ink: u("uInk"), paper: u("uPaper"),
-      coverP: u("uCoverP"), coverM: u("uCoverM"), click: u("uClick"), aspect: u("uAspect"), reveal: u("uReveal"), from: u("uFrom"),
-      page: u("uPage"), size: u("uSize"), lens: u("uLens"), dir: u("uDir"), light: u("uL"),
-      lensA: u("uLensA"), k: u("uK"), lScale: u("uLScale"), on: u("uOn"), dpr: u("uDpr"),
+    const program = (vert: string, frag: string) => {
+      const p = gl.createProgram()!;
+      gl.attachShader(p, shader(gl.VERTEX_SHADER, vert));
+      gl.attachShader(p, shader(gl.FRAGMENT_SHADER, frag));
+      gl.bindAttribLocation(p, 0, "a");
+      gl.linkProgram(p);
+      return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+    };
+    const tileProg = program(TILE_VERT, TILE_FRAG), lensProg = program(LENS_VERT, LENS_FRAG);
+    if (!tileProg || !lensProg) return;
+    const T = (n: string) => gl.getUniformLocation(tileProg, n);
+    const L = (n: string) => gl.getUniformLocation(lensProg, n);
+    const UT = {
+      rect: T("uRect"), view: T("uView"), photo: T("uPhoto"), mask: T("uMask"), ink: T("uInk"), paper: T("uPaper"),
+      coverP: T("uCoverP"), coverM: T("uCoverM"), click: T("uClick"), aspect: T("uAspect"), reveal: T("uReveal"),
+      from: T("uFrom"), flip: T("uFlip"),
+    };
+    const UL = {
+      wall: L("uWall"), other: L("uOther"), view: L("uView"), dpr: L("uDpr"), page: L("uPage"), box: L("uBox"), card: L("uCard"),
+      lens: L("uLens"), dir: L("uDir"), light: L("uL"), lensA: L("uLensA"), k: L("uK"), lScale: L("uLScale"), on: L("uOn"),
     };
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "a");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1i(U.photo, 0); gl.uniform1i(U.mask, 1);
-    gl.uniform3f(U.paper, PAPER[0] / 255, PAPER[1] / 255, PAPER[2] / 255);
-    gl.uniform3f(U.page, PAGE[0] / 255, PAGE[1] / 255, PAGE[2] / 255);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.useProgram(tileProg);
+    gl.uniform1i(UT.photo, 0); gl.uniform1i(UT.mask, 1);
+    gl.useProgram(lensProg);
+    gl.uniform1i(UL.wall, 2); gl.uniform1i(UL.other, 3);
+    gl.uniform3f(UL.page, PAGE[0] / 255, PAGE[1] / 255, PAGE[2] / 255);
 
-    // textures: 12 photos, and 12 masks resized to a power of two so they mipmap
+    // two render targets the canvas's size: the tiles as they are, and with
+    // their sides swapped for the glass
+    const target = (unit: number) => {
+      const t = gl.createTexture()!, fb = gl.createFramebuffer()!;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return { t, fb, unit };
+    };
+    const targets = [target(2), target(3)];
+
+    // textures: one photo and one mask per tile, the masks resized to a power of two so they mipmap
     const tex = new Map<string, WebGLTexture>();
     const aspectOf = new Map<string, number>();
     const pot = (img: HTMLImageElement) => {
@@ -222,6 +264,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
       const img = new Image();
       img.onload = () => {
         const t = gl.createTexture()!;
+        gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, t);
         aspectOf.set(key, img.naturalWidth / img.naturalHeight);
         if (mask) {
@@ -242,12 +285,13 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     });
 
     const els = Array.from(w.querySelectorAll<HTMLElement>("[data-tile]"));
+    const card = w.querySelector<HTMLElement>("[data-card]");
     const R = els.map(() => 0);
     reveal.current = R;
     let mx = -9999, my = -9999, raf = 0, last = 0, alive = true, visible = true, loaded = false, moved = false;
-    // the lens: the tile it is on (-1: none), its centre in that tile's css
-    // px, stretch, scale and fade, as springs and tweens like the hero lens
-    let lt = -1, alpha = 0, on = 0, dir: [number, number] = [1, 0];
+    // the lens: centre in canvas css px, stretch, scale and fade, as springs
+    // and tweens like the hero lens. live: it is showing or fading out.
+    let live = false, alpha = 0, on = 0, dir: [number, number] = [1, 0];
     const lx: Sp = { x: 0, v: 0 }, ly: Sp = { x: 0, v: 0 }, lk: Sp = { x: 0, v: 0 }, ls: Sp = { x: 1, v: 0 };
     // stale: the canvas no longer shows the wall as it is (cleared by a resize,
     // a click to animate, back on screen). rested: the last frame drawn left
@@ -258,8 +302,15 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     const size = () => {
       const b = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
       cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
+      targets.forEach(({ t, fb, unit }) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, cv.width, cv.height);
-      gl.uniform2f(U.view, cv.width, cv.height);
       stale = true;
     };
 
@@ -276,20 +327,28 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
       const rects = els.map((el) => el.getBoundingClientRect());
       let busy = false;
 
-      // the lens: enters a tile from where the mouse is, fades out in a gap
-      const hit = rects.findIndex((b) => mx >= b.left && mx < b.right && my >= b.top && my < b.bottom);
-      if (hit >= 0 && hit !== lt) {
-        lt = hit;
-        lx.x = mx - rects[hit].left; ly.x = my - rects[hit].top; lx.v = ly.v = 0;
+      // the wall's outer edge and the card, in canvas css px
+      const box = [Math.min(...rects.map((b) => b.left)), Math.min(...rects.map((b) => b.top)),
+        Math.max(...rects.map((b) => b.right)), Math.max(...rects.map((b) => b.bottom))].map((v, i) => v - (i % 2 ? cb.top : cb.left));
+      const cr = card?.getBoundingClientRect();
+      const cardBox = cr ? [cr.left - cb.left, cr.top - cb.top, cr.right - cb.left, cr.bottom - cb.top] : [0, 0, 0, 0];
+
+      // the lens: shows while the mouse is on the wall and off the card, and
+      // grows in from where the mouse is when it was not showing
+      const px = mx - cb.left, py = my - cb.top;
+      const over = px >= box[0] && px < box[2] && py >= box[1] && py < box[3]
+        && !(px >= cardBox[0] && px < cardBox[2] && py >= cardBox[1] && py < cardBox[3]);
+      if (over && !live) {
+        live = true;
+        lx.x = px; ly.x = py; lx.v = ly.v = 0;
         lk.x = lk.v = 0; ls.v = 0;
         ls.x = still ? 1 : 0.6; alpha = still ? 1 : 0; on = still ? 1 : 0;
       }
-      if (lt >= 0) {
-        const b = rects[lt], tx = mx - b.left, ty = my - b.top;
-        const aTo = hit === lt ? 1 : 0;
-        if (still) { lx.x = tx; ly.x = ty; alpha = aTo; }
+      if (live) {
+        const aTo = over ? 1 : 0;
+        if (still) { lx.x = px; ly.x = py; alpha = aTo; }
         else {
-          step(lx, tx, dt, 520, 30, 0.6); step(ly, ty, dt, 520, 30, 0.6);
+          step(lx, px, dt, 520, 30, 0.6); step(ly, py, dt, 520, 30, 0.6);
           // stretch follows the spring's speed; direction holds below 30 px/s
           const v = Math.hypot(lx.v, ly.v);
           if (v > 30) dir = [lx.v / v, ly.v / v];
@@ -298,59 +357,72 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
           alpha = toward(alpha, aTo, dt, aTo ? 0.12 : 0.15);
           on = toward(on, 1, dt, 0.18);
         }
-        if (!aTo && alpha <= 0) lt = -1;
-        else if (Math.abs(lx.x - tx) + Math.abs(ly.x - ty) > 0.05 || Math.abs(lx.v) + Math.abs(ly.v) + Math.abs(lk.v) + Math.abs(ls.v) > 0.5 || Math.abs(lk.x) > 0.002
+        if (!aTo && alpha <= 0) live = false;
+        else if (Math.abs(lx.x - px) + Math.abs(ly.x - py) > 0.05 || Math.abs(lx.v) + Math.abs(ly.v) + Math.abs(lk.v) + Math.abs(ls.v) > 0.5 || Math.abs(lk.x) > 0.002
           || alpha !== aTo || on < 1) busy = true;
       }
 
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      // the tiles, as they are and (while the lens shows) with sides swapped
+      gl.useProgram(tileProg);
+      gl.uniform2f(UT.view, cv.width, cv.height);
       els.forEach((_, i) => {
-        const b = rects[i];
         // the reveal: a spring tween from where the tile was to where it is going
         const tw = tweens.current.get(i);
-        if (tw) {
-          const x = still ? 1 : Math.min(1, (t - tw.start) / REVEAL_MS);
-          R[i] = tw.from + (tw.to - tw.from) * spring(x);
-          if (x >= 1) { R[i] = tw.to; tweens.current.delete(i); } else busy = true;
-        }
-        let scale = 1;
-        const ps = pulses.current.get(i);
-        if (ps !== undefined) { const x = (t - ps) / 420; if (x >= 1) pulses.current.delete(i); else { scale = pulseAt(x); busy = true; } }
-
-        const { n, ink, bg } = tiles[i];
-        const ph = tex.get(`p${n}`), mk = tex.get(`m${n}`), c = rgb(ink), g = bg ? rgb(bg) : PAPER;
-        if (!ph || !mk) return;
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ph);
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mk);
-        const aspect = b.width / b.height;
-        const cover = (ia: number) => (aspect > ia ? [1, ia / aspect] : [aspect / ia, 1]) as [number, number];
-        gl.uniform4f(U.rect, (b.left - cb.left) * dpr, (b.top - cb.top) * dpr, b.width * dpr, b.height * dpr);
-        gl.uniform2f(U.coverP, ...cover(aspectOf.get(`p${n}`) ?? 1));
-        gl.uniform2f(U.coverM, ...cover(aspectOf.get(`m${n}`) ?? 1));
-        gl.uniform1f(U.aspect, aspect);
-        gl.uniform2f(U.size, b.width, b.height);
-        gl.uniform1f(U.lensA, i === lt ? alpha : 0);
-        if (i === lt) {
-          // light swings up to 20 degrees with the lens's x position on the tile
-          const ang = Math.atan2(-0.8, -0.6) + (lx.x / b.width - 0.5) * (40 * Math.PI / 180);
-          gl.uniform2f(U.lens, lx.x, ly.x);
-          gl.uniform2f(U.dir, dir[0], dir[1]);
-          gl.uniform2f(U.light, Math.cos(ang), Math.sin(ang));
-          gl.uniform1f(U.k, still ? 0 : Math.max(-0.1, Math.min(0.18, lk.x)));
-          gl.uniform1f(U.lScale, ls.x);
-          gl.uniform1f(U.on, on);
-          gl.uniform1f(U.dpr, dpr);
-        }
-        const at = clicks.current.get(i) ?? [0.5, 0.5];
-        gl.uniform2f(U.click, at[0], at[1]);
-        gl.uniform3f(U.ink, c[0] / 255, c[1] / 255, c[2] / 255);
-        gl.uniform3f(U.paper, g[0] / 255, g[1] / 255, g[2] / 255);
-        gl.uniform1f(U.reveal, R[i]);
-        gl.uniform1f(U.from, froms.current.get(i) ?? 0);
-        gl.uniform1f(U.scale, scale);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        if (!tw) return;
+        const x = still ? 1 : Math.min(1, (t - tw.start) / REVEAL_MS);
+        R[i] = tw.from + (tw.to - tw.from) * spring(x);
+        if (x >= 1) { R[i] = tw.to; tweens.current.delete(i); } else busy = true;
       });
+      (live ? [0, 1] : [0]).forEach((flip) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets[flip].fb);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(UT.flip, flip);
+        els.forEach((_, i) => {
+          const b = rects[i];
+          const { n, ink, bg } = tiles[i];
+          const ph = tex.get(`p${n}`), mk = tex.get(`m${n}`), c = rgb(ink), g = bg ? rgb(bg) : PAPER;
+          if (!ph || !mk) return;
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ph);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mk);
+          const aspect = b.width / b.height;
+          const cover = (ia: number) => (aspect > ia ? [1, ia / aspect] : [aspect / ia, 1]) as [number, number];
+          gl.uniform4f(UT.rect, (b.left - cb.left) * dpr, (b.top - cb.top) * dpr, b.width * dpr, b.height * dpr);
+          gl.uniform2f(UT.coverP, ...cover(aspectOf.get(`p${n}`) ?? 1));
+          gl.uniform2f(UT.coverM, ...cover(aspectOf.get(`m${n}`) ?? 1));
+          gl.uniform1f(UT.aspect, aspect);
+          const at = clicks.current.get(i) ?? [0.5, 0.5];
+          gl.uniform2f(UT.click, at[0], at[1]);
+          gl.uniform3f(UT.ink, c[0] / 255, c[1] / 255, c[2] / 255);
+          gl.uniform3f(UT.paper, g[0] / 255, g[1] / 255, g[2] / 255);
+          gl.uniform1f(UT.reveal, R[i]);
+          gl.uniform1f(UT.from, froms.current.get(i) ?? 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        });
+      });
+
+      // the canvas: the wall, and the lens drawn from the swapped wall
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(lensProg);
+      targets.forEach(({ t, unit }) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); });
+      gl.uniform2f(UL.view, cv.width, cv.height);
+      gl.uniform1f(UL.dpr, dpr);
+      gl.uniform1f(UL.lensA, live ? alpha : 0);
+      if (live) {
+        // light swings up to 20 degrees with the lens's x position on the wall
+        const ang = Math.atan2(-0.8, -0.6) + ((lx.x - box[0]) / Math.max(1, box[2] - box[0]) - 0.5) * (40 * Math.PI / 180);
+        gl.uniform4f(UL.box, box[0], box[1], box[2], box[3]);
+        gl.uniform4f(UL.card, cardBox[0], cardBox[1], cardBox[2], cardBox[3]);
+        gl.uniform2f(UL.lens, lx.x, ly.x);
+        gl.uniform2f(UL.dir, dir[0], dir[1]);
+        gl.uniform2f(UL.light, Math.cos(ang), Math.sin(ang));
+        gl.uniform1f(UL.k, still ? 0 : Math.max(-0.1, Math.min(0.18, lk.x)));
+        gl.uniform1f(UL.lScale, ls.x);
+        gl.uniform1f(UL.on, on);
+      }
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
       rested = !busy;
       if (busy && visible) raf = requestAnimationFrame(frame); else last = 0;
     };
@@ -395,6 +467,7 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
       document.documentElement.removeEventListener("pointerleave", away);
       ro.disconnect(); io.disconnect();
       tex.forEach((x) => gl.deleteTexture(x));
+      targets.forEach(({ t, fb }) => { gl.deleteTexture(t); gl.deleteFramebuffer(fb); });
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [tiles]);
@@ -413,7 +486,6 @@ export function FooterWall({ tiles, children }: { tiles: WallTile[]; children: R
     reveal.current[i] = 0;
     tweens.current.set(i, { from: 0, to: 1, start: performance.now() });
     spreadSound(!to, 0.4);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) pulses.current.set(i, performance.now());
     kick.current();
   };
 
