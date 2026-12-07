@@ -1,5 +1,6 @@
 import type { Diagram, PartKind } from "./protocol";
 import { ROWS, layout, textWidth } from "./diagramLayout";
+import { geometryProblems } from "./diagramGeometry";
 
 /**
  * Places a diagram's parts on the two-column grid, so the model only names
@@ -21,7 +22,7 @@ import { ROWS, layout, textWidth } from "./diagramLayout";
  * arrows over elbows; fewer rows; and the parts in the order the model gave.
  */
 
-export type Plan = Omit<Diagram, "parts"> & { parts: { id: string; label: string; detail?: string; kind: PartKind; group?: string }[] };
+export type Plan = Omit<Diagram, "parts"> & { parts: { id: string; label: string; detail?: string; kind: PartKind; count?: number; group?: string }[] };
 export type Placed = { diagram: Diagram; dropped: string[] } | { problems: string[] };
 
 const LEFT = new Set<PartKind>(["person", "assistant", "extension", "browser"]);
@@ -76,8 +77,9 @@ function judge(d: Diagram): { hard: string[]; tight: number[] } {
     const through = d.parts.find((p) => p.col === a.col && p.row >= lo && p.row <= hi && !a.ids.includes(p.id) && !b.ids.includes(p.id));
     if (through) hard.push(`the arrow from ${l.from} to ${l.to} crosses ${through.label}`);
   }
-  const { fits, clash } = layout(d);
+  const { layout: L, fits, clash } = layout(d);
   if (clash) hard.push(`the arrows ${clash[0]} and ${clash[1]} run along one line`);
+  hard.push(...geometryProblems(d, L));
   for (const f of fits) {
     if (textWidth(f.text, f.font) <= f.room) continue;
     if (f.font === "group") hard.push(`${f.where} does not fit`);
@@ -89,7 +91,7 @@ function judge(d: Diagram): { hard: string[]; tight: number[] } {
 function score(d: Diagram, us: Unit[], at: [number, number][], tight: number): number {
   const part = new Map(d.parts.map((p) => [p.id, p]));
   const where = (id: string) => { const p = part.get(id); if (p) return p; const ms = d.parts.filter((x) => x.group === id); return { col: ms[0].col, row: ms[0].row }; };
-  let s = tight * 4;
+  let s = tight * 8; // an unlabelled arrow costs more than an elbow or a longer column
   us.forEach((u, i) => { if (u.left > 0 && at[i][0] === 1) s += 3 * u.left; if (u.left < 0 && at[i][0] === 0) s += -1.5 * u.left; });
   for (const l of d.links) {
     const a = where(l.from), b = where(l.to);

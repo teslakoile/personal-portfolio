@@ -1,20 +1,29 @@
-/* AnswerDiagram: the locked block standard (card frame, two-column grid, tiles by kind, site tooltip). */
-.block { display: grid; gap: 10px; width: 100%; margin: 0; padding: 14px 14px 12px; border: 1px solid #e7e3de; border-radius: 12px; background: #fff; color: #1c1917; box-sizing: border-box; animation: rise 0.35s var(--ease, ease) both; }
+/* AnswerDiagram: the brand look (square card ruled into title, drawing, and footer cells; site tooltip). */
+.block { display: grid; grid-template-rows: auto 1fr auto; width: 100%; margin: 0; border: 1px solid #e7e3de; background: #fff; color: #1c1917; box-sizing: border-box; animation: rise 0.35s var(--ease, ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-.title { margin: 0; font-size: 14px; font-weight: 500; }
+.title { margin: 0; padding: 13px 16px 12px; border-bottom: 1px solid #e7e3de; font-size: 14px; font-weight: 500; }
+.canvas { display: grid; align-content: center; padding: 20px 16px; background: #faf9f7; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 16px 11px; border-top: 1px solid #e7e3de; }
 .source { margin: 0; font-size: 12px; color: #a8a29e; }
 .stage { position: relative; }
+.stack img { display: block; width: 11px; height: 11px; object-fit: contain; }
+/* on a phone the drawing would shrink its 11px names to about 9px; trim the side padding and keep it near full size, scrolling inside the card if it must */
+@media (max-width: 520px) {
+  .canvas { padding: 18px 8px; overflow-x: auto; }
+  .svg { min-width: var(--min-w, 330px); }
+}
 .svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* names in Geist Mono, everything else in Geist, at the sizes app/_kyllm/diagramLayout.ts measures */
 .name { font: 500 11px var(--font-geist-mono), ui-monospace, monospace; fill: #1c1917; }
 .detail { font: 400 10.5px var(--font-geist), sans-serif; fill: #a8a29e; }
-.group { font: 11px var(--font-geist), sans-serif; }
+.group { font: 500 11px var(--font-geist), sans-serif; fill: #57534e; }
 .link { font: 400 10.5px var(--font-geist), sans-serif; fill: #57534e; }
+.count { font: 500 9.5px var(--font-geist-mono), ui-monospace, monospace; fill: #fff; }
 .part { cursor: default; }
 .svg text { pointer-events: none; user-select: none; }
-.part:hover { filter: brightness(0.96); }
+.part:hover { filter: brightness(0.97); }
 .stack { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; color: #a8a29e; }
-.stack code { padding: 1px 5px; border-radius: 4px; background: #f3f1ed; font: 500 11px var(--font-geist-mono), ui-monospace, monospace; color: #57534e; }
+.stack code { display: inline-flex; align-items: center; gap: 4px; padding: 1px 5px; background: #f3f1ed; font: 500 11px var(--font-geist-mono), ui-monospace, monospace; color: #57534e; }
 .tip { position: absolute; z-index: 2; pointer-events: none; display: grid; gap: 1px; max-width: 200px; padding: var(--tip-pad, 7px 10px 6px); border-radius: var(--tip-radius, 6px); background: var(--tip-bg, #1c1917); color: #fff; transform: translate(-50%, calc(-100% - 6px)); white-space: nowrap; }
 .tip b { font: var(--tip-title, 500 12.5px/1.35 var(--font-geist), sans-serif); }
 .tip span { margin-top: 2px; font: var(--tip-text, 400 12px/1.45 var(--font-geist), sans-serif); color: var(--tip-dim, rgb(255 255 255 / 0.78)); }
