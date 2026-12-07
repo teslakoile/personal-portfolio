@@ -84,10 +84,12 @@ export type PartKind = (typeof PART_KINDS)[number];
 export type Diagram = {
   /** the finding, in sentence case: "Assistants write only after staff confirm" */
   title: string;
-  parts: { id: string; label: string; detail?: string; kind: PartKind; col: 0 | 1; row: number; chip?: boolean; group?: string }[];
+  /** `count`: how many of this part there are (2 to 99), drawn as a stacked box with a "×4" badge: "Systems", count 4 */
+  parts: { id: string; label: string; detail?: string; kind: PartKind; count?: number; col: 0 | 1; row: number; chip?: boolean; group?: string }[];
   groups?: { id: string; label: string }[];
+  /** every link carries a label: a verb phrase of 1 to 3 words that says what moves along it ("Sends bookings", "Reads rows") */
   links: { from: string; to: string; label?: string }[];
-  /** the part or group the answer is about, drawn in light blue */
+  /** the part or group the answer is about, drawn in light orange with an orange border */
   subject?: string;
   /** the tools listed under the drawing */
   stack?: string[];

@@ -99,7 +99,9 @@ export function checkDiagramSpec(input: unknown): Checked<Diagram> {
     if (!label) { errs.push(`Part "${id}" needs a label.`); continue; }
     if (group && !groups.some((g) => g.id === group)) { errs.push(`"${label}" names group "${group}", which is not in groups.`); continue; }
     ids.add(id);
-    parts.push({ id, label, ...(detail ? { detail } : {}), kind, ...(group ? { group } : {}) });
+    const count = o.count === undefined ? undefined : Number(o.count);
+    if (count !== undefined && (!Number.isInteger(count) || count < 2 || count > 99)) errs.push(`"${label}" has count ${String(o.count)}; a count is a whole number from 2 to 99.`);
+    parts.push({ id, label, ...(detail ? { detail } : {}), kind, ...(count && count >= 2 && count <= 99 ? { count } : {}), ...(group ? { group } : {}) });
   }
   for (const g of groups) {
     const n = parts.filter((p) => p.group === g.id).length;
@@ -108,6 +110,7 @@ export function checkDiagramSpec(input: unknown): Checked<Diagram> {
   }
   // a name or detail has 90px beside a box's icon and 104px beside a chip's, 16px less inside a group
   const plan0 = { parts } as Plan;
+  for (const p of parts) if (p.count && p.group && chipGroup(plan0, p.group)) errs.push(`"${p.label}" is a chip, which can't show a count. Give it a detail so it draws as a box.`);
   for (const p of parts) {
     const room = (p.group && chipGroup(plan0, p.group) ? 104 : 90) - (p.group ? 2 * G.inset : 0);
     for (const [t, font, what] of [[p.label, "label", "name"], [p.detail ?? "", "detail", "detail"]] as const)
@@ -129,7 +132,8 @@ export function checkDiagramSpec(input: unknown): Checked<Diagram> {
     // the renderer draws a chip's arrow from its group's edge, which reads as every chip making the link
     const chip = [from, to].find((id) => { const cg = groupOf(id); return cg && chipGroup(plan0, cg); });
     if (chip) { errs.push(`"${chip}" is a chip, and an arrow to or from a chip is drawn from its whole group. Link the group "${groupOf(chip)}", or give "${chip}" a detail so its group draws full boxes.`); continue; }
-    if (label && (label.length > 16 || label.split(/\s+/).length > 2)) errs.push(`Link labels take one or two words; "${label}" is too long.`);
+    if (!label) errs.push(`The link from "${from}" to "${to}" has no label. Say what moves along it in 1 to 3 words: "Sends bookings", "Reads rows".`);
+    else if (label.length > 24 || label.split(/\s+/).length > 3) errs.push(`Link labels take 1 to 3 words and 24 characters; "${label}" is too long.`);
     links.push({ from, to, ...(label ? { label } : {}) });
   }
   for (const p of parts) if (!links.some((l) => [l.from, l.to].includes(p.id) || (p.group && [l.from, l.to].includes(p.group))))
@@ -147,6 +151,6 @@ export function checkDiagramSpec(input: unknown): Checked<Diagram> {
   if ("problems" in placed)
     return { errors: [`No arrangement on the grid keeps every arrow clear. The closest one: ${placed.problems.join("; ")}. Drop a link or a part, or group parts that act together.`] };
   if (placed.dropped.length)
-    return { errors: [`The link labels ${placed.dropped.map((t) => `"${t}"`).join(", ")} do not fit beside their arrows. Shorten or drop them.`] };
+    return { errors: [`The link labels ${placed.dropped.map((t) => `"${t}"`).join(", ")} do not fit on their arrows. A label across the two columns gets two lines of about 10 characters; shorten it.`] };
   return { ok: placed.diagram };
 }
