@@ -23,7 +23,7 @@ export const SHOW_DIAGRAM: Anthropic.Beta.BetaTool = {
   name: "show_diagram",
   description: [
     "Draw one architecture diagram under your answer, from a knowledge-base file you have read in this answer. Use it when the visitor asks how a project works or how it is built and the file names at least three parts and what one does with another. Otherwise answer in text.",
-    "Name the parts and the links between them; the chat places them on its grid. Every part name must appear in the file, and every word of a detail or link label must come from the file. Keep names to about 13 characters and details to about 18, and give links one- or two-word verb labels or none.",
+    "Name the parts and the links between them; the chat places them on its grid. Every part name must appear in the file, and every word of a detail or link label must come from the file. Names fit 13 characters (11 in a group of boxes) and details fit 16 (13 in a group), so count before you call. When the file's name for a part is longer, use a shorter name the file also writes, such as \"Extension\" for \"Chrome extension\". Give links one- or two-word verb labels or none.",
     "Group parts that belong together, such as the parts that run inside one system. A list the file names, such as \"Claude, ChatGPT, or Codex\", is one part per name in a group (parts with no details in a group are drawn as small chips), and the link goes from the group. Put the tools from the file's stack line in stack, never as parts.",
   ].join(" "),
   input_schema: {
@@ -38,8 +38,8 @@ export const SHOW_DIAGRAM: Anthropic.Beta.BetaTool = {
           type: "object",
           properties: {
             id: { type: "string", description: "Short lowercase id, e.g. \"mcp\"" },
-            label: { type: "string", description: "The part's name as the file writes it" },
-            detail: { type: "string", description: "A few words from the file, e.g. \"runs Gemma\"" },
+            label: { type: "string", description: "The part's name as the file writes it, at most 13 characters (11 in a group of boxes): \"Extension\", not \"Chrome extension\"" },
+            detail: { type: "string", description: "A few words from the file, at most 16 characters (13 in a group), e.g. \"runs Gemma\"" },
             kind: { type: "string", enum: [...PART_KINDS], description: "person: someone who uses it; assistant: an outside AI that calls it (Claude, ChatGPT); model: a model or AI feature inside it; app, service, pipeline, database, storage, extension, browser, external (a third-party API), cloud, container, loadbalancer, dns, cache, registry, monitor" },
             group: { type: "string", description: "The id of the group the part sits in" },
           },
