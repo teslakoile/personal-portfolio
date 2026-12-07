@@ -14,6 +14,22 @@ metadata:
 
 # Motion Design Skill
 
+## This site's motion rules (Kyle, 2026-12-07)
+
+These rules come first. The generic guidance below applies where they are silent.
+
+1. **Morph one shape into the next.** When an icon or mark changes state (arrow to check, play to pause), build it as one continuous shape that travels and changes. Never use a cross-fade, a blur swap, or a slide-off with a new icon drawn in its place. Kyle rejected all three for the footer email card. The shipped reference is `OrbitCheck` in `app/_brand/sections/FooterContact.tsx`: one SVG path holds the arrow's shaft, a curl, an arc round the icon's centre, and the check. Only a window of the path is drawn (`stroke-dasharray` plus `stroke-dashoffset`), and one Motion value moves the window from the shaft to the check.
+2. **Every frame reads as one shape.** A frame must never show two unrelated pieces, a stray dot from a round line cap at zero length, a caret where a path turns a sharp corner, or a hook where it doubles back. Join path segments with curves, and pick a direction of travel whose tangent leads into the next segment (the orbit goes counter-clockwise so it reaches the check heading down, a 45 degree turn).
+3. **Ease and exaggerate.** Use an ease-in-out curve for on-screen travel, never linear. Add the three classic exaggerations:
+   - anticipation: a short pull back against the direction of travel, with a slight squash, before the motion starts (`OrbitCheck`: 2.5 px back and 0.84 scale over 220 ms)
+   - stretch: the moving stroke gets longer where it moves fastest (8 units at the ends, 13 mid-orbit)
+   - overshoot: the end state pops past full size and settles (1.16 scale, 300 ms)
+4. **Keep it snappy.** The whole change lands in about 500 to 650 ms, and the first visible motion starts within about 100 ms of the click.
+5. **Check real frames before you show Kyle.** Run `npm run frames -- <route> --click <selector> --watch <selector>` and read the PNG sheet; it records the page at normal speed, about 16 ms a frame. Check the click and the return. Do not slow time with a patched clock or CDP `Animation.setPlaybackRate`: Motion runs opacity, transform, and filter on the compositor, which those do not slow evenly, so the frames show states that never happen on screen.
+6. **Show options as frames.** Put motion options on a `/samples` route and send the frame sheets, not a description.
+7. **Respect reduced motion.** With `prefers-reduced-motion: reduce`, jump to the end state.
+
+
 ## When to Apply
 
 Use this skill when:

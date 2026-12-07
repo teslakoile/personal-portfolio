@@ -1,6 +1,6 @@
 /* The Get in Touch modal (ContactModal.tsx): a floating layer on radius-float
    with shadow-float. A title row with a close button, then one row per channel:
-   an icon tile, the channel's name in ink-3, and the address as the link, the
+   an icon, the channel's name in ink-3, and the address as the link, the
    handle in ink and the generic rest in ink-3. */
 
 .layer { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; padding: 16vh 16px 16px; }
@@ -29,14 +29,14 @@
 .row > a:focus-visible { background: var(--sunk); }
 @media (hover: hover) { .row > a:hover { background: var(--sunk); } }
 .row > a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-/* the tile: plain glyphs in ink-2 that turn coral on hover; logos keep their colours */
+/* the icon, with no tile: plain glyphs in ink-2 that turn coral on hover; logos keep their colours */
 .icon {
-  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px;
-  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); transition: color 0.15s, box-shadow 0.15s;
+  display: grid; place-items: center; width: 28px; height: 40px; flex: none;
+  color: var(--ink-2); transition: color 0.15s;
 }
-.icon svg { width: 18px; height: 18px; }
-.icon img { width: 18px; height: 18px; }
-@media (hover: hover) { .row > a:hover .icon { color: var(--coral); box-shadow: inset 0 0 0 1px var(--line-2); } }
+.icon svg { width: 20px; height: 20px; }
+.icon img { width: 20px; height: 20px; }
+@media (hover: hover) { .row > a:hover .icon { color: var(--coral); } }
 .body { min-width: 0; display: grid; gap: 2px; }
 .name { font-size: 12.5px; line-height: 1.3; color: var(--ink-3); }
 .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }

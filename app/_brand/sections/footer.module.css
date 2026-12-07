@@ -33,16 +33,38 @@
 
 .card { grid-column: 3 / span 4; grid-row: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; background: var(--paper); text-align: center; }
 .cardLine { margin: 0; font-size: 15px; color: var(--ink-2); }
-/* the address's underline is a DitherRule: solid coral on the left that
-   breaks into square pixels toward the right. It stays the same on hover;
-   only the address turns coral. */
+/* the address turns coral on hover; the arrow after it is always coral */
 .cardMail {
   position: relative; display: inline-block;
   font-size: 30px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; color: var(--ink); text-decoration: none;
-  padding-bottom: 9px;
   transition: color 0.2s ease-out;
 }
 .cardMail:hover, .cardMail:focus-visible { color: var(--coral); }
+.mailArrow { display: inline-flex; align-items: center; gap: 6px; }
+.chars { display: inline-flex; transform-origin: 50% 100%; }
+.chars > span { display: inline-block; white-space: pre; }
+.glyph { display: inline-grid; place-items: center; width: 26px; height: 26px; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.glyph > * { grid-area: 1 / 1; }
+/* Motion animates the icons themselves, so the hover nudge is on the wrapper */
+.arrow { width: 26px; height: 26px; color: var(--coral); }
+.mailArrow:hover .glyph, .mailArrow:focus-visible .glyph { transform: translate(2px, -2px); }
+.mailArrow[data-on] .glyph { transform: none; }
+/* the site tooltip (as on the Get in Touch modal's copy buttons), below the
+   address so it never covers the line above */
+.mailArrow::after {
+  content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 5; pointer-events: none;
+  padding: var(--tip-pad); border-radius: var(--tip-radius); background: var(--tip-bg);
+  color: #fff; font: var(--tip-title); font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap;
+  opacity: 0; transform: translate(-50%, calc(var(--tip-shift) * -1)); transition: opacity var(--tip-in), transform var(--tip-in);
+}
+.mailArrow:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+/* Copied pops in: a quick grow past full size, then settle */
+.mailArrow[data-on]::after { opacity: 1; transform: translate(-50%, 0); animation: tipPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes tipPop { from { transform: translate(-50%, 0) scale(0.86); } }
+@media (prefers-reduced-motion: reduce) { .mailArrow[data-on]::after { animation: none; } }
+@media (hover: hover) { .mailArrow:hover::after { opacity: 1; transform: translate(-50%, 0); } }
+/* after Copied, the tooltip stays hidden until the mouse leaves */
+.mailArrow[data-quiet]::after { opacity: 0; transform: translate(-50%, calc(var(--tip-shift) * -1)); transition-duration: 0.12s; }
 
 .quiet { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 20px var(--gutter); font-size: 13px; color: var(--ink-3); }
 .quiet nav { display: flex; gap: 20px; }

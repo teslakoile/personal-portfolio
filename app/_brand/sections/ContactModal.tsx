@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { ArrowUpRight, Check, Copy, Mail, Phone, X } from "lucide-react";
 import { sample } from "../../samples/sampleContent";
+import { copySound } from "../../_home/sound";
 import { trapTab } from "./AskPanel";
 import s from "./contactModal.module.css";
 
@@ -17,7 +18,8 @@ import s from "./contactModal.module.css";
  * The title and a close button, then one row per channel, in the business
  * card's order: email, LinkedIn, GitHub, and phone. Each row is an icon tile,
  * the channel's name in ink-3, and the address as the link, the handle in ink
- * and the generic rest in ink-3. Email and phone have a copy button; LinkedIn
+ * and the generic rest in ink-3. Email and phone have a copy button, and a
+ * click on their row copies too (phone dials instead on touch); LinkedIn
  * and GitHub show an open arrow on hover. Email and phone use plain glyphs that
  * turn coral on hover; LinkedIn and GitHub keep their own logos.
  */
@@ -117,8 +119,9 @@ function Card({ onClose }: { onClose: () => void }) {
 
   const copy = async (c: Channel) => {
     try { await navigator.clipboard.writeText(c.copy!); } catch { return; }
+    copySound();
     setCopied(c.name);
-    window.setTimeout(() => setCopied((x) => (x === c.name ? null : x)), 1800);
+    window.setTimeout(() => setCopied((x) => (x === c.name ? null : x)), 1000);
   };
 
   return (
@@ -134,8 +137,14 @@ function Card({ onClose }: { onClose: () => void }) {
         {CHANNELS.map((c, i) => (
           <motion.li key={c.name} className={s.row}
             initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.05 + i * 0.04 }}>
-            <a href={c.href} aria-label={`${c.name}: ${c.text}`}
-              target={c.external ? "_blank" : undefined} rel={c.external ? "noreferrer" : undefined}>
+            <a href={c.href} aria-label={c.copy ? `Copy ${c.name}: ${c.text}` : `${c.name}: ${c.text}`}
+              target={c.external ? "_blank" : undefined} rel={c.external ? "noreferrer" : undefined}
+              onClick={c.copy ? (e) => {
+                // email always copies; phone copies with a mouse and dials on touch
+                if (c.name === "Phone" && !matchMedia("(hover: hover)").matches) return;
+                e.preventDefault();
+                copy(c);
+              } : undefined}>
               <span className={s.icon}>{c.icon}</span>
               <span className={s.body}>
                 <span className={s.name}>{c.name}</span>

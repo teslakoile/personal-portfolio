@@ -1,9 +1,9 @@
 import { Row } from "../kit";
 import { ContactIcon } from "../../samples/quiet/Logo";
-import { DitherRule } from "../DitherRule";
 import { BackToTop } from "./BackToTop";
 import { FooterTile } from "./FooterTile";
 import { FooterWall } from "./FooterWall";
+import { FooterContact } from "./FooterContact";
 import f from "./footer.module.css";
 
 /**
@@ -19,7 +19,6 @@ import f from "./footer.module.css";
  * one per tile, numbered in the order he picked them.
  */
 
-const EMAIL = "kyle.naranjo@gmail.com";
 const INKS = ["var(--b1)", "var(--b3)", "var(--b2)", "var(--b4)"];
 const COLS = 8;
 
@@ -51,14 +50,6 @@ const mid = (a: string, b: string) =>
 const DARK_TILES = TILES.map((t) => ({ n: t.n, ink: GROUND[t.ink], bg: HEX[t.ink] }));
 const MID_TILES = TILES.map((t) => ({ n: t.n, ink: mid(HEX[t.ink], GROUND[t.ink]), bg: mid(PAPER, HEX[t.ink]) }));
 
-function Contact() {
-  return (
-    <>
-      <p className={f.cardLine}>For work, talks &amp; everything else</p>
-      <a className={f.cardMail} href={`mailto:${EMAIL}`}>{EMAIL}<DitherRule /></a>
-    </>
-  );
-}
 
 /** Phone layout (under 760px): "strip" swipes one row of large tiles,
     "rows" shows two rows of four, "drift" scrolls one row slowly by itself.
@@ -71,10 +62,10 @@ export function Footer({ mobile = "strip", tone = "light" }: { mobile?: FooterMo
   return (
     <footer className={MOBILE[mobile]}>
       <Row>
-        <div className={f.mCard}><Contact /></div>
+        <div className={f.mCard}><FooterContact /></div>
         <FooterWall tiles={tiles}>
           {tiles.map((t, i) => <FooterTile key={i} {...t} i={i} />)}
-          <div className={f.card} data-card><Contact /></div>
+          <div className={f.card} data-card><FooterContact /></div>
         </FooterWall>
         {mobile === "drift" ? (
           <div className={f.drift}>

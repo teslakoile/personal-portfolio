@@ -185,6 +185,13 @@ export function pressSound() {
   blip(1400, 0.025, 0.018, "triangle");
 }
 
+/** Copied to the clipboard: two soft notes a fifth apart, rising, after the
+    press sound the click already played. */
+export function copySound() {
+  blip(988, 0.06, 0.022, "sine");
+  setTimeout(() => blip(1480, 0.12, 0.02, "sine"), 70);
+}
+
 /** A press on nothing in particular: the faintest tap. */
 export function tapSound() {
   blip(520, 0.035, 0.012, "sine", 380);
