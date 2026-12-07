@@ -38,10 +38,12 @@ export function ChipFx() {
       const r = chip.getBoundingClientRect();
       const w = box.offsetWidth, h = box.offsetHeight;
       const x = Math.min(Math.max(r.left + r.width / 2 - w / 2, EDGE), window.innerWidth - w - EDGE);
-      const above = r.top - h - GAP;
+      // a chip can ask for more room with data-chip-gap, e.g. a badge that grows on hover
+      const gap = Number(chip.dataset.chipGap) || GAP;
+      const above = r.top - h - gap;
       const below = above < EDGE;
       box.dataset.side = below ? "below" : "above";
-      box.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(below ? r.bottom + GAP : above)}px, 0)`;
+      box.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(below ? r.bottom + gap : above)}px, 0)`;
     };
 
     const show = (chip: HTMLElement, sound: boolean) => {

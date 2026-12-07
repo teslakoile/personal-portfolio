@@ -1,0 +1,189 @@
+/* Clustered badge boards (Clusters.tsx). Tokens from app/_brand/brand.module.css. */
+.wrap { padding: 0 var(--gutter) 44px; }
+
+.surface {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 44px 64px;
+}
+
+/* board: one recessed panel, lit from above */
+.board {
+  padding: 44px 32px 36px;
+  background: radial-gradient(120% 90% at 50% 0%, #fdfcfa 0%, #f1eee9 70%, #ebe7e1 100%);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 8px rgb(28 25 23 / 0.07);
+}
+
+/* frame: a shadow box, a white frame around a recessed matte */
+.frame {
+  padding: 48px 32px 40px;
+  background: radial-gradient(120% 90% at 50% 0%, #fbfaf8 0%, #f2efea 75%, #ece8e2 100%);
+  border: 14px solid #fff;
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 28px 48px -30px rgb(28 25 23 / 0.35),
+    inset 0 0 0 1px var(--line),
+    inset 0 10px 18px -8px rgb(28 25 23 / 0.16),
+    inset 6px 0 14px -10px rgb(28 25 23 / 0.12),
+    inset -6px 0 14px -10px rgb(28 25 23 / 0.12);
+}
+
+/* open: straight on the paper */
+.open { padding: 12px 0 4px; }
+
+.badges { display: flex; gap: 12px; }
+
+.badge {
+  display: block; width: 108px; height: 108px; border-radius: 8px;
+}
+/* a pin mounted on the board: a tight contact shadow plus a soft cast shadow */
+.badge img {
+  display: block; width: 108px; height: 108px; object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgb(28 25 23 / 0.22)) drop-shadow(0 7px 9px rgb(28 25 23 / 0.16));
+  transition: transform 0.2s ease;
+}
+.badge:hover img, .badge:focus-visible img { transform: translateY(-3px); }
+.crop { clip-path: inset(13% round 7%); }
+.gone img { filter: grayscale(1); opacity: 0.5; }
+
+@media (prefers-reduced-motion: reduce) { .badge img { transition: none; } }
+
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; }
+  .surface { gap: 32px 28px; }
+  .board, .frame { padding: 28px 10px 24px; }
+  .frame { border-width: 8px; }
+  /* phones: 3 across at most, and 2 x 2 for four, so no badge sits alone */
+  .badges { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: 10px; }
+  .badge, .badge img { width: 92px; height: 92px; }
+}
+
+/* ---------- fuller boards: felt, hand-pinned, display case ---------- */
+
+/* a felt backing: fine fibre noise over a warm oat ground, lit from the top,
+   with a faint glass reflection across the box */
+.textured {
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 65%),
+    url("/badges/felt.png"),
+    #e9e3da;
+}
+.textured::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.22) 42%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.12) 76%, rgb(255 255 255 / 0) 82%);
+}
+.felt { padding: 52px 24px 48px; }
+
+/* hand-pinned: each badge leans and sits a few px off the line */
+.pinned { padding: 52px 24px 48px; }
+.pinned .badge { rotate: var(--lean); translate: 0 var(--drop); }
+.pinned .badges { gap: 16px; }
+
+/* display case: a felt insert, one pocket per badge, a name strip per provider */
+.caseGrid {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 14px;
+  padding: 28px 28px 24px;
+}
+.caseGroup { display: grid; grid-column: span var(--n); grid-template-columns: subgrid; align-content: start; row-gap: 10px; }
+.caseLabel {
+  grid-column: 1 / -1; justify-self: center; align-self: start; display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500; color: rgb(87 83 78 / 0.85); white-space: nowrap;
+  /* printed on the felt: a 1px light edge under the letters, no plate */
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+.caseLabel img { width: 13px; height: 13px; object-fit: contain; opacity: 0.85; }
+.short { display: none; }
+.pocket {
+  display: grid; place-items: center; aspect-ratio: 1;
+  border-radius: 20px;
+  background: rgb(28 25 23 / 0.06);
+  box-shadow: inset 0 3px 6px rgb(28 25 23 / 0.16), inset 0 -1px 0 rgb(255 255 255 / 0.6), 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.pocket .badge, .pocket .badge img { width: 104px; height: 104px; }
+
+@media (max-width: 720px) {
+  .felt, .pinned { padding: 32px 10px 28px; }
+  .caseGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 14px; }
+  .caseGroup { grid-column: span var(--m); }
+  .long { display: none; }
+  .short { display: inline; }
+  .pocket { border-radius: 14px; }
+  .pocket .badge, .pocket .badge img { width: 76px; height: 76px; }
+}
+
+
+/* baked badges (1D to 1F): outline and shadows are in the PNG
+   (scripts/badges/bake.mjs), so no CSS filter runs. The image is 132px with
+   12px of shadow room on each side, around a 108px badge. */
+.badge img.baked { filter: none; width: 132px; height: 132px; max-width: none; margin: -12px; }
+.pocket .badge img.baked { width: 127px; height: 127px; margin: -11.5px; }
+@media (max-width: 720px) {
+  .badge img.baked { width: 112px; height: 112px; margin: -10px; }
+  .pocket .badge img.baked { width: 93px; height: 93px; margin: -8.5px; }
+}
+
+/* 1D with names: the provider printed under each group, as on 1F */
+.named .badges { flex-wrap: wrap; }
+.group { display: grid; justify-items: center; gap: 14px; }
+
+/* ---------- on-brand boards: ruled, full bleed, matte ----------
+   The site's own vocabulary: square corners, 1px warm hairlines, the sunk
+   grey, + crosshairs at joints, no drop shadow on the board itself. */
+.brand {
+  position: relative; padding: 48px 32px 40px;
+  background: url("/badges/grain.png"), var(--sunk);
+}
+
+/* ruled: a hairline panel with the page's + crosshair at each corner */
+.ruled { border: 1px solid var(--line); }
+.x { position: absolute; width: 11px; height: 11px; pointer-events: none; }
+.x::before, .x::after { content: ""; position: absolute; background: var(--line-2); }
+.x::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.x::after { top: 5px; left: 0; width: 11px; height: 1px; }
+.xtl { left: -6px; top: -6px; } .xtr { right: -6px; top: -6px; }
+.xbl { left: -6px; bottom: -6px; } .xbr { right: -6px; bottom: -6px; }
+
+/* full bleed: the board is the section's whole lower cell, rule to rule */
+.wrapBleed { margin-bottom: -1px; }
+.bleed { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 52px var(--gutter) 44px; }
+
+/* matte: a double rule, like a mat board: outer hairline, 8px of paper, inner hairline */
+.matte {
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 0 0 8px var(--paper), inset 0 0 0 9px var(--line);
+  padding: 56px 40px 48px;
+}
+@media (max-width: 720px) {
+  .brand { padding: 32px 10px 28px; }
+  .matte { padding: 36px 16px 32px; box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--line); }
+}
+
+/* on-brand spacing: 22px between badges, 72px between providers, 56px
+   between rows, so a badge that grows on hover never meets its neighbour */
+.brand.surface { gap: 56px 72px; padding-inline: 20px; }
+.brand .badges { gap: 22px; }
+.brand .group { gap: 16px; }
+
+/* emphasis: the hovered or focused badge grows and lifts, every other badge
+   fades back, and its provider's name darkens. Opacity and transform only,
+   so it costs no repaint of the baked images. */
+.brand .badge img.baked { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+.brand .badge:hover img.baked, .brand .badge:focus-visible img.baked { transform: translateY(-4px) scale(1.12); }
+.brand:has(.badge:hover, .badge:focus-visible) .badge:not(:hover, :focus-visible) img.baked { opacity: 0.38; }
+.brand .group:has(.badge:hover, .badge:focus-visible) .caseLabel { color: var(--ink); }
+.brand:has(.badge:hover, .badge:focus-visible) .group:not(:has(.badge:hover, .badge:focus-visible)) .caseLabel { opacity: 0.38; }
+.brand .caseLabel { transition: color 0.16s ease, opacity 0.22s ease; }
+.brand .badge:hover, .brand .badge:focus-visible { position: relative; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  .brand .badge img.baked, .brand .caseLabel { transition: none; }
+  .brand .badge:hover img.baked, .brand .badge:focus-visible img.baked { transform: none; }
+}
+
+@media (max-width: 720px) {
+  /* phones: the three single-badge providers share rows, long names shorten */
+  .brand.surface { gap: 36px 18px; padding-inline: 10px; }
+  .brand .badges { gap: 14px; }
+  .brand .long { display: none; }
+  .brand .short { display: inline; }
+}
