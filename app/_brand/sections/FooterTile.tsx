@@ -4,14 +4,6 @@ import { useState, type CSSProperties, type MouseEvent } from "react";
 import { spreadSound } from "../../_home/sound";
 import f from "./footer.module.css";
 
-/** A soft pulse: the tile dips, swells a touch past rest, and settles. */
-const PULSE: Keyframe[] = [
-  { transform: "scale(1)", easing: "cubic-bezier(0.33, 1, 0.68, 1)" },
-  { transform: "scale(0.96)", offset: 0.3, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
-  { transform: "scale(1.015)", offset: 0.65, easing: "cubic-bezier(0.33, 1, 0.68, 1)" },
-  { transform: "scale(1)" },
-];
-
 /** One footer photo: halftone at rest. A click (or a tap) opens the original
     photo in a circle from the click point with a light spring, and a second
     click grows the halftone back from its click point the same way. On the desktop grid FooterWall draws
@@ -33,8 +25,6 @@ export function FooterTile({ n, ink, bg, i }: { n: number; ink: string; /** the 
     setState(opening ? "on" : "closing");
     // the drawn wall plays its own sound for the same click
     if (!t.closest("[data-drawn]")) spreadSound(!opening, 0.4);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    t.animate(PULSE, { duration: 420 });
     navigator.vibrate?.(12);   // Android only; a no-op elsewhere
   };
 
