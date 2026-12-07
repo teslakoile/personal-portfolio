@@ -69,11 +69,11 @@ type Hover = { hot: number[]; title: string; text: string; x: number; y: number;
  * running step's icon and label ("step"). The list and strip are the same
  * either way.
  */
-export function LiveSteps({ run, onStep, head: headStyle = "loader" }: { run: StepRun; onStep?: (i: number) => void; head?: "step" | "loader" }) {
+export function LiveSteps({ run, onStep, head: headStyle = "loader", startOpen }: { run: StepRun; onStep?: (i: number) => void; head?: "step" | "loader"; /** samples: start open and stay open */ startOpen?: boolean }) {
   const working = !run.outcome;
   const [now, setNow] = useState(() => (working ? performance.now() - run.t0 : run.end ?? 0));
-  const [open, setOpen] = useState(working);
-  const touched = useRef(false);
+  const [open, setOpen] = useState(startOpen ?? working);
+  const touched = useRef(!!startOpen);
   const [hover, setHover] = useState<Hover>(null);
   const root = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLSpanElement>(null);
