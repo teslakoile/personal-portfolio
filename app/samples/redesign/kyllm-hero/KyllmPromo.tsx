@@ -16,7 +16,7 @@ import h from "./hero.module.css";
 
 const QUESTIONS = [
   "Who is Kyle and what does he do?",
-  "Can you give me a quick summary of Kyle's experience?",
+  "What kind of client work does Kyle do?",
   "What tools and languages does he use most?",
 ];
 

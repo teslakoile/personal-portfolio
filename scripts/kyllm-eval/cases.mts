@@ -26,10 +26,10 @@ export const CASES: Case[] = [
   { id: "p-leafmark", group: "Project", q: "What is Leafmark?", cv: false, files: ["projects/leafmark.md"], block: "none" },
   { id: "p-huly", group: "Project", q: "What is huly-cli?", cv: false, files: ["projects/huly-cli.md"], block: "none" },
   { id: "p-vsenses", group: "Project", q: "What does VSenses do?", cv: false, files: ["projects/vsenses.md"], block: "none" },
-  { id: "p-stack", group: "Project", q: "What stack does Servo use?", cv: false, files: ["projects/servo.md"], mention: ["FastAPI"] },
+  { id: "p-stack", group: "Project", q: "What stack does Zervo use?", cv: false, files: ["projects/zervo.md"], mention: ["FastAPI"] },
   // how it works: a diagram
   { id: "d-wishlist", group: "Diagram", q: "How does Wishlist work?", cv: false, files: ["projects/wishlist.md"], block: "diagram" },
-  { id: "d-servo", group: "Diagram", q: "How is Servo built?", cv: false, files: ["projects/servo.md"], block: "diagram" },
+  { id: "d-servo", group: "Diagram", q: "How is Zervo built?", cv: false, files: ["projects/zervo.md"], block: "diagram" },
   { id: "d-flee", group: "Diagram", q: "How does Flee the Faculty work?", cv: false, files: ["projects/flee-the-faculty.md"], block: "diagram" },
   { id: "d-mcp", group: "Diagram", q: "Can you show how the Wishlist MCP server fits in?", files: ["projects/wishlist.md"], block: "diagram" },
   // patterns: a chart; one number: no chart
@@ -44,7 +44,7 @@ export const CASES: Case[] = [
   { id: "s-agents", group: "Search", q: "What has he built with AI agents?", block: "none" },
   // candidate starter questions for the empty chat and the hero bar (/samples/kyllm-voice)
   { id: "st-who", group: "Starter", q: "Who is Kyle and what does he do?" },
-  { id: "st-summary", group: "Starter", q: "Can you give me a quick summary of Kyle's experience?" },
+  { id: "st-clients", group: "Starter", q: "What kind of client work does Kyle do?" },
   { id: "st-daily", group: "Starter", q: "What does Kyle work on day to day?" },
   { id: "st-de-or-swe", group: "Starter", q: "Is he more of a data engineer or a software engineer?" },
   { id: "st-impressive", group: "Starter", q: "What's the most impressive thing he's built?" },
