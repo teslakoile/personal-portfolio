@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Draft cover piece: Math Tutor</title>
+<!--
+  Draft cover pieces for Math Tutor (r-math-tutor, r-math-tutor-n): the call as the student sees it, the tutor's
+  blackboard partway through "1/2 + 1/3 = ?" with the live caption and the speaking indicator.
+  Sources: math-tutor-demo (origin/prototype/meeting-ui) prototypes/live/index.html (tokens --bg #0f1115,
+  --panel #171a21, --line #2a2f3a, --muted #9aa1b2, --good #3fbf7f, --board #263b31, --board-edge #6b4f37,
+  chalk #f4f2e8/#ffe27a/#8fd3ff/#ff9fc6; .board, .captions, .status.speaking .bars), board.js, diagrams.js and
+  assets/chalk-font.js. The chalk paths come from the product's own writeStrokes, num, lineStroke and hatch
+  (seed 7), run in a page and pasted here as SVG; glyphs are the EMS Readability stroke font (SIL OFL), so there
+  is no font file. The chalk filter is the product's #chalk filter. Text is the product's system UI stack.
+  The tutor tile is the product's own still portrait (prototypes/assets/tutor-portrait.jpg, the image the meeting prototype uses). Layout: a two-column grid inside the board. The tutor tile (1.1:1, as on screen B-3, the portrait cover-cropped) fills the left column; the equation and the two bars share one left edge in the right column and span the tile's height. The wide piece adds the caption with the speaking bars under both columns; the narrow piece drops the caption and the name label. All positions are board pixels, written into this file. See .claude/skills/project-cover/SKILL.md.
+  Capture: node scripts/covers/capture.mjs output/covers/drafts --file pages/math-tutor.html
+-->
+
+
+
+
+
+
+
+
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+/* ---- Math Tutor: the lesson call, with the board the tutor writes on ---- */
+.mt { position: relative; width: 340px; height: 220px; padding: 8px; background: #0f1115; border: 1px solid #2a2f3a;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #e8eaf0; display: flex; flex-direction: column; gap: 6px; }
+.mt .mt-head { flex: none; display: flex; align-items: center; padding: 0 2px; height: 16px; }
+.mt .mt-head b { font-size: 12.5px; font-weight: 650; letter-spacing: -.005em; }
+.mt .mt-board { position: relative; flex: 1; min-height: 0; border: 5px solid #6b4f37; border-radius: 6px; overflow: hidden;
+  background: radial-gradient(ellipse 40% 30% at 30% 40%, rgba(255,255,255,.035), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 75% 65%, rgba(255,255,255,.03), transparent 70%), #263b31;
+  box-shadow: inset 0 0 28px rgba(0,0,0,.5), 0 1px 0 #3a2a1c; }
+.mt .mt-ink { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.mt .mt-ink g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mt .mt-tile { position: absolute; left: 8px; top: 8px; width: 132px; height: 120px; border-radius: 8px; overflow: hidden; border: 1px solid #2a2f3a; background: #2b2f38 url("../assets/math-tutor-tutor.jpg") 45% 30% / cover no-repeat; }
+.mt .mt-tile span { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.55); font-size: 10px; line-height: 1.3; color: #e8eaf0; }
+.mt .mt-cap { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 0 9px; height: 26px; border-radius: 7px; background: rgba(15,17,21,.82); }
+.mt .mt-cap p { font-size: 10.5px; line-height: 1.3; white-space: nowrap; margin: 0; }
+.mt .mt-bars { flex: none; display: inline-flex; gap: 2.5px; align-items: center; height: 16px; }
+.mt .mt-bars i { width: 3px; border-radius: 2px; background: #3fbf7f; }
+.mt .mt-bars i:nth-child(1) { height: 6px; } .mt .mt-bars i:nth-child(2) { height: 13px; } .mt .mt-bars i:nth-child(3) { height: 9px; } .mt .mt-bars i:nth-child(4) { height: 5px; }
+
+/* ---- Narrow piece: same tile proportions, equation and bars to its right at full board height, no caption ---- */
+.mt-n { width: 250px; height: 146px; padding: 6px; gap: 5px; }
+.mt-n .mt-board { border-width: 4px; border-radius: 5px; }
+.mt-n .mt-tile { left: 6px; top: 6px; width: 100px; height: 91px; border-radius: 6px; }
+.mt-n .mt-tile span { display: none; }
+</style>
+
+<div data-piece="r-math-tutor" class="mt">
+  <div class="mt-head"><b>Math Tutor</b></div>
+  <div class="mt-board">
+    <svg class="mt-ink" width="312" height="170" viewBox="0 0 312 170" aria-hidden="true">
+      <defs><clipPath id="mtw0"><rect x="151.4" y="56.0" width="74.1" height="28.8"/></clipPath><clipPath id="mtw1"><rect x="151.4" y="97.7" width="48.4" height="28.8"/></clipPath><filter id="mtw-chalk" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.59" numOctaves="2" seed="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="mask"/>
+          <feComposite in="rough" in2="mask" operator="in"/>
+        </filter></defs>
+      <g filter="url(#mtw-chalk)">
+        <g transform="translate(35.98 9.01) scale(0.56)">
+<path d="M 219.9 -0.3 L 215.9 -0.2 L 220.0 -1.8 L 220.0 21.6 L 213.9 21.6 L 226.0 21.6" stroke="#8fd3ff" stroke-width="3.04"/>
+<path d="M 203.62099999999998 30 L 211.4 29.2 L 219.2 30.0 L 227.0 30.9 L 234.8 30.0" stroke="#8fd3ff" stroke-width="3.14"/>
+<path d="M 212.5 45.1 L 214.1 43.5 L 216.0 42.3 L 218.4 41.7 L 220.5 42.1 L 222.7 43.2 L 224.0 45.0 L 224.6 47.6 L 224.5 49.9 L 223.3 52.7 L 221.1 55.8 L 218.4 59.1 L 216.0 61.6 L 213.8 64.0 L 212.8 65.3 L 226.4 65.3" stroke="#8fd3ff" stroke-width="3.04"/>
+<path d="M 258.5 21.9 L 258.5 38.7" stroke="#f4f2e8" stroke-width="3.04"/>
+<path d="M 251.0 30.2 L 266.3 30.2" stroke="#f4f2e8" stroke-width="3.04"/>
+<path d="M 297.8 0.2 L 293.9 0.3 L 297.9 -1.2 L 297.9 21.6 L 292.0 21.6 L 303.7 21.6" stroke="#ff9fc6" stroke-width="3.04"/>
+<path d="M 281.811 30 L 289.6 29.6 L 297.4 30.7 L 305.2 29.6 L 313.0 30.0" stroke="#ff9fc6" stroke-width="3.14"/>
+<path d="M 291.2 43.8 L 293.1 42.4 L 295.6 41.3 L 297.6 41.3 L 299.7 41.9 L 301.5 43.3 L 302.3 45.2 L 302.7 47.5 L 302.1 49.5 L 300.1 51.0 L 297.9 52.2 L 296.0 52.6 L 294.5 52.6 L 296.3 52.6 L 298.2 52.8 L 300.1 53.5 L 302.1 55.0 L 303.1 56.5 L 303.4 58.1 L 303.3 59.9 L 302.9 61.3 L 301.8 63.0 L 300.1 64.0 L 298.0 64.6 L 295.7 64.6 L 293.6 64.0 L 291.5 62.8 L 290.2 61.6" stroke="#ff9fc6" stroke-width="3.04"/>
+<path d="M 328.9 26.6 L 343.9 26.6" stroke="#f4f2e8" stroke-width="3.04"/>
+<path d="M 328.9 34.2 L 343.9 34.2" stroke="#f4f2e8" stroke-width="3.04"/>
+<path d="M 366.6 41.4 L 366.6 43.3 L 368.5 43.3 L 368.5 41.4 L 366.6 41.4" stroke="#ffe27a" stroke-width="3.04"/>
+<path d="M 367.3 36.4 L 367.6 34.2 L 368.5 31.8 L 371.2 28.2 L 372.7 25.6 L 373.1 23.5 L 372.6 21.3 L 371.4 19.6 L 370.0 18.7 L 367.9 18.4 L 365.9 18.8 L 364.2 19.6 L 362.8 20.9" stroke="#ffe27a" stroke-width="3.04"/>
+        </g>
+<path d="M 150.0 54.6 L 188.5 54.5 L 227.0 54.3 L 265.5 54.7 L 304.0 54.6" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 304.0 54.6 L 303.7 62.5 L 304.0 70.4 L 303.9 78.4 L 304.0 86.3" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 304.0 86.3 L 265.5 86.0 L 227.0 86.3 L 188.5 86.0 L 150.0 86.3" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 150.0 86.3 L 150.0 78.4 L 149.7 70.4 L 149.7 62.5 L 150.0 54.6" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 227.0 54.6 L 226.9 62.5 L 227.2 70.4 L 226.7 78.4 L 227.0 86.3" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 145.0 87.3 L 152.5 53.6 L 150.0 87.3 L 157.5 53.6 L 155.0 87.3 L 162.5 53.6 L 160.0 87.3 L 167.5 53.6 L 165.0 87.3 L 172.5 53.6 L 170.0 87.3 L 177.5 53.6 L 175.0 87.3 L 182.5 53.6 L 180.0 87.3 L 187.5 53.6 L 185.0 87.3 L 192.5 53.6 L 190.0 87.3 L 197.5 53.6 L 195.0 87.3 L 202.5 53.6 L 200.0 87.3 L 207.5 53.6 L 205.0 87.3 L 212.5 53.6 L 210.0 87.3 L 217.5 53.6 L 215.0 87.3 L 222.5 53.6 L 220.0 87.3 L 227.5 53.6 L 225.0 87.3 L 232.5 53.6 L 230.0 87.3 L 237.5 53.6" stroke="#8fd3ff" stroke-width="4.2" opacity=".75" clip-path="url(#mtw0)"/>
+<path d="M 150.0 96.3 L 188.5 96.1 L 227.0 96.4 L 265.5 96.6 L 304.0 96.3" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 304.0 96.3 L 304.1 104.2 L 303.9 112.1 L 304.3 120.1 L 304.0 128.0" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 304.0 128.0 L 265.5 127.7 L 227.0 128.3 L 188.5 127.9 L 150.0 128.0" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 150.0 128.0 L 149.8 120.1 L 149.7 112.1 L 149.9 104.2 L 150.0 96.3" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 201.3 96.3 L 201.6 104.2 L 201.1 112.1 L 201.4 120.1 L 201.3 128.0" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 252.7 96.3 L 252.8 104.2 L 252.6 112.1 L 252.7 120.1 L 252.7 128.0" stroke="#f4f2e8" stroke-width="1.7"/>
+<path d="M 145.0 129.0 L 152.5 95.3 L 150.0 129.0 L 157.5 95.3 L 155.0 129.0 L 162.5 95.3 L 160.0 129.0 L 167.5 95.3 L 165.0 129.0 L 172.5 95.3 L 170.0 129.0 L 177.5 95.3 L 175.0 129.0 L 182.5 95.3 L 180.0 129.0 L 187.5 95.3 L 185.0 129.0 L 192.5 95.3 L 190.0 129.0 L 197.5 95.3 L 195.0 129.0 L 202.5 95.3 L 200.0 129.0 L 207.5 95.3 L 205.0 129.0 L 212.5 95.3" stroke="#ff9fc6" stroke-width="4.2" opacity=".75" clip-path="url(#mtw1)"/>
+      </g>
+      <g transform="translate(200.3 126.0) rotate(-35) scale(0.793)"><rect x="-4" y="-34" width="9" height="36" rx="2.5" fill="#f6f3e6"/><rect x="-4" y="-34" width="9" height="8" rx="2.5" fill="#e2dccb"/></g>
+    </svg>
+    <div class="mt-tile"><span>Ms. Ada</span></div>
+    <div class="mt-cap"><span class="mt-bars"><i></i><i></i><i></i><i></i></span><p>Halves and thirds are different sizes.</p></div>
+  </div>
+</div>
+
+<div data-piece="r-math-tutor-n" class="mt mt-n">
+  <div class="mt-head"><b>Math Tutor</b></div>
+  <div class="mt-board">
+    <svg class="mt-ink" width="228" height="103" viewBox="0 0 228 103" aria-hidden="true">
+      <defs><clipPath id="mtn0"><rect x="115.3" y="44.2" width="51.3" height="20.9"/></clipPath><clipPath id="mtn1"><rect x="115.3" y="74.8" width="33.3" height="20.9"/></clipPath><filter id="mtn-chalk" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.41" numOctaves="2" seed="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="mask"/>
+          <feComposite in="rough" in2="mask" operator="in"/>
+        </filter></defs>
+      <g filter="url(#mtn-chalk)">
+        <g transform="translate(20.34 6.83) scale(0.46)">
+<path d="M 219.9 -0.3 L 215.9 -0.2 L 220.0 -1.8 L 220.0 21.6 L 213.9 21.6 L 226.0 21.6" stroke="#8fd3ff" stroke-width="3.26"/>
+<path d="M 203.62099999999998 30 L 211.4 29.2 L 219.2 30.0 L 227.0 30.9 L 234.8 30.0" stroke="#8fd3ff" stroke-width="3.37"/>
+<path d="M 212.5 45.1 L 214.1 43.5 L 216.0 42.3 L 218.4 41.7 L 220.5 42.1 L 222.7 43.2 L 224.0 45.0 L 224.6 47.6 L 224.5 49.9 L 223.3 52.7 L 221.1 55.8 L 218.4 59.1 L 216.0 61.6 L 213.8 64.0 L 212.8 65.3 L 226.4 65.3" stroke="#8fd3ff" stroke-width="3.26"/>
+<path d="M 258.5 21.9 L 258.5 38.7" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 251.0 30.2 L 266.3 30.2" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 297.8 0.2 L 293.9 0.3 L 297.9 -1.2 L 297.9 21.6 L 292.0 21.6 L 303.7 21.6" stroke="#ff9fc6" stroke-width="3.26"/>
+<path d="M 281.811 30 L 289.6 29.6 L 297.4 30.7 L 305.2 29.6 L 313.0 30.0" stroke="#ff9fc6" stroke-width="3.37"/>
+<path d="M 291.2 43.8 L 293.1 42.4 L 295.6 41.3 L 297.6 41.3 L 299.7 41.9 L 301.5 43.3 L 302.3 45.2 L 302.7 47.5 L 302.1 49.5 L 300.1 51.0 L 297.9 52.2 L 296.0 52.6 L 294.5 52.6 L 296.3 52.6 L 298.2 52.8 L 300.1 53.5 L 302.1 55.0 L 303.1 56.5 L 303.4 58.1 L 303.3 59.9 L 302.9 61.3 L 301.8 63.0 L 300.1 64.0 L 298.0 64.6 L 295.7 64.6 L 293.6 64.0 L 291.5 62.8 L 290.2 61.6" stroke="#ff9fc6" stroke-width="3.26"/>
+<path d="M 328.9 26.6 L 343.9 26.6" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 328.9 34.2 L 343.9 34.2" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 366.6 41.4 L 366.6 43.3 L 368.5 43.3 L 368.5 41.4 L 366.6 41.4" stroke="#ffe27a" stroke-width="3.26"/>
+<path d="M 367.3 36.4 L 367.6 34.2 L 368.5 31.8 L 371.2 28.2 L 372.7 25.6 L 373.1 23.5 L 372.6 21.3 L 371.4 19.6 L 370.0 18.7 L 367.9 18.4 L 365.9 18.8 L 364.2 19.6 L 362.8 20.9" stroke="#ffe27a" stroke-width="3.26"/>
+        </g>
+<path d="M 114.0 42.9 L 141.0 42.8 L 168.0 42.9 L 195.0 43.2 L 222.0 42.9" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 42.9 L 222.0 48.8 L 222.0 54.6 L 222.1 60.5 L 222.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 66.4 L 195.0 66.2 L 168.0 66.4 L 141.0 66.5 L 114.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 114.0 66.4 L 114.2 60.5 L 113.7 54.6 L 113.9 48.8 L 114.0 42.9" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 168.0 42.9 L 167.7 48.8 L 168.2 54.6 L 168.1 60.5 L 168.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 109.6 67.4 L 116.2 41.9 L 114.0 67.4 L 120.6 41.9 L 118.4 67.4 L 125.0 41.9 L 122.8 67.4 L 129.4 41.9 L 127.2 67.4 L 133.8 41.9 L 131.6 67.4 L 138.2 41.9 L 136.0 67.4 L 142.6 41.9 L 140.4 67.4 L 147.0 41.9 L 144.8 67.4 L 151.4 41.9 L 149.2 67.4 L 155.8 41.9 L 153.6 67.4 L 160.2 41.9 L 158.0 67.4 L 164.6 41.9 L 162.4 67.4 L 169.0 41.9 L 166.8 67.4 L 173.4 41.9 L 171.2 67.4 L 177.8 41.9" stroke="#8fd3ff" stroke-width="3.6" opacity=".75" clip-path="url(#mtn0)"/>
+<path d="M 114.0 73.4 L 141.0 73.1 L 168.0 73.8 L 195.0 73.8 L 222.0 73.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 73.4 L 222.1 79.3 L 222.1 85.2 L 221.8 91.1 L 222.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 97.0 L 195.0 96.7 L 168.0 97.0 L 141.0 96.7 L 114.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 114.0 97.0 L 113.8 91.1 L 113.8 85.2 L 113.7 79.3 L 114.0 73.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 150.0 73.4 L 150.0 79.3 L 150.0 85.2 L 150.2 91.1 L 150.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 186.0 73.4 L 186.0 79.3 L 186.1 85.2 L 186.0 91.1 L 186.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 109.6 98.0 L 116.2 72.4 L 114.0 98.0 L 120.6 72.4 L 118.4 98.0 L 125.0 72.4 L 122.8 98.0 L 129.4 72.4 L 127.2 98.0 L 133.8 72.4 L 131.6 98.0 L 138.2 72.4 L 136.0 98.0 L 142.6 72.4 L 140.4 98.0 L 147.0 72.4 L 144.8 98.0 L 151.4 72.4 L 149.2 98.0 L 155.8 72.4 L 153.6 98.0 L 160.2 72.4" stroke="#ff9fc6" stroke-width="3.6" opacity=".75" clip-path="url(#mtn1)"/>
+      </g>
+      <g transform="translate(149.0 95.0) rotate(-35) scale(0.589)"><rect x="-4" y="-34" width="9" height="36" rx="2.5" fill="#f6f3e6"/><rect x="-4" y="-34" width="9" height="8" rx="2.5" fill="#e2dccb"/></g>
+    </svg>
+    <div class="mt-tile"><span>Ms. Ada</span></div>
+    
+  </div>
+</div>
+</html>

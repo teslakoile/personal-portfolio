@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cover draft: Claude Code Mods</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+/* The desktop app's UI face is Anthropic's own typeface, so it is not copied into
+   this public repo: it loads from the installed Claude app on this machine. */
+@font-face { font-family: "ccm-sans"; font-weight: 300 800; font-display: block; src: url("file:///Applications/Claude.app/Contents/Resources/fonts/AnthropicSans-Romans-Variable-25x258.ttf") format("truetype"); }
+
+/* ---- Claude Code Mods: one window of the desktop app's Code tab (dark) with two
+   Mission Control parts in place: the Steps pane beside the chat, and the context
+   band above the prompt box. The app's own parts (the user message, the prompt box)
+   are plain grey. Five elements: plan head, step rail, band, prompt box, and the window.
+   Sources (claude-code-mods, origin/main): docs/ui-standards.md (Steps tab: spine,
+   badges #3FA66B/#D99A2B, pane #151515; tokens Context #D97757, level green #5BC07D;
+   band: Context pill, figures, part-block bar, grey free groove, red flag and hazard
+   stripes), docs/mission-control/{steps,bar}-approved.png, docs/desktop-rendering.md.
+   Plan and figures are made up. The real pane has 14 steps, tab pills and a counts
+   line; the real band has a cache bracket and a legend: all cut. Layout: one column of three blocks of the same width (pane, band, prompt box), 9px outer padding and 6px between. The narrow piece drops the prompt box and the first and fifth steps. ---- */
+.cw { display: flex; flex-direction: column; gap: 6px; width: 330px; padding: 9px; background: #1B1B1A; color: #F0EFEC; font-family: "ccm-sans", system-ui, sans-serif; font-feature-settings: "dlig" 0, "pnum" 1; font-size: 11px; line-height: 1.4; }
+.cw svg { display: block; flex: none; }
+.cw .chat { flex: none; width: 154px; display: flex; flex-direction: column; justify-content: space-between; }
+.cw .you { align-self: flex-end; padding: 5px 9px; border-radius: 9px; background: #2A2A28; color: #C3C2B7; font-size: 10.5px; line-height: 15px; white-space: nowrap; }
+.cw .low { display: flex; flex-direction: column; gap: 8px; }
+.cw .ask { height: 22px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #3A3A38; color: #6F6D68; font-size: 10.5px; display: flex; align-items: center; }
+.cw .band { padding: 8px 10px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px #3A3A38; background: #161615; }
+.cw .bl { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 10.5px; }
+.cw .cx { display: inline-flex; align-items: center; gap: 4px; height: 17px; padding: 0 5px; border-radius: 5px; background: rgb(217 119 87 / 0.13); box-shadow: inset 0 0 0 1px rgb(217 119 87 / 0.35); }
+.cw .cx svg { width: 8px; height: 8px; }
+.cw .fig { color: #898781; } .cw .fig b { color: #5BC07D; font-weight: 600; }
+.cw .bar { position: relative; display: flex; align-items: stretch; height: 14px; margin-top: 5px; padding-right: 9px; }
+.cw .bar i { display: block; margin-right: 1px; }
+.cw .bar u { flex: 1; display: flex; align-items: center; padding-left: 5px; background: #444; color: #C3C2B7; font-size: 9.5px; text-decoration: none; white-space: nowrap; }
+.cw .bar s { position: absolute; right: 0; top: -2px; bottom: -2px; width: 8px; border-left: 2px solid #E0675A; background: repeating-linear-gradient(135deg, rgb(224 103 90 / 0.7) 0 1px, transparent 1px 3px); }
+.cw .pane { padding: 10px 12px 8px; border-radius: 9px; background: #151515; box-shadow: inset 0 0 0 1px #2E2E2C; }
+.cw .head { display: flex; align-items: baseline; }
+.cw .head h3 { font-size: 12.5px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.cw .head b { margin-left: auto; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cw ol { margin: 4px 0 0; padding: 0; list-style: none; }
+.cw li { position: relative; padding: 0 0 0 18px; }
+.cw li::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: -8px; width: 2px; background: var(--rail); }
+.cw li:last-child::before { content: none; }
+.cw li > svg:first-child { position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #151515; }
+.cw .done { --rail: #3FA66B; } .cw .run { --rail: #D99A2B; } .cw .todo { --rail: #444; }
+.cw .row { display: flex; align-items: center; height: 16px; font-size: 11px; }
+.cw .n { width: 11px; margin-right: 5px; flex: none; text-align: right; color: #898781; font-variant-numeric: tabular-nums; }
+.cw .t { white-space: nowrap; }
+.cw time { margin-left: auto; color: #D99A2B; font-variant-numeric: tabular-nums; }
+.cw .done .t { color: #898781; } .cw .todo .t { color: #C3C2B7; } .cw .run .t { font-weight: 600; }
+
+/* narrow: the pane over the band, 7px outer padding and 7px between */
+.cwn { gap: 7px; width: 258px; padding: 7px; }
+.cwn .pane { width: auto; padding: 7px 11px; }
+.cwn .head h3 { font-size: 12px; } .cwn .head b { font-size: 12px; }
+.cwn .row { font-size: 10.5px; }
+.cwn .band { padding: 4px 6px 5px; }
+.cwn .pane { padding: 7px 11px; }
+.cwn .bar { margin-top: 4px; height: 12px; }
+</style>
+
+<div data-piece="r-claude-code-mods" class="cw">
+  <div class="pane">
+    <div class="head"><h3>Migrate billing tables</h3><b>40%</b></div>
+    <ol><li class="done"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.6" fill="#3FA66B"/><path d="M3.4,6.2 l1.9,2 l3.5,-4.2" fill="none" stroke="#141413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="row"><span class="n">1.</span><span class="t">Write the up migration</span></div></li><li class="done"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.6" fill="#3FA66B"/><path d="M3.4,6.2 l1.9,2 l3.5,-4.2" fill="none" stroke="#141413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="row"><span class="n">2.</span><span class="t">Add the invoices backfill</span></div></li><li class="run"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-opacity="0.28" stroke-width="2"/><path d="M6,1.3 A4.7,4.7 0 1 1 1.3,6" fill="none" stroke="#D99A2B" stroke-width="2" stroke-linecap="round"/></svg><div class="row"><span class="n">3.</span><span class="t">Update the ORM models</span><time>6m</time></div></li><li class="todo"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#8A8A8A" stroke-opacity="0.75" stroke-width="2"/></svg><div class="row"><span class="n">4.</span><span class="t">Fix the failing tests</span></div></li><li class="todo"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#8A8A8A" stroke-opacity="0.75" stroke-width="2"/></svg><div class="row"><span class="n">5.</span><span class="t">Open the PR</span></div></li></ol>
+  </div>
+  <div class="band"><div class="bl"><span class="cx"><svg viewBox="0 0 9 9"><polygon points="4.5,0.3 8.7,4.5 4.5,8.7 0.3,4.5" fill="#D97757"/></svg>Context</span><span class="fig"><b>380k</b> / 1M 38%</span></div>
+<div class="bar"><i style="width:4%;background:#6F8FD8"></i><i style="width:7%;background:#5FB8AE"></i><i style="width:6%;background:#A99BF5"></i><i style="width:3%;background:#E3C95A"></i><i style="width:4%;background:#F0A0C0"></i><i style="width:20%;background:#E08A66"></i><u>620k free</u><s></s></div></div>
+  <div class="ask">Reply</div>
+</div>
+
+<div data-piece="r-claude-code-mods-n" class="cw cwn">
+  <div class="pane">
+    <div class="head"><h3>Migrate billing tables</h3><b>40%</b></div>
+    <ol><li class="done"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.6" fill="#3FA66B"/><path d="M3.4,6.2 l1.9,2 l3.5,-4.2" fill="none" stroke="#141413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="row"><span class="n">2.</span><span class="t">Add the invoices backfill</span></div></li><li class="run"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-opacity="0.28" stroke-width="2"/><path d="M6,1.3 A4.7,4.7 0 1 1 1.3,6" fill="none" stroke="#D99A2B" stroke-width="2" stroke-linecap="round"/></svg><div class="row"><span class="n">3.</span><span class="t">Update the ORM models</span><time>6m</time></div></li><li class="todo"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#8A8A8A" stroke-opacity="0.75" stroke-width="2"/></svg><div class="row"><span class="n">4.</span><span class="t">Fix the failing tests</span></div></li></ol>
+  </div>
+  <div class="band"><div class="bl"><span class="cx"><svg viewBox="0 0 9 9"><polygon points="4.5,0.3 8.7,4.5 4.5,8.7 0.3,4.5" fill="#D97757"/></svg>Context</span><span class="fig"><b>380k</b> / 1M 38%</span></div>
+<div class="bar"><i style="width:4%;background:#6F8FD8"></i><i style="width:7%;background:#5FB8AE"></i><i style="width:6%;background:#A99BF5"></i><i style="width:3%;background:#E3C95A"></i><i style="width:4%;background:#F0A0C0"></i><i style="width:20%;background:#E08A66"></i><u>620k free</u><s></s></div></div>
+</div>
+</html>

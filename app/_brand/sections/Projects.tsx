@@ -103,6 +103,15 @@ export const COVERS_REDESIGN: Record<string, Cover> = {
   Leafmark: { ground: "leafmark", tone: "#8a78d6", w: 56, wn: 81, pieces: [{ file: "r-leafmark", narrow: "r-leafmark-n", flat: "wide" }] },
   "Flee the Faculty": { ground: "flee-the-faculty", tone: "#4fc0dc", w: 64, wn: 82, pieces: [{ file: "r-flee", narrow: "r-flee-n" }] },
   "huly-cli": { ground: "huly-cli", tone: "#f39a3a", w: 72, wn: 82, pieces: [{ file: "r-huly", narrow: "r-huly-n" }] },
+  // Covers Kyle approved on 2026-12-15 for projects not yet in projectsData.ts;
+  // only /samples/new-projects shows them. Sources: scripts/covers/pages/<name>.html.
+  Vocabulary: { ground: "vocabulary", tone: "#3a7bc4", w: 72, wn: 80, pieces: [{ file: "r-vocabulary", narrow: "r-vocabulary-n" }] },
+  Speedreader: { ground: "speedreader", tone: "#27607f", w: 71, wn: 77, pieces: [{ file: "r-speedreader", narrow: "r-speedreader-n" }] },
+  Armada: { ground: "armada", tone: "#6a6fe0", w: 74, wn: 81, pieces: [{ file: "r-armada", narrow: "r-armada-n" }] },
+  "Claude Code Mods": { ground: "claude-code-mods", tone: "#d9708a", w: 67, wn: 82, pieces: [{ file: "r-claude-code-mods", narrow: "r-claude-code-mods-n" }] },
+  "Math Tutor": { ground: "math-tutor", tone: "#6a977e", w: 70, wn: 81, pieces: [{ file: "r-math-tutor", narrow: "r-math-tutor-n" }] },
+  Canopy: { ground: "canopy", tone: "#7fa63a", w: 76, wn: 82, pieces: [{ file: "r-canopy", narrow: "r-canopy-n" }] },
+  Mise: { ground: "mise", tone: "#e0533a", w: 78, wn: 85, pieces: [{ file: "r-mise", narrow: "r-mise-n" }] },
 };
 export type CoverSet = "redesign" | "fallback";
 

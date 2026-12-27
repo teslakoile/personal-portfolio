@@ -21,7 +21,9 @@ The first renders the landing page (narrow pieces), the second the two-across op
 | Thing | Path |
 |---|---|
 | Cover config: ground, piece, width | `COVERS_REDESIGN` in `app/_brand/sections/Projects.tsx` |
-| The drawn pieces, one element each | `scripts/covers/pieces.html` |
+| The drawn pieces, one element each | `scripts/covers/pieces.html` (the first six) |
+| One page per cover, both pieces | `scripts/covers/pages/<name>.html` (covers added from 2026-12-15) |
+| Try a ground, preview a tile at site sizes | `scripts/covers/ground-one.py`, `preview-tile.mjs` |
 | A piece drawn on a live page | `scripts/covers/wishlist-live.mjs` |
 | Ground generator | `scripts/covers/grounds.py` |
 | Capture, export, render | `scripts/covers/capture.mjs`, `export.py`, `shot.mjs` |
@@ -37,10 +39,11 @@ Each rule here came from a round Kyle rejected. The reason is given so you can j
 
 - **One hero UI, chosen before anything is drawn.** Ask what the product is known for and show that: Zervo's card that asks staff to confirm before the assistant writes, not a settings fragment. A tidy fragment of the wrong screen was called a "terrible representation".
 - **Drawn for the tile, not scaled down to it.** A real screen shrunk to a 467px tile puts its text at 7px. Redraw the one feature at tile size with few, large elements, so text shows at 10px or more. Kyle: "feel free to even redesign".
+- **Reads as that product at a glance.** Show its real logo or wordmark, as an image file, and its brand type and colours where the brand matters. A plain dark chat with letter avatars was "logo and branding is very important. which we dont see" (Armada). For a product made of several parts, show two or three of them in place and aligned, not one fragment and not everything: one checklist read as a to-do list, and three parts at once was "too much going on" (Claude Code Mods).
 - **The product's own look and words.** Use its fonts, colour tokens, logo, and real strings, taken from the product as it is today. The layout may be new. Records are made up and plainly fictional. Nothing from confidential client work, ever.
 - **One piece, centred, with clear ground on every side.** Nothing overlaps another element, nothing is cut by the tile, and no loose chip or badge floats beside the piece. Two or three overlapping screenshots read as "cluttered".
-- **No mascot, sprite, or character art** beside clean UI, and no photo with a face. Both pull the eye away from the UI.
-- **A calm ground with a few clearly separate soft shapes**, in a colour that sets the UI off. It does not have to be the product's colour. No objects, patterns, or photographic texture ("way too stylized"), and not one even gradient ("too uniform").
+- **No mascot, sprite, or character art** beside clean UI, and no photo with a face. Both pull the eye away from the UI. A product's own avatars inside its UI are fine: Kyle chose Armada's clay sea-creature avatars over letter tiles ("looks much better"). So is a face that is part of the product: Kyle asked for the tutor on Math Tutor's call screen, at the product's own tile shape.
+- **A calm ground with a few clearly separate soft shapes**, in a colour that sets the UI off. It does not have to be the product's colour. When the product has its own background art or brand palette, take the colours from it, but keep the ground abstract: Vocabulary's ground uses the sky and leaf colours of its painting, because the painting itself broke the family ("we cant just use that image"). A complementary hue picked against the product's main colour was rejected ("why is vocab yellow bg against blue?"). No objects, patterns, or photographic texture ("way too stylized"), and not one even gradient ("too uniform").
 - **One family.** Every wide piece is about 73% of its tile's height and every narrow piece about 76%, so tops and bottoms line up across a row. Same corner radius and shadow, which the CSS already applies.
 
 ## Workflow
@@ -79,7 +82,14 @@ Then draw the narrow piece as a second element, `data-piece="r-<name>-n"`, with 
 - Use free horizontal space before vertical space: put a label and its value on one line.
 - Say in the CSS comment what the narrow piece leaves out.
 
-Capture and look at both:
+A cover can instead be its own page, `scripts/covers/pages/<name>.html`, holding both pieces; the seven covers added on 2026-12-15 are. Copy the `<head>` of `pieces.html`, use relative URLs `../assets/` and `../../../public/`, and capture and preview it with:
+
+```bash
+node scripts/covers/capture.mjs output/covers/drafts --file pages/<name>.html
+node scripts/covers/preview-tile.mjs <name>   # wide, landing, and phone tiles at 2x
+```
+
+For a piece in `pieces.html`, capture and look at both:
 
 ```bash
 node scripts/covers/capture.mjs --only r-<name>
@@ -101,6 +111,7 @@ python3 scripts/covers/grounds.py <name>=12   # another arrangement of the same 
 - Pick a hue no neighbouring tile uses.
 - For a white or pale piece, set `centre` (0.4 to 0.6) so the middle of the ground is deep. A pale shape behind a pale card's edge makes the edge vanish.
 - Try three or four seeds and keep the one with clearly separate shapes.
+- To try colours and seeds without rewriting the shipped grounds, use `python3 scripts/covers/ground-one.py <name> '<json of the ground() arguments>'`, which writes `output/covers/drafts/bg-<name>.webp` for `preview-tile.mjs`. Copy the chosen values into `grounds.py`.
 
 ### 5. Register and export
 
@@ -117,7 +128,8 @@ Add the project to `COVERS_REDESIGN`, keyed by its exact `name` in `projectsData
 - Keep `w`, `wn`, `file`, and `narrow` on one line in that order: `export.py` reads them from this file.
 
 ```bash
-python3 scripts/covers/export.py
+python3 scripts/covers/export.py                       # captures in output/covers
+python3 scripts/covers/export.py output/covers/drafts   # captures of pages/<name>.html
 ```
 
 `export.py` saves the wide piece at 2x of a 467px tile and the narrow piece at 3.45x of a 303px tile, which is 3x of the 348px tile a phone shows. It warns when a wide piece is outside 68% to 76% of its tile's height, or a narrow one outside 72% to 78%. Change the width or the drawing until neither warns.

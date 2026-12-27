@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Mise cover pieces (draft)</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+/* Geist, the font the artifact loads from Google Fonts (latin subset, variable weight). */
+@font-face { font-family: "Mise Geist"; font-weight: 100 900; font-display: block; src: url("../assets/mise-geist.woff2") format("woff2"); }
+
+/* ---- Mise: the process chart is the whole piece, drawn as critical-path-kitchen.html draws it ----
+   ~/Desktop/Coding/recipe-app (teslakoile/mise, origin/main): page/critical-path-kitchen.html
+   (:root tokens, .chart, .ing, .cell, .crit, .tail, .free), page/scheduler.js (layout() rows and
+   cells, the 1 + 0.6 log2 time axis, run on recipes/lemon-garlic-chicken-orzo.json),
+   brand/final/mise-lockup.png (copied to scripts/covers/assets/mise-lockup.png).
+   Wide: the real grid cropped to its first five steps (season to simmer; finish, serve, spinach,
+   parmesan, parsley rows are cut), 9 of 14 ingredient rows (salt, pepper cut), hand-set column
+   widths with a 36px minimum (the log axis bent), "Season"/"Simmer" short labels, no quantities, no legend.
+   Narrow: a tidier crop from Sear to Simmer, 5 ingredient rows, hand-set column widths (not the
+   log axis), no Season or lemon rows, no slack text, "Dice" for the Dice, Mince step. */
+.mi { width: 376px; padding-bottom: 10px; background: #fff; font-family: "Mise Geist", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #2B2828; }
+.mi header { display: flex; align-items: center; height: 32px; padding: 0 12px; background: #F5F5F2; border-bottom: 1px solid rgba(43,40,40,.1); margin-bottom: 10px; }
+.mi header img { height: 20px; width: auto; }
+.mi header span { margin-left: auto; display: flex; align-items: center; gap: 6px; color: rgba(43,40,40,.62); font-size: 11px; }
+.mi header i { width: 14px; height: 3px; background: #E0533A; }
+.mi .ch { display: grid; grid-template-columns: 60px 1fr; margin: 0 12px; background: #FBFBF9; border: 1px solid rgba(43,40,40,.18); border-radius: 5px; overflow: hidden; }
+.mi .ings { display: grid; grid-template-rows: var(--rows); background: #fff; border-right: 1px solid rgba(43,40,40,.18); position: relative; z-index: 1; }
+.mi .ings p { display: flex; align-items: center; padding: 0 7px; border-bottom: 1px solid rgba(43,40,40,.1); color: rgba(43,40,40,.86); font-size: 10px; line-height: 1; white-space: nowrap; }
+.mi .ings p:last-child { border-bottom: 0; }
+.mi .plot { position: relative; }
+.mi .cell, .mi .tail { position: absolute; box-shadow: 0 0 0 .5px rgba(43,40,40,.18); }
+.mi .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 2px; text-align: center; font-size: 10.5px; font-weight: 500; line-height: 1.2; color: #2B2828; }
+.mi .cell small { color: rgba(43,40,40,.62); font-size: 10px; font-weight: 400; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mi .crit { box-shadow: 0 0 0 .5px rgba(43,40,40,.18), inset 0 -3px 0 #E0533A; }
+.mi .sk { background: #93C5FD; }   /* --eq1, the lidded skillet */
+.mi .co { background: #E7E2DA; }   /* --counter */
+/* the slack tail: the step's fill at 45% on white, a sparse dotted line, as .tail draws it */
+.mi .tail { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, #E7E2DA 45%, #fff); }
+.mi .tail::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: radial-gradient(circle, rgba(43,40,40,.38) 1px, transparent 1.4px) 0 50% / 10px 2px repeat-x; }
+.mi .tail span { position: relative; background: #F5F3EF; padding: 0 6px; white-space: nowrap; color: rgba(43,40,40,.62); font-size: 10px; }
+.mi .tail span { background: color-mix(in srgb, #E7E2DA 45%, #fff); }
+
+.mi .tail.short::before { content: none; }  /* the page hides the dots on tails under 44px */
+.min { width: 260px; padding-bottom: 8px; }
+.min header { height: 28px; padding: 0 10px; margin-bottom: 7px; }
+.min header img { height: 16px; }
+.min header span { font-size: 10px; }
+.min .ch { grid-template-columns: 52px 1fr; margin: 0 10px; }
+.min .ings p { padding: 0 7px; }
+</style>
+
+<div data-piece="r-mise" class="mi">
+  <header><img src="../assets/mise-lockup.png" alt="mise"><span><i></i>Critical Path</span></header>
+<div class="ch">
+<div class="ings" style="--rows:18px 15px 15px 17px 17px 15px 15px 40px 15px">
+<p>chicken</p>
+<p>paprika</p>
+<p>olive oil</p>
+<p>onion</p>
+<p>garlic</p>
+<p>butter</p>
+<p>orzo</p>
+<p>lemon</p>
+<p>broth</p>
+</div>
+<div class="plot">
+<div class="tail " style="left:70px;width:66px;top:48px;height:34px"></div>
+<div class="tail " style="left:44px;width:176px;top:112px;height:40px"><span>12 min slack</span></div>
+<div class="cell co crit" style="left:0px;width:44px;top:0px;height:33px">Season<small>2 min</small></div>
+<div class="cell sk crit" style="left:44px;width:92px;top:0px;height:48px">Sear Chicken<small>8 min</small><small>Hands-Free</small></div>
+<div class="cell co" style="left:0px;width:70px;top:48px;height:34px">Dice, Mince<small>4 min</small></div>
+<div class="cell sk crit" style="left:136px;width:48px;top:0px;height:97px">Soften Onion<small>3 min</small></div>
+<div class="cell sk crit" style="left:184px;width:36px;top:0px;height:112px">Toast<small>1 min</small></div>
+<div class="cell co" style="left:0px;width:44px;top:112px;height:40px">Zest Lemon<small>2 min</small></div>
+<div class="cell sk crit" style="left:220px;width:72px;top:0px;height:167px">Simmer<small>13 min</small><small>Hands-Free</small></div>
+</div>
+</div>
+</div>
+
+<div data-piece="r-mise-n" class="mi min">
+  <header><img src="../assets/mise-lockup.png" alt="mise"><span><i></i>Critical Path</span></header>
+<div class="ch">
+<div class="ings" style="--rows:30px 16px 16px 19px 19px">
+<p>chicken</p>
+<p>onion</p>
+<p>garlic</p>
+<p>butter</p>
+<p>orzo</p>
+</div>
+<div class="plot">
+<div class="tail short" style="left:40px;width:22px;top:30px;height:32px"></div>
+<div class="cell sk crit" style="left:0px;width:62px;top:0px;height:30px">Sear<small>Hands-Free</small></div>
+<div class="cell co" style="left:0px;width:40px;top:30px;height:32px">Dice<small>4 min</small></div>
+<div class="cell sk crit" style="left:62px;width:44px;top:0px;height:81px">Soften<small>3 min</small></div>
+<div class="cell sk crit" style="left:106px;width:36px;top:0px;height:100px">Toast</div>
+<div class="cell sk crit" style="left:142px;width:46px;top:0px;height:100px">Simmer<small>13 min</small></div>
+</div>
+</div>
+</div>
+</html>

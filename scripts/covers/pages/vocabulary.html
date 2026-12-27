@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Vocabulary cover piece (draft)</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+/* ---- Vocabulary: the answer side, with the caution that says when not to use the word ----
+   teslakoile/vocabulary at origin/main: src/Review.tsx (answer block: Heading, gloss,
+   Caution), src/components/caution.tsx (inside a card the caution drops its shadow and
+   becomes a tinted panel: bg-muted, rounded-md, red "Careful" strip), src/App.tsx (top bar
+   wordmark "Vocabulary" in EB Garamond), src/index.css (.paper card on the sky: white,
+   ink oklch(0.29 0 0), .lift shadow, 12px radius, muted oklch(0.96 0.012 255), red
+   oklch(0.57 0.19 27), sky #3a7bc4). Logo: public/projects/marks/vocabulary.png, the app's
+   public/icon-512.png (the stamp V). The ground is the app's painting, src/assets/sky.webp.
+   Word, gloss and caution are from .scratch/vocab-pwa/corpus/raw/24-bolster.json (the first
+   sentence of the caution). Fonts: EB Garamond, Host Grotesk.
+   Narrow leaves out: the wordmark text (the logo stays, beside the word). */
+@font-face { font-family: "EB Garamond Variable"; font-weight: 400 800; font-display: block; src: url("../assets/vocabulary-eb-garamond.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk Variable"; font-weight: 300 800; font-display: block; src: url("../assets/vocabulary-host-grotesk.woff2") format("woff2"); }
+.vc { width: 336px; height: 212px; padding: 14px 16px 0; border-radius: 12px; background: #fff; font-family: "Host Grotesk Variable", system-ui, sans-serif; font-weight: 400; color: oklch(0.29 0 0); }
+.vc header { display: flex; align-items: center; gap: 8px; }
+.vc header img { width: 22px; height: 22px; border-radius: 5px; }
+.vc header b { font: 400 17px/1 "EB Garamond Variable", Georgia, serif; }
+.vc h3 { margin-top: 12px; font: 400 40px/1 "EB Garamond Variable", Georgia, serif; }
+.vc .gloss { margin-top: 4px; font-size: 16px; line-height: 1.25; }
+.vc .care { margin-top: 12px; overflow: hidden; border-radius: 8px; background: oklch(0.96 0.012 255); }
+.vc .care b { display: flex; align-items: center; gap: 6px; padding: 9px 12px 0; color: oklch(0.57 0.19 27); font-size: 11.5px; font-weight: 600; line-height: 1; }
+.vc .care b svg { width: 13px; height: 13px; }
+.vc .care p { padding: 7px 12px 11px; font-size: 11.5px; line-height: 1.4; }
+
+/* Narrow: the wordmark text goes; the logo sits at the right of the word's row. */
+.vcn { width: 252px; height: 148px; padding: 11px 12px 0; }
+.vcn .top { display: flex; align-items: center; justify-content: space-between; }
+.vcn .top img { width: 24px; height: 24px; border-radius: 6px; }
+.vcn h3 { margin-top: 0; font-size: 34px; }
+.vcn .gloss { margin-top: 2px; font-size: 13.5px; }
+.vcn .care { margin-top: 8px; border-radius: 7px; }
+.vcn .care b { padding: 7px 10px 0; font-size: 10.5px; }
+.vcn .care p { padding: 5px 10px 8px; font-size: 10.5px; line-height: 1.38; }
+</style>
+
+<div data-piece="r-vocabulary" class="vc">
+  <header><img src="../../../public/projects/marks/vocabulary.png" alt=""><b>Vocabulary</b></header>
+  <h3>bolster</h3>
+  <p class="gloss">to strengthen</p>
+  <div class="care">
+    <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Careful</b>
+    <p>It admits the thing is weak now, so use it only when you mean that.</p>
+  </div>
+</div>
+
+<div data-piece="r-vocabulary-n" class="vc vcn">
+  <div class="top"><h3>bolster</h3><img src="../../../public/projects/marks/vocabulary.png" alt=""></div>
+  <p class="gloss">to strengthen</p>
+  <div class="care">
+    <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Careful</b>
+    <p>It admits the thing is weak now, so use it only when you mean that.</p>
+  </div>
+</div>
+</html>
