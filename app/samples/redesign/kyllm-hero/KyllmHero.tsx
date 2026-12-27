@@ -31,7 +31,7 @@ type Card = { name: string; description: string; slug: string; ground: string };
 
 const HIGHLIGHTS: Card[] = [
   { name: "Experience", description: "4+ years building software products, data platforms, and AI agents for enterprises and startups", slug: "experience", ground: "#9e2a16" },
-  { name: "Certifications", description: "10 professional certifications across OpenAI, AWS, Azure, Google Cloud, and Databricks", slug: "certifications", ground: "#2c4a66" },
+  { name: "Certifications", description: "11 professional certifications across OpenAI, AWS, Azure, Google Cloud, and Databricks", slug: "certifications", ground: "#2c4a66" },
   { name: "Industries", description: "Built for clients in financial services, investment management, education, and compliance", slug: "industries", ground: "#2f6b4f" },
   { name: "Speaking", description: "International, national, and local talks on AI coding agents, generative AI, and engineering workflows", slug: "speaking", ground: "#7a4e0c" },
 ];

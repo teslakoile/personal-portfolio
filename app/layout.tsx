@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
 // characters, where Bing and Google cut descriptions off.
 const siteTitle = "Kyle Naranjo | Data, AI/ML, and Software Engineering";
 const siteDescription =
-  "Kyle Naranjo has 4+ years in data, AI/ML, and software engineering. Kyle has earned 10 certifications across OpenAI, AWS, Azure, Google Cloud, and Databricks.";
+  "Kyle Naranjo has 4+ years in data, AI/ML, and software engineering. Kyle has earned 11 certifications across OpenAI, AWS, Azure, Google Cloud, and Databricks.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kylenaranjo.cv"),

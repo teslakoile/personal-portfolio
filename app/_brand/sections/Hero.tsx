@@ -34,7 +34,11 @@ export function Hero({ portrait, aligned, extra, strip, tools }: { portrait?: Re
       <Row>
         <div className={aligned ? `${s.hero} ${s.heroAligned}` : s.hero}>
           <div className={s.heroCopy}>
-            <h1 className={b.h1}>I build <span className={b.accent}>AI agents</span>, data pipelines, and cloud infrastructure.</h1>
+            <div className={s.heroTitleBox}>
+              <h1 className={`${b.h1} ${s.heroTitle}`}>
+                I engineer <br /><span className={b.accent}>data + AI</span> platforms <br />and applications
+              </h1>
+            </div>
             <p className={`${b.sub} ${s.heroSub}`}>{sample.hero.subhead}</p>
             <div className={s.heroCta}>
               <Button href={sample.hero.primaryCta.href} contact><Send size={16} strokeWidth={2} aria-hidden="true" />Get in Touch</Button>

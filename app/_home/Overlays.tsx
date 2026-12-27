@@ -178,7 +178,7 @@ function AskAnything({ onClose }: { onClose: () => void }) {
 /* =============================== TYPING TEST =============================== */
 
 const SENTENCES = [
-  "I build AI agents, data pipelines, and cloud infrastructure.",
+  "I engineer data + AI platforms and applications.",
   "Exact matching missed 748,000 duplicate pairs. Probabilistic linkage found them.",
   "Ship the pipeline, watch the dashboards, trust the checks you wrote.",
   "Fifteen million records walk in. Seven million unique customers walk out.",

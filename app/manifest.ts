@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kyle Naranjo",
     short_name: "Kyle Naranjo",
-    description: "I build AI agents, data pipelines, and cloud infrastructure.",
+    description: "I engineer data + AI platforms and applications",
     start_url: "/",
     display: "standalone",
     background_color: "#faf9f7",

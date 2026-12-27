@@ -198,7 +198,7 @@ export default function BrandingPage() {
           <Section id="type" title="Type" note="Geist at weights 400 and 500, with tabular numerals everywhere.">
             <div className={s.specs}>
               <Spec name="Display" spec="62px · 500 · -2px">
-                <p className={b.h1}>I build <span className={b.accent}>AI agents</span>, data pipelines, and cloud infrastructure.</p>
+                <p className={b.h1}>I engineer <span className={b.accent}>data + AI</span> platforms and applications</p>
               </Spec>
               <Spec name="Section heading" spec="42px · 500 · coral number 16px">
                 <p className={b.h2}><span className={b.num}>06</span>Community &amp; <span className={b.accent}>Speaking</span></p>

@@ -33,9 +33,9 @@ export const sample = {
 
   hero: {
     eyebrow: "DATA & AI INFRASTRUCTURE",
-    headline: "I build AI agents, data pipelines, and cloud infrastructure.",
+    headline: "I engineer data + AI platforms and applications",
     subhead:
-      "I work with enterprise clients in financial services, investment management, education, and compliance.",
+      "For enterprises and startups in financial services, education, and compliance",
     primaryCta: { label: "Get in Touch", href: "mailto:kyle.naranjo@gmail.com" },
   },
 
