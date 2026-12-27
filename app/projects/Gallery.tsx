@@ -234,7 +234,7 @@ export function Gallery({ perPage = 12 }: { perPage?: number }) {
               aria-label={proj.name}
             >
               <motion.div variants={wipe} className={p.wipe}>
-                <motion.div variants={settle}><CoverTile p={proj} /></motion.div>
+                <motion.div variants={settle}><CoverTile p={proj} film /></motion.div>
               </motion.div>
               <motion.div variants={rise} className={p.cardTop}>
                 <div className={p.nameText}>

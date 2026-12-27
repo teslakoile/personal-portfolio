@@ -116,11 +116,12 @@ export const COVERS_REDESIGN: Record<string, Cover> = {
 export type CoverSet = "redesign" | "fallback";
 
 /* Covers in motion (the landing page since 2026-12-07, option V on
-   /samples/projects-entry; option W plays them on hover): each project's
+   /samples/projects-entry; option W plays them on hover; /projects plays
+   them too): each project's
    cover film, a short loop of the product being used, drawn as the whole tile
    from scripts/covers/scenes/<name>.html by scripts/covers/scene.mjs
    (.claude/skills/cover-film/SKILL.md). */
-const MOTION: Record<string, string> = {
+export const MOTION: Record<string, string> = {
   Zervo: "f-zervo-table", VSenses: "f-vsenses", Wishlist: "f-wishlist", Leafmark: "f-leafmark", "Flee the Faculty": "f-flee", "huly-cli": "f-huly",
 };
 /** loop: plays while on screen; hover: plays while the pointer is on the card; drift: the ground drifts and the piece floats, with no video */
