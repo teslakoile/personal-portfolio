@@ -16,7 +16,7 @@ export type HomeCardVariant = "current" | "f" | "g" | "h" | "i" | "j" | "k" | "l
 export const HOME_CARD: HomeCardVariant = "u";
 
 export const HOME_CARD_ALT =
-  "Kyle Naranjo at kylenaranjo.cv: I build AI agents, data pipelines, and cloud infrastructure.";
+  "Kyle Naranjo at kylenaranjo.cv: I engineer data + AI platforms and applications";
 export const HOME_CARD_SIZE = { width: 1200, height: 630 };
 
 const PAPER = "#faf9f7";
@@ -37,11 +37,11 @@ type Seg = [string, boolean];
 
 const NB = "\u00a0";
 
-/** the hero headline as three lines, "AI agents" in coral and its comma in ink, as on the hero */
+/** the hero headline as three lines, "data + AI" in coral, as on the hero */
 const LINES: Seg[][] = [
-  [[`I${NB}build${NB}`, false], [`AI${NB}agents`, true], [",", false]],
-  [[`data${NB}pipelines,${NB}and`, false]],
-  [[`cloud${NB}infrastructure.`, false]],
+  [[`I${NB}engineer`, false]],
+  [[`data${NB}+${NB}AI${NB}`, true], ["platforms", false]],
+  [[`and${NB}applications`, false]],
 ];
 
 /** the card that shipped before the options, kept as it was for comparison */
@@ -63,8 +63,8 @@ function Headline({ size, weight, tracking, lines, leading = 1, centre = false }
       {lines.map((line, i) => (
         <div key={i} style={{ display: "flex", whiteSpace: "pre" }}>
           {line.map(([text, coral], j) => (
-            // satori leaves a gap between runs; pull a lone comma back onto the word before it
-            <span key={j} style={{ color: coral ? CORAL : INK, marginLeft: text === "," ? -size * 0.14 : 0 }}>
+            // satori leaves a gap between runs; pull the next run back so the space matches the others
+            <span key={j} style={{ color: coral ? CORAL : INK, marginLeft: j > 0 ? -size * 0.12 : 0 }}>
               {text}
             </span>
           ))}

@@ -392,8 +392,8 @@
   .bandIn { padding-block: 56px 60px; }
 }
 
-/* a phone on its side: under 500px of height the headline steps down to two
-   lines so the hero's buttons are not all below the fold */
+/* a phone on its side: under 500px of height the headline steps down in
+   size so the hero's buttons are not all below the fold */
 @media (pointer: coarse) and (max-height: 500px) {
   .h1 { font-size: 30px; }
 }
