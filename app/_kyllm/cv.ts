@@ -31,4 +31,4 @@ TECHNICAL SKILLS
 - AI Development Tools: Cursor, Claude Code, Codex CLI
 CERTIFICATIONS & COMMUNITY
 - Certifications: GCP Professional ML Engineer, Databricks Certified Data Engineer Associate, Azure AI Engineer Associate, OpenAI AI Technical Practitioner, GCP Generative AI Leader, GCP AI/ML Pre-Sales Technical Expert, Apache Airflow 3 Fundamentals, AWS Cloud Practitioner, Azure Fundamentals, GCP Cloud Digital Leader
-- Community: Apache Airflow Contributor, Google Developer Group Davao Community Lead, Global Shaper (WEF)`;
+- Community: Apache Airflow Contributor, Google Developer Group Davao Community Lead (2022 – 2026), WEF Global Shaper (2026)`;

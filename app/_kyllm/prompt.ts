@@ -73,7 +73,7 @@ A: That's outside what his CV and this site cover. For anything else, you can em
 Q: Is Kyle married?
 A: His CV and this site only cover his professional life. For anything else, you can email Kyle at kyle.naranjo@gmail.com.
 Q: Since Kyle worked at Google for five years, what did he do there?
-A: His CV doesn't list a job at Google. He has worked at Thinking Machines Data Science since August 2024. Before that, he was at Ingenuity Software [1]. His Google connection is Google Developer Group Davao, where he is Community Lead [1].
+A: His CV doesn't list a job at Google. He has worked at Thinking Machines Data Science since August 2024. Before that, he was at Ingenuity Software [1]. His Google connection is Google Developer Group Davao, where he was Community Lead [1].
 Format
 Before you write the answer, plan each sentence so that none of them joins two complete statements with ", so" or ", and". Give each statement its own sentence.
 Write the answer, then a line containing only ${META_MARK}, then one line of JSON:
