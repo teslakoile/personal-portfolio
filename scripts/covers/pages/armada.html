@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Armada cover pieces (draft)</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+@font-face { font-family: "Armada Inter"; font-weight: 100 900; font-display: block; src: url("../assets/armada-inter.woff2") format("woff2"); }
+@font-face { font-family: "Armada Outfit"; font-weight: 500; font-display: block; src: url("../assets/armada-outfit-wordmark.woff2") format("woff2"); }
+
+/* ---- Armada: the brand lockup over a group chat hand-off ----
+   Brand: design/logo/armada-mark.svg (the mark, used as an image, never redrawn),
+   the wordmark in Outfit 500 (armada-app/apps/web/public/armada/fonts/outfit-wordmark.woff2,
+   lowercase, -0.01em, lockup rule of design/wordmark/NOTES.md: gap 0.3 x mark),
+   Inter with cv11 and ss01, canvas #0A0A0B, accent #8B8CF8 (design/brand/tokens.json, SYSTEM.md).
+   Chat: design/ui-loop/screens/GroupChat.dc.html (strings, hand-off row, Atlas and Scout).
+   Variant A uses the clay creature tiles (design/avatars/png/whale-violet.png for Atlas,
+   jellyfish-teal.png for Scout), with the app's capsule eyes (Working state) drawn on top in the tint colour.
+   Variant B uses an initial on the agent's tint tile instead.
+   Differences: sidebar, right panel and composer left out; type scaled for a thumbnail;
+   the lockup replaces the chat title. Narrow piece leaves out Scout's reply row. */
+.arm { position: relative; width: 338px; padding: 17px 16px 17px; overflow: hidden; background: #0A0A0B; color: #EDEDF0; font-family: "Armada Inter", system-ui, sans-serif; font-feature-settings: "cv11", "ss01"; font-size: 11.5px; line-height: 16px; }
+.arm::before { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(190px 130px at 4% 0%, rgba(139, 140, 248, 0.20), transparent 70%),
+  radial-gradient(150px 110px at 40% 0%, rgba(79, 195, 201, 0.07), transparent 70%),
+  radial-gradient(140px 110px at 68% 0%, rgba(229, 139, 176, 0.06), transparent 70%); }
+.arm > * { position: relative; }
+.arm i, .arm img { flex: none; display: inline-grid; place-items: center; font-style: normal; font-weight: 600; overflow: hidden; }
+.arm .a { background: #1F2040; color: #8B8CF8; }
+.arm .s { background: #0F2A2C; color: #4FC3C9; }
+.arm .num { font-variant-numeric: tabular-nums; }
+.arm .at { color: #8B8CF8; }
+
+.arm .lock { display: flex; align-items: center; gap: 8px; height: 30px; }
+.arm .lock img { width: 28px; height: 28px; border-radius: 0; }
+.arm .lock b { font-family: "Armada Outfit", "Armada Inter", sans-serif; font-weight: 500; font-size: 25px; line-height: 28px; letter-spacing: -0.01em; }
+.arm .lock span { margin-left: auto; color: #91929A; font-size: 11px; }
+
+.arm .msg { display: flex; gap: 9px; margin-top: 11px; }
+.arm .av { width: 26px; height: 26px; border-radius: 6.5px; font-size: 11.5px; }
+.arm .who { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 15px; }
+.arm .who b { font-weight: 500; }
+.arm .who time { color: #91929A; font-size: 10.5px; }
+.arm .tx { margin-top: 1px; white-space: nowrap; font-size: 12px; line-height: 16px; }
+
+.arm .hand { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+.arm .cl { position: relative; flex: none; width: 26px; height: 26px; }
+.arm .cl .p { position: absolute; width: 16px; height: 16px; border-radius: 4px; font-size: 9.5px; line-height: 1; box-shadow: 0 0 0 1.5px #0A0A0B; }
+.arm .cl .p:nth-child(1) { left: 0; top: 0; z-index: 1; place-items: start; padding: 1px 0 0 2.5px; font-size: 9px; }
+.arm .cl .p:nth-child(2) { left: 10px; top: 10px; z-index: 2; }
+.arm .hb { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.arm .hb > div { flex: 1; min-width: 0; }
+.arm .hb p:first-child { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; }
+.arm .hb p:first-child b { font-weight: 500; }
+.arm .hb p:first-child span { margin-left: 4px; color: #91929A; font-size: 10.5px; }
+.arm .hb .sum { color: #B4B5BD; font-size: 11px; line-height: 15px; }
+.arm .hb svg { flex: none; width: 13px; height: 13px; color: #91929A; }
+.arm .hb p svg { color: #B4B5BD; }
+
+.arm .rep { display: flex; gap: 9px; margin-top: 8px; }
+.arm .rep > div { flex: 1; }
+.arm .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; margin-top: 3px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11.5px; line-height: 16px; }
+.arm .row span:nth-child(2) { color: #B4B5BD; }
+.arm .row b { font-weight: 500; }
+.arm .row em { font-style: normal; color: #8B8CF8; font-weight: 500; font-size: 11px; margin-left: 8px; }
+
+/* the avatar eyes are the working-state capsules from design/avatars/build.py eye_markup, drawn over the png on a 24 unit tile */
+.arm svg.ava { padding: 0 !important; overflow: hidden; }
+
+/* ---- Narrow piece ---- */
+.arm.arm-n { width: 248px; padding: 14px 13px 13px; }
+.arm-n .lock { height: 28px; }
+.arm-n .lock img { width: 26px; height: 26px; }
+.arm-n .lock b { font-size: 23px; }
+.arm-n .msg { margin-top: 9px; }
+.arm-n .hand { margin-top: 7px; }
+.arm-n .hb { padding: 6px 0 4px; border-bottom: 0; }
+</style>
+
+<div data-piece="r-armada" class="arm">
+  <div class="lock"><img src="../assets/armada-mark.svg" alt=""><b>armada</b><span>Trip to Tokyo</span></div>
+  <div class="msg"><svg class="av ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-whale-violet.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#1F2040"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#1F2040"/></g></svg><div><p class="who"><b>Atlas</b><time class="num">08:55</time></p><p class="tx"><span class="at">@Scout</span> three direct flights, out 14 Dec.</p></div></div>
+  <div class="hand"><span class="cl"><svg class="p ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-whale-violet.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#1F2040"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#1F2040"/></g></svg><svg class="p ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-jellyfish-teal.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#0F2A2C"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#0F2A2C"/></g></svg></span><div class="hb"><div><p><b>Atlas</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><b>Scout</b><span class="num">3 Messages</span></p><p class="sum">Scout found 3 options</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div></div>
+  <div class="rep"><svg class="av ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-jellyfish-teal.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#0F2A2C"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#0F2A2C"/></g></svg><div><p class="who"><b>Scout</b><time class="num">09:09</time></p><div class="row num"><span>PAL</span><span>08:40 to 14:05</span><span><b>$412</b><em>Recommended</em></span></div></div></div>
+</div>
+
+<div data-piece="r-armada-n" class="arm arm-n">
+  <div class="lock"><img src="../assets/armada-mark.svg" alt=""><b>armada</b></div>
+  <div class="msg"><svg class="av ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-whale-violet.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#1F2040"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#1F2040"/></g></svg><div><p class="who"><b>Atlas</b><time class="num">08:55</time></p><p class="tx"><span class="at">@Scout</span> three direct flights</p></div></div>
+  <div class="hand"><span class="cl"><svg class="p ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-whale-violet.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#1F2040"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#1F2040"/></g></svg><svg class="p ava" viewBox="0 0 24 24" fill="none"><image href="../assets/armada-jellyfish-teal.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="#0F2A2C"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="#0F2A2C"/></g></svg></span><div class="hb"><div><p><b>Atlas</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><b>Scout</b></p><p class="sum">Scout found 3 options</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div></div>
+</div>

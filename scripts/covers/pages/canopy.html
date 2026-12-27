@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Canopy cover pieces (draft 2)</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+@font-face { font-family: "Canopy Geist"; font-weight: 100 900; font-display: block; src: url("../assets/canopy-geist.woff2") format("woff2"); }
+@font-face { font-family: "Canopy Geist Mono"; font-weight: 100 900; font-display: block; src: url("../assets/canopy-geist-mono.woff2") format("woff2"); }
+
+/* ---- Canopy: an answer from Kyle's bookmarks, with the saved pages it cites ----
+   kyle-second-brain src/canopy/static/index.html (:root tokens, .q, .a, .cite,
+   .srcs, .src, renderSources; cite .on marks the opened source) and
+   docs/brand/canopy-mark.svg (public/projects/marks/canopy.png).
+   Differences: the product's "Sources 2 of 6" header row is left out (it is uppercase mono); no nav, no history column, no composer, no
+   "answered" footer; the question is smaller than the product's 22px.
+   Narrow leaves out: the header bar (the mark sits beside the question), the
+   second sentence of the answer, and the sources header row. */
+.cn { width: 340px; background: #fff; color: #020202; font-family: "Canopy Geist", system-ui, sans-serif; }
+.cn header { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-bottom: 1px solid #E3E0DE; background: #F9F9F9; }
+.cn header img { width: 20px; height: 20px; }
+.cn header b { font-size: 14px; font-weight: 600; letter-spacing: -0.04em; }
+.cnb { padding: 12px 14px 14px; }
+.cn h3 { font-size: 14.5px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; }
+.cn .a { margin-top: 7px; color: #2E2C2B; font-size: 11.5px; line-height: 1.55; }
+.cn .cite { display: inline-flex; align-items: center; justify-content: center; height: 15px; min-width: 15px; margin: 0 1px; padding: 0 3px; border-radius: 3px; background: #E1F0E6; color: #165E3C; font: 500 10px/1 "Canopy Geist Mono", ui-monospace, monospace; vertical-align: 1px; }
+.cn .cite.on { background: #1E7A4F; color: #fff; }
+.cn .srcs { margin-top: 11px; border: 1px solid #E3E0DE; border-radius: 6px; overflow: hidden; }
+.cn .sh { display: flex; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #E3E0DE; color: #8A8380; font: 500 10px/14px "Canopy Geist Mono", ui-monospace, monospace; letter-spacing: -0.01em; }
+.cn .src { display: grid; grid-template-columns: 15px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 7px 10px; }
+.cn .src + .src { border-top: 1px solid #E3E0DE; }
+.cn .src.on { background: #F0F7F2; }
+.cn .src .cite { margin: 0; }
+.cn .t { display: block; font-size: 11.5px; font-weight: 500; line-height: 15px; white-space: nowrap; }
+.cn .host { display: block; color: #8A8380; font: 10px/14px "Canopy Geist Mono", ui-monospace, monospace; letter-spacing: -0.01em; white-space: nowrap; }
+
+.cnn { width: 258px; padding: 15px 13px 15px; }
+.cnn h3 { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.cnn h3 img { width: 17px; height: 17px; flex: none; }
+.cnn .a { margin-top: 6px; font-size: 11px; line-height: 1.5; }
+.cnn .srcs { margin-top: 12px; }
+.cnn .src { grid-template-columns: 15px auto 1fr; gap: 0 7px; padding: 8px 9px; }
+.cnn .t { font-size: 11px; }
+.cnn .host { justify-self: end; letter-spacing: -0.05em; font-size: 9.5px; margin-left: 6px; }
+</style>
+
+<div data-piece="r-canopy" class="cn">
+  <header><img src="../../../public/projects/marks/canopy.png" alt=""><b>canopy</b></header>
+  <div class="cnb">
+    <h3>What does 12 Factor Agents say about context?</h3>
+    <p class="a">Build the context window yourself <span class="cite on">1</span><span class="cite">2</span>.</p>
+    <div class="srcs">
+      <div class="src on"><span class="cite on">1</span><span><span class="t">12 Factor Agents</span><span class="host">github.com</span></span></div>
+      <div class="src"><span class="cite">2</span><span><span class="t">Context engineering</span><span class="host">anthropic.com</span></span></div>
+    </div>
+  </div>
+</div>
+
+<div data-piece="r-canopy-n" class="cn cnn">
+  <h3><img src="../../../public/projects/marks/canopy.png" alt="">What does 12 Factor Agents say?</h3>
+  <p class="a">Build the context window yourself <span class="cite on">1</span><span class="cite">2</span>.</p>
+  <div class="srcs">
+    <div class="src on"><span class="cite on">1</span><span class="t">12 Factor Agents</span><span class="host">github.com</span></div>
+    <div class="src"><span class="cite">2</span><span class="t">Context engineering</span><span class="host">anthropic.com</span></div>
+  </div>
+</div>
+</html>

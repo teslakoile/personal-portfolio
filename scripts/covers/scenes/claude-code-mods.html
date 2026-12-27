@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Claude Code Mods cover in motion</title>
+<!--
+  The Claude Code Mods cover as a short film, made with .claude/skills/cover-film.
+  A request is sent in Claude Code, and Mission Control's Steps pane and Context
+  bar follow the work. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  ask   the Claude Code prompt box: "Migrate the billing tables" is
+               typed and sent, then shows as the sent message with typing dots
+    3.0  work  the card grows into the narrow still (Steps pane over the Context
+               bar). Step 3 completes (3.9): its ring closes while the percent
+               counts 40 to 60, the check pops, the rail turns green, step 4
+               starts and is lit, and the Context figures grow 380k to 420k
+    6.2  back to the prompt box, so frame T is frame 0
+
+  Sources: claude-code-mods origin/main, mods/mission-control/hooks/steps.tsx
+  (badges, rail by state, right-hand time: amber running, grey once done),
+  hooks/plan.ts (planPercent, fmtShort), hooks/band.tsx (figures, bar, free),
+  docs/ui-standards.md; colours and layout from
+  scripts/covers/pages/claude-code-mods.html; public/logos/claude.svg.
+  The plan, request and figures are made up. The ring closing on completion is
+  the film's own transition: in the product the badge swaps to the check.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+@font-face { font-family: "ccm-sans"; font-weight: 300 800; font-display: block; src: url("file:///Applications/Claude.app/Contents/Resources/fonts/AnthropicSans-Romans-Variable-25x258.ttf") format("truetype"); }
+
+.cw { display: flex; flex-direction: column; gap: 6px; width: 330px; padding: 9px; background: #1B1B1A; color: #F0EFEC; font-family: "ccm-sans", system-ui, sans-serif; font-feature-settings: "dlig" 0, "pnum" 1; font-size: 11px; line-height: 1.4; }
+.cw svg { display: block; flex: none; }
+.cw .chat { flex: none; width: 154px; display: flex; flex-direction: column; justify-content: space-between; }
+.cw .you { align-self: flex-end; padding: 5px 9px; border-radius: 9px; background: #2A2A28; color: #C3C2B7; font-size: 10.5px; line-height: 15px; white-space: nowrap; }
+.cw .low { display: flex; flex-direction: column; gap: 8px; }
+.cw .ask { height: 22px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #3A3A38; color: #6F6D68; font-size: 10.5px; display: flex; align-items: center; }
+.cw .band { padding: 8px 10px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px #3A3A38; background: #161615; }
+.cw .bl { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 10.5px; }
+.cw .cx { display: inline-flex; align-items: center; gap: 4px; height: 17px; padding: 0 5px; border-radius: 5px; background: rgb(217 119 87 / 0.13); box-shadow: inset 0 0 0 1px rgb(217 119 87 / 0.35); }
+.cw .cx svg { width: 8px; height: 8px; }
+.cw .fig { color: #898781; } .cw .fig b { color: #5BC07D; font-weight: 600; }
+.cw .bar { position: relative; display: flex; align-items: stretch; height: 14px; margin-top: 5px; padding-right: 9px; }
+.cw .bar i { display: block; margin-right: 1px; }
+.cw .bar u { flex: 1; display: flex; align-items: center; padding-left: 5px; background: #444; color: #C3C2B7; font-size: 9.5px; text-decoration: none; white-space: nowrap; }
+.cw .bar s { position: absolute; right: 0; top: -2px; bottom: -2px; width: 8px; border-left: 2px solid #E0675A; background: repeating-linear-gradient(135deg, rgb(224 103 90 / 0.7) 0 1px, transparent 1px 3px); }
+.cw .pane { padding: 10px 12px 8px; border-radius: 9px; background: #151515; box-shadow: inset 0 0 0 1px #2E2E2C; }
+.cw .head { display: flex; align-items: baseline; }
+.cw .head h3 { font-size: 12.5px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.cw .head b { margin-left: auto; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cw ol { margin: 4px 0 0; padding: 0; list-style: none; }
+.cw li { position: relative; padding: 0 0 0 18px; }
+.cw li::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: -8px; width: 2px; background: var(--rail); }
+.cw li:last-child::before { content: none; }
+.cw li > svg:first-child { position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #151515; }
+.cw .done { --rail: #3FA66B; } .cw .run { --rail: #D99A2B; } .cw .todo { --rail: #444; }
+.cw .row { display: flex; align-items: center; height: 16px; font-size: 11px; }
+.cw .n { width: 11px; margin-right: 5px; flex: none; text-align: right; color: #898781; font-variant-numeric: tabular-nums; }
+.cw .t { white-space: nowrap; }
+.cw time { margin-left: auto; color: #D99A2B; font-variant-numeric: tabular-nums; }
+.cw .done .t { color: #898781; } .cw .todo .t { color: #C3C2B7; } .cw .run .t { font-weight: 600; }
+
+/* narrow: the pane over the band, 7px outer padding and 7px between */
+.cwn { gap: 7px; width: 258px; padding: 7px; }
+.cwn .pane { width: auto; padding: 7px 11px; }
+.cwn .head h3 { font-size: 12px; } .cwn .head b { font-size: 12px; }
+.cwn .row { font-size: 10.5px; }
+.cwn .band { padding: 4px 6px 5px; }
+.cwn .pane { padding: 7px 11px; }
+.cwn .bar { margin-top: 4px; height: 12px; }
+
+#tile { font-family: "ccm-sans", system-ui, sans-serif; font-feature-settings: "dlig" 0, "pnum" 1; color: #F0EFEC; }
+#card { background: #1B1B1A; }
+#toast { display: none; }
+h3 { margin: 0; }
+.who { color: #F0EFEC; font-weight: 600; font-size: 11px; }
+.who img { width: 14px; height: 14px; border-radius: 0; }
+#hd { left: 12px; top: 10px; margin: 0; }
+
+/* ask: the prompt box */
+.pr { width: 240px; height: 76px; }
+.pr .who { position: absolute; left: 12px; top: 10px; height: 15px; margin: 0; }
+.pr .box { position: absolute; left: 10px; right: 10px; top: 34px; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 9px; border-radius: 4px; box-shadow: inset 0 0 0 1px #3A3A38; background: #161615; font-size: 11px; white-space: nowrap; }
+.pr .txt { display: flex; align-items: center; }
+.pr .ph { color: #77746E; }
+.pr .caret { display: inline-block; width: 1.5px; height: 13px; background: #F0EFEC; }
+.pr .send { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
+.pr .you { position: absolute; right: 10px; top: 33px; padding: 4px 9px; border-radius: 4px; background: #2E2E2B; color: #E4E2DC; font-size: 10.5px; line-height: 15px; white-space: nowrap; }
+.pr .dots { position: absolute; left: 13px; bottom: 10px; display: flex; gap: 4px; }
+.pr .dots i { width: 5px; height: 5px; border-radius: 50%; background: #D97757; }
+
+/* work: the narrow still (258 x 148), at the still tile's scale */
+.wk { width: 249.3px; height: 143px; }
+.wk .cwn { transform: scale(0.9662); transform-origin: 0 0; background: none; }
+.cwn .pane, .cwn .band { border-radius: 5px; }
+.cw .cx { border-radius: 4px; }
+.cw .bar u { font-size: 9.85px; font-variant-numeric: tabular-nums; }
+.cw .fig { font-variant-numeric: tabular-nums; }
+.cw li::before { content: none; }
+.cw li .rail { position: absolute; left: 5px; top: 8px; bottom: -8px; width: 2px; background: #3FA66B; }
+.cw li .rail b { position: absolute; left: 0; top: 0; width: 2px; background: #3FA66B; }
+.cw li .rail.amber { background: #D99A2B; }
+.cw li > svg { position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #151515; }
+.cw li > svg:first-child { background: #151515; }
+.cw li .row { position: relative; }
+.cw li .lit { position: absolute; left: -3px; right: -5px; top: 0; bottom: 0; border-radius: 3px; background: rgb(217 154 43 / 0.14); }
+.cw li .row > span, .cw li .row > time { position: relative; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/logos/claude.svg" alt="">Claude Code</p>
+    <div class="L pr">
+      <p class="who"><img src="../../../public/logos/claude.svg" alt="">Claude Code</p>
+      <div class="box">
+        <span class="txt"><span class="t">Migrate the billing tables</span><span class="caret"></span><span class="ph">Reply</span></span>
+        <span class="send"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M2.5 5.5 6 2l3.500 3.500"/></svg></span>
+      </div>
+      <div class="you">Migrate the billing tables</div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="L wk">
+      <div class="cw cwn">
+        <div class="pane">
+          <div class="head"><h3>Migrate billing tables</h3><b class="pct">40%</b></div>
+          <ol>
+            <li class="done"><span class="rail"></span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.6" fill="#3FA66B"/><path d="M3.4,6.2 l1.9,2 l3.5,-4.2" fill="none" stroke="#141413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="row"><span class="n">2.</span><span class="t">Add the invoices backfill</span></div></li>
+            <li class="s3 run"><span class="rail amber"><b></b></span><svg class="r3" viewBox="0 0 12 12"><circle class="trk" cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-opacity="0.28" stroke-width="2"/><circle class="arc" cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-width="2" stroke-linecap="round"/></svg><svg class="c3" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.6" fill="#3FA66B"/><path d="M3.4,6.2 l1.9,2 l3.5,-4.2" fill="none" stroke="#141413" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="row"><span class="n">3.</span><span class="t">Update the ORM models</span><time>6m</time></div></li>
+            <li class="s4 todo"><svg class="o4" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.7" fill="none" stroke="#8A8A8A" stroke-opacity="0.75" stroke-width="2"/></svg><svg class="r4" viewBox="0 0 12 12"><circle class="trk" cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-opacity="0.28" stroke-width="2"/><circle class="arc" cx="6" cy="6" r="4.7" fill="none" stroke="#D99A2B" stroke-width="2" stroke-linecap="round"/></svg><div class="row"><i class="lit"></i><span class="n">4.</span><span class="t">Fix the failing tests</span><time>1s</time></div></li>
+          </ol>
+        </div>
+        <div class="band"><div class="bl"><span class="cx"><svg viewBox="0 0 9 9"><polygon points="4.5,0.3 8.7,4.5 4.5,8.7 0.3,4.5" fill="#D97757"/></svg>Context</span><span class="fig"><b class="used">380k</b> / 1M <span class="share">38%</span></span></div>
+          <div class="bar"><i style="width:4%;background:#6F8FD8"></i><i style="width:7%;background:#5FB8AE"></i><i style="width:6%;background:#A99BF5"></i><i style="width:3%;background:#E3C95A"></i><i style="width:4%;background:#F0A0C0"></i><i class="msg" style="width:20%;background:#E08A66"></i><u class="free">620k free</u><s></s></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script src="hand.js"></script>
+<script>
+Film.hand({ color: "#d97757", hand: ".pr .send", text: ".pr .box" });
+const { p, ease, smooth, inOut, lerp, mix, $, $$, bump } = Film;
+const T = 207 / 30; // the return cut at BACK, then Film.SETTLE for its springs
+window.T = T;
+/* Claude Code Mods' rose ground (scripts/covers/grounds.py) */
+const PAL = ["#d9708a", "#f2a99c", "#a84e72", "#ee9396", "#fbe4dc"];
+const CUT = 3.0, BACK = 186 / 30; // 6.2 s
+const CUTS = [[CUT, "ask", "work"], [BACK, "work", "ask"]];
+const SIZE = { ask: [240, 76], work: [249.3, 143] };
+const LAYER = { ask: ".pr", work: ".wk" };
+const RESET = BACK - 0.02; // the prompt box goes back to empty while the work scene hides it
+const CLICKS = [0.66, 2.28];
+const SEND = 2.56, DONE = 3.9, CHECK = 4.25, NEXT = 4.55;
+const C = 2 * Math.PI * 4.7;
+
+let P;
+function setup() {
+  const at = (sel) => Film.at(sel, "ask", SIZE, LAYER);
+  const box = at(".pr .box"), send = at(".pr .send");
+  P = { typed: Film.chars(".pr .t"), box: [box[0] + 34, box[1] + 4], send: [send[0] + 5, send[1] + 6], enter: [Film.W + 14, box[1] + 34] };
+}
+
+/* a running badge: a turning arc that covers `frac` of the ring */
+function arc(sel, angle, frac, color) {
+  const a = $(sel + " .arc");
+  a.style.strokeDasharray = `${C * frac} ${C}`;
+  a.style.stroke = color;
+  a.setAttribute("transform", `rotate(${angle - 90} 6 6)`);
+  $(sel + " .trk").style.stroke = color;
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  const card = Film.card(t, CUTS, SIZE, LAYER, bump(t, [CLICKS[1]], 0.22));
+  // on the way back the spring overshoots below the prompt card's height, but
+  // its box ends 10px above the edge: shrink it only when that gap nears 4px, so the box
+  // does not come in narrower than the card
+  if (card.to === "ask" && card.at !== null) {
+    const el = $(".pr"), k = Film.dspring(t - card.at - Film.IN_AT, 2.6, 0.55);
+    el.style.transform = `translateY(${6 * (1 - k)}px) scale(${Math.min(1, card.h / 72) * (0.94 + 0.06 * k)})`;
+    el.style.transformOrigin = "50% 27px";
+  }
+  Film.header(t, CUT, BACK);
+
+  // ask: the request is typed and sent
+  const live = t < RESET;
+  const t0 = 0.8, per = 0.042;
+  const sent = live && t >= SEND;
+  let n = 0;
+  P.typed.forEach((c, i) => { const on = live && !sent && t >= t0 + i * per; if (on) n++; c.style.display = on ? "" : "none"; });
+  const typedAll = t0 + P.typed.length * per;
+  const focus = live && t >= CLICKS[0] && !sent;
+  $(".pr .caret").style.display = focus && (t < typedAll || Math.floor((t - typedAll) / 0.45) % 2 === 0) ? "" : "none";
+  $(".pr .ph").style.display = n === 0 ? "" : "none";
+  $(".pr .ph").style.marginLeft = focus ? "2px" : "0";
+  $(".pr .box").style.boxShadow = `inset 0 0 0 1px ${mix("#3A3A38", "#77746E", focus ? ease(p(t, CLICKS[0], 0.15)) : 0)}`;
+  $(".pr .box").style.visibility = sent ? "hidden" : "visible";
+  const send = $(".pr .send");
+  send.style.background = n ? "#D97757" : "#33322F";
+  send.style.color = n ? "#fff" : "#77746E";
+  send.style.scale = String(1 - 0.1 * bump(t, [CLICKS[1]]));
+  const you = $(".pr .you");
+  you.style.visibility = sent ? "visible" : "hidden";
+  const pop = Film.dspring(t - SEND, 2.6, 0.55);
+  you.style.transformOrigin = "100% 100%";
+  you.style.transform = sent ? `scale(${0.92 + 0.08 * pop})` : "none";
+  $$(".pr .dots i").forEach((d, i) => {
+    d.style.visibility = sent ? "visible" : "hidden";
+    d.style.opacity = String(0.35 + 0.65 * Math.max(0, Math.sin((t - SEND) * 9 - i * 1.1)));
+  });
+
+  // work: step 3 completes and step 4 starts; the percent is (done + share) / 5
+  const w = t < BACK + 0.2; // the work scene keeps its end state until it has faded
+  const share = w ? inOut(p(t, DONE, CHECK - DONE)) : 0;
+  $(".wk .pct").textContent = `${Math.round(40 + 20 * share)}%`;
+  const done = w && t >= CHECK, next = w && t >= NEXT;
+  const spin = (from) => (Math.max(0, t - from) / 1.1) * 360;
+  arc(".wk .r3", spin(CUT), lerp(0.75, 1, share), share > 0 ? mix("#D99A2B", "#3FA66B", share) : "#D99A2B");
+  $(".wk .r3").style.visibility = done ? "hidden" : "";
+  const c3 = $(".wk .c3");
+  c3.style.visibility = done ? "" : "hidden";
+  c3.style.transform = `scale(${0.6 + 0.4 * Film.dspring(t - CHECK, 2.6, 0.45)})`;
+  const s3 = $(".wk .s3");
+  s3.className = `s3 ${done ? "done" : "run"}`;
+  s3.querySelector("time").style.color = done ? "#898781" : "#D99A2B";
+  s3.querySelector(".rail b").style.height = `${100 * (w ? inOut(p(t, CHECK + 0.05, NEXT - CHECK - 0.05)) : 0)}%`;
+  $(".wk .s4").className = `s4 ${next ? "run" : "todo"}`;
+  $(".wk .o4").style.visibility = next ? "hidden" : "";
+  $(".wk .r4").style.visibility = next ? "" : "hidden";
+  arc(".wk .r4", spin(NEXT), 0.75, "#D99A2B");
+  const tm = $(".wk .s4 time");
+  tm.style.visibility = next ? "visible" : "hidden";
+  tm.textContent = `${1 + Math.max(0, Math.floor(t - NEXT))}s`;
+  $(".wk .lit").style.opacity = String(next ? ease(p(t, NEXT, 0.2)) : 0);
+
+  // the Context figures grow with the next step: used, share and free agree
+  const grow = w ? inOut(p(t, NEXT, 0.5)) : 0;
+  const used = Math.round(380 + 40 * grow);
+  $(".wk .used").textContent = `${used}k`;
+  $(".wk .share").textContent = `${Math.round(used / 10)}%`;
+  $(".wk .free").textContent = `${1000 - used}k free`;
+  $(".wk .msg").style.width = `${20 + 4 * grow}%`;
+
+  // pointer: in to the box; while the request is typed it moves on to Send
+  Film.pointer(t, [
+    [0, ...P.enter], [0.04, ...P.enter], [0.62, ...P.box], [0.82, ...P.box], [1.55, ...P.send], [2.36, ...P.send],
+    [2.86, Film.W + 14, P.send[1] + 30], [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

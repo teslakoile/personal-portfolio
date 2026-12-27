@@ -122,7 +122,9 @@
 </div>
 
 <script src="film.js"></script>
+<script src="hand.js"></script>
 <script>
+Film.hand({ color: "#4F7750", hand: ".sam .sw" });
 const { p, ease, inOut, lerp, mix, $, $$, bump, dspring } = Film;
 const T = 6.0; // the return cut at 5.3, then Film.SETTLE for its springs
 window.T = T;

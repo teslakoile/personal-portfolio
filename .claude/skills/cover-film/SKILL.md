@@ -12,7 +12,7 @@ The two reference films:
 - `scripts/covers/scenes/vsenses.html`: two scenes and a toast. Start from this one.
 - `scripts/covers/scenes/zervo-table.html`: four scenes, typing with highlighted words, a price that rolls over. The film Kyle approved first.
 
-Both are built on the shared `film.js` and `film.css`. Kyle approved the motion in them (the springs, the fade through, the pointer, the corners), so a new film uses them as they are. Do not change `film.js` or `film.css` to suit one film: a change there changes every film. If a film needs a new kind of motion, add a helper beside the existing ones and leave their behaviour alone.
+Both are built on the shared `film.js` and `film.css`. Kyle approved the motion in them (the springs, the fade through, the corners), so a new film uses them as they are. Do not change `film.js` or `film.css` to suit one film: a change there changes every film. If a film needs a new kind of motion, add a helper beside the existing ones and leave their behaviour alone.
 
 ## Where things are
 
@@ -20,6 +20,7 @@ Both are built on the shared `film.js` and `film.css`. Kyle approved the motion 
 |---|---|
 | A film's source, one page per project | `scripts/covers/scenes/<name>.html` |
 | Shared motion (ground, card, pointer, typing, easing) | `scripts/covers/scenes/film.js` |
+| The pointer (hand movement, shapes, colour) | `scripts/covers/scenes/hand.js` |
 | Shared frame (tile, ground, card, pointer, header) | `scripts/covers/scenes/film.css` |
 | Renderer | `scripts/covers/scene.mjs` |
 | Shipped films | `public/projects/covers/f-<name>.mp4` |
@@ -79,7 +80,7 @@ Copy `scripts/covers/scenes/vsenses.html` to `<name>.html` and change, in order:
 
 `film.js` gives you `Film.ground`, `Film.card` (the scene swap; cuts are `[time, from, to]`), `Film.lift` and `Film.toast` (a toast on the card's edge), `Film.header`, `Film.pointer`, `Film.chars` (splits text for typing), `Film.at` (an element's position once its scene has settled, for the pointer path), `Film.bump` (a press), `Film.dspring` (a damped spring for anything that arrives), `Film.SETTLE`, and the easings `ease`, `smooth`, and `inOut`. Everything is a pure function of `t`, so any frame can be rendered alone.
 
-Pointer rules: it moves like a hand, each move bowed slightly and eased in and out (`Film.pointer` does this), at most about 800 px/s at its peak. Faster moves jump 30 px or more between frames and look like teleporting, which Kyle rejected. Give a move across the card at least 0.55 s and a short move at least 0.35 s, and check with `node scripts/covers/pointer-speed.mjs <name>`. It does not visit a spot just to wait there: while text is typed it moves on to the next control. It enters from just off the tile, clicks a field before typing in it, waits somewhere it covers no text while typing, presses the main button, then leaves before the effect scene.
+Pointer rules: load `hand.js` after `film.js` and call `Film.hand({ color, hand, text })` first. `color` is the product's own colour, `hand` selects what it can click (the arrow turns into a hand), and `text` selects its fields (a text beam). Kyle picked this on 2026-12-27 (option C on `/samples/film-cursor`), after finding the old pointer "too basic and robotic" and the same in every film: that one was a black arrow on an even glide that always bent the same way. Now each move is fast, lands a little off, and is corrected, on its own curve; `seed` draws another set if a path crosses text badly. The shape changes in one frame, as a real cursor does: a morph showed jagged blobs. Keep moves at most about 800 px/s at their peak: faster ones jump 30 px or more between frames and look like teleporting, which Kyle rejected. Give a move across the card at least 0.55 s and a short move at least 0.35 s, and check with `node scripts/covers/pointer-speed.mjs <name>`. It does not visit a spot just to wait there: while text is typed it moves on to the next control. It enters from just off the tile, clicks a field before typing in it, waits somewhere it covers no text while typing, presses the main button, then leaves before the effect scene.
 
 ### 4. Render and check
 

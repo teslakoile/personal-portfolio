@@ -97,7 +97,9 @@
 </div>
 
 <script src="film.js"></script>
+<script src="hand.js"></script>
 <script>
+Film.hand({ color: "#5d49b8", hand: ".chip" });
 const { p, ease, lerp, mix, $, $$, bump } = Film;
 const T = 5.7; // the return cut at 5.0, then Film.SETTLE for its springs
 window.T = T;

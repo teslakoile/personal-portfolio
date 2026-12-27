@@ -7,7 +7,8 @@ import { RailSound } from "../_brand/RailSound";
 import { UiSound } from "../_brand/UiSound";
 import { describe } from "../_brand/chipNotes";
 import { LinkIcon, linkKind } from "../_brand/linkIcons";
-import { COVERS_REDESIGN } from "../_brand/sections/Projects";
+import { CoverVideo } from "../_brand/sections/CoverVideo";
+import { COVERS_REDESIGN, MOTION } from "../_brand/sections/Projects";
 import type { Project } from "../_brand/sections/projectsData";
 import { PROJECTS } from "../_brand/sections/projectsData";
 import s from "../_brand/sections/sections.module.css";
@@ -48,9 +49,12 @@ export function PageHead({ note }: { note?: ReactNode }) {
   );
 }
 
-/** A cover tile: the shipped ground with its one UI piece, at any aspect ratio. */
-export function CoverTile({ p: proj, ratio = "16 / 10", className }: { p: Project; ratio?: string; className?: string }) {
+/** A cover tile: the shipped ground with its one UI piece, at any aspect ratio.
+    With `film`, the project's cover film plays over it while it is on screen,
+    as on the landing page. */
+export function CoverTile({ p: proj, ratio = "16 / 10", className, film = false }: { p: Project; ratio?: string; className?: string; film?: boolean }) {
   const c = COVERS_REDESIGN[proj.name];
+  const clip = film ? MOTION[proj.name] : undefined;
   if (!c) return null;
   return (
     <div
@@ -65,6 +69,7 @@ export function CoverTile({ p: proj, ratio = "16 / 10", className }: { p: Projec
           <img key={file} data-on={x.narrow ? (n ? "narrow" : "wide") : undefined} data-flat={x.flat === true || (x.flat === "wide" && n === 0) ? "" : undefined} src={`/projects/covers/${file}.webp`} alt="" />
         ) : null)))}
       </div>
+      {clip ? <CoverVideo src={`/projects/covers/${clip}.mp4`} mode="loop" film={clip.startsWith("f-")} /> : null}
     </div>
   );
 }

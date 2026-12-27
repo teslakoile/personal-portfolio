@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Math Tutor cover in motion</title>
+<!--
+  The Math Tutor cover as a short film, made with .claude/skills/cover-film. The
+  student starts the lesson and the tutor writes on the board.
+  Rendered by scripts/covers/scene.mjs math-tutor.
+
+  Scenes (seconds):
+    0.0  ready  the board with the Start Lesson button; one click, then it
+                reads Connecting
+    2.0  board  the card grows into the narrow still (tutor tile, board). The
+                chalk writes 1/2 + 1/3 = ?, then each bar and its hatching,
+                with the tutor tile ringed green while she speaks. Done at 5.9,
+                held 1.4 s
+    7.3  back to ready, so frame T is frame 0
+
+  Sources (math-tutor-demo, read only): prototypes/screens/B-1-ready.png (the
+  button on the board), prototypes/live/index.html (tokens, .tile.active,
+  Start Lesson, the #chalk filter), live.js (Connecting, stroke-by-stroke
+  drawing with the stick at the tip), board.js (drawing order: numerator, rule,
+  denominator; bar sides, dividers, hatching). The board SVG is the still's
+  (pages/math-tutor.html). Timing is compressed, the stick is smoothed across
+  the hatching and between strokes, and the lesson's spoken topic choice is
+  left out.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+#tile { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #e8eaf0; }
+#card { background: #0f1115; }
+#card::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid #2a2f3a; border-radius: 5px; pointer-events: none; }
+/* the header sits where the still's does */
+#hd { left: 8.9px; top: 6.9px; height: 15.75px; margin: 0; font-size: 12.3px; line-height: 15.75px; font-weight: 650; letter-spacing: -.005em; }
+.board { position: absolute; border: 4px solid #6b4f37; border-radius: 5px; overflow: hidden;
+  background: radial-gradient(ellipse 40% 30% at 30% 40%, rgba(255,255,255,.035), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 75% 65%, rgba(255,255,255,.03), transparent 70%), #263b31;
+  box-shadow: inset 0 0 28px rgba(0,0,0,.5), 0 1px 0 #3a2a1c; }
+
+.ready { width: 204px; height: 82px; }
+.ready .board { left: 7px; top: 28px; width: 190px; height: 47px; display: grid; place-items: center; }
+.ready .go { width: 112px; height: 25px; padding: 0; border: 0; border-radius: 4px; background: #5b8cff; color: #fff; font: 650 11px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+
+/* the narrow still at its size on the tile (250 x 146 at 0.985) */
+.lesson { width: 246.25px; height: 143.8px; }
+.mtn { position: absolute; left: 0; top: 0; width: 250px; height: 146px; transform: scale(.985); transform-origin: 0 0; }
+.mtn .board { left: 7px; top: 28px; width: 236px; height: 111px; }
+.ink-svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.ink-svg g.ink g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hand { position: absolute; left: 11px; top: 32px; overflow: visible; }
+.tutor { position: absolute; left: 6px; top: 6px; width: 100px; height: 91px; border-radius: 6px; overflow: hidden; border: 1px solid #2a2f3a; background: #2b2f38 url("../assets/math-tutor-tutor.jpg") 45% 30% / cover no-repeat; }
+.tutor i { position: absolute; inset: 0; border-radius: 5px; box-shadow: inset 0 0 0 2px #3fbf7f; opacity: 0; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p id="hd">Math Tutor</p>
+    <div class="L ready">
+      <div class="board"><button class="go">Start Lesson</button></div>
+    </div>
+    <div class="L lesson">
+      <div class="mtn">
+        <div class="board">
+          <svg class="ink-svg" width="228" height="103" viewBox="0 0 228 103" aria-hidden="true">
+      <defs><clipPath id="mtn0"><rect x="115.3" y="44.2" width="51.3" height="20.9"/></clipPath><clipPath id="mtn1"><rect x="115.3" y="74.8" width="33.3" height="20.9"/></clipPath><filter id="mtn-chalk" filterUnits="userSpaceOnUse" x="-8" y="-8" width="244" height="119">
+          <feTurbulence type="fractalNoise" baseFrequency="1.41" numOctaves="2" seed="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="mask"/>
+          <feComposite in="rough" in2="mask" operator="in"/>
+        </filter></defs>
+      <g class="ink"><g filter="url(#mtn-chalk)">
+        <g transform="translate(20.34 6.83) scale(0.46)">
+<path d="M 219.9 -0.3 L 215.9 -0.2 L 220.0 -1.8 L 220.0 21.6 L 213.9 21.6 L 226.0 21.6" stroke="#8fd3ff" stroke-width="3.26"/>
+<path d="M 203.62099999999998 30 L 211.4 29.2 L 219.2 30.0 L 227.0 30.9 L 234.8 30.0" stroke="#8fd3ff" stroke-width="3.37"/>
+<path d="M 212.5 45.1 L 214.1 43.5 L 216.0 42.3 L 218.4 41.7 L 220.5 42.1 L 222.7 43.2 L 224.0 45.0 L 224.6 47.6 L 224.5 49.9 L 223.3 52.7 L 221.1 55.8 L 218.4 59.1 L 216.0 61.6 L 213.8 64.0 L 212.8 65.3 L 226.4 65.3" stroke="#8fd3ff" stroke-width="3.26"/>
+<path d="M 258.5 21.9 L 258.5 38.7" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 251.0 30.2 L 266.3 30.2" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 297.8 0.2 L 293.9 0.3 L 297.9 -1.2 L 297.9 21.6 L 292.0 21.6 L 303.7 21.6" stroke="#ff9fc6" stroke-width="3.26"/>
+<path d="M 281.811 30 L 289.6 29.6 L 297.4 30.7 L 305.2 29.6 L 313.0 30.0" stroke="#ff9fc6" stroke-width="3.37"/>
+<path d="M 291.2 43.8 L 293.1 42.4 L 295.6 41.3 L 297.6 41.3 L 299.7 41.9 L 301.5 43.3 L 302.3 45.2 L 302.7 47.5 L 302.1 49.5 L 300.1 51.0 L 297.9 52.2 L 296.0 52.6 L 294.5 52.6 L 296.3 52.6 L 298.2 52.8 L 300.1 53.5 L 302.1 55.0 L 303.1 56.5 L 303.4 58.1 L 303.3 59.9 L 302.9 61.3 L 301.8 63.0 L 300.1 64.0 L 298.0 64.6 L 295.7 64.6 L 293.6 64.0 L 291.5 62.8 L 290.2 61.6" stroke="#ff9fc6" stroke-width="3.26"/>
+<path d="M 328.9 26.6 L 343.9 26.6" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 328.9 34.2 L 343.9 34.2" stroke="#f4f2e8" stroke-width="3.26"/>
+<path d="M 366.6 41.4 L 366.6 43.3 L 368.5 43.3 L 368.5 41.4 L 366.6 41.4" stroke="#ffe27a" stroke-width="3.26"/>
+<path d="M 367.3 36.4 L 367.6 34.2 L 368.5 31.8 L 371.2 28.2 L 372.7 25.6 L 373.1 23.5 L 372.6 21.3 L 371.4 19.6 L 370.0 18.7 L 367.9 18.4 L 365.9 18.8 L 364.2 19.6 L 362.8 20.9" stroke="#ffe27a" stroke-width="3.26"/>
+        </g>
+<path d="M 114.0 42.9 L 141.0 42.8 L 168.0 42.9 L 195.0 43.2 L 222.0 42.9" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 42.9 L 222.0 48.8 L 222.0 54.6 L 222.1 60.5 L 222.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 66.4 L 195.0 66.2 L 168.0 66.4 L 141.0 66.5 L 114.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 114.0 66.4 L 114.2 60.5 L 113.7 54.6 L 113.9 48.8 L 114.0 42.9" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 168.0 42.9 L 167.7 48.8 L 168.2 54.6 L 168.1 60.5 L 168.0 66.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 109.6 67.4 L 116.2 41.9 L 114.0 67.4 L 120.6 41.9 L 118.4 67.4 L 125.0 41.9 L 122.8 67.4 L 129.4 41.9 L 127.2 67.4 L 133.8 41.9 L 131.6 67.4 L 138.2 41.9 L 136.0 67.4 L 142.6 41.9 L 140.4 67.4 L 147.0 41.9 L 144.8 67.4 L 151.4 41.9 L 149.2 67.4 L 155.8 41.9 L 153.6 67.4 L 160.2 41.9 L 158.0 67.4 L 164.6 41.9 L 162.4 67.4 L 169.0 41.9 L 166.8 67.4 L 173.4 41.9 L 171.2 67.4 L 177.8 41.9" stroke="#8fd3ff" stroke-width="3.6" opacity=".75" clip-path="url(#mtn0)"/>
+<path d="M 114.0 73.4 L 141.0 73.1 L 168.0 73.8 L 195.0 73.8 L 222.0 73.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 73.4 L 222.1 79.3 L 222.1 85.2 L 221.8 91.1 L 222.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 222.0 97.0 L 195.0 96.7 L 168.0 97.0 L 141.0 96.7 L 114.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 114.0 97.0 L 113.8 91.1 L 113.8 85.2 L 113.7 79.3 L 114.0 73.4" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 150.0 73.4 L 150.0 79.3 L 150.0 85.2 L 150.2 91.1 L 150.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 186.0 73.4 L 186.0 79.3 L 186.1 85.2 L 186.0 91.1 L 186.0 97.0" stroke="#f4f2e8" stroke-width="1.5"/>
+<path d="M 109.6 98.0 L 116.2 72.4 L 114.0 98.0 L 120.6 72.4 L 118.4 98.0 L 125.0 72.4 L 122.8 98.0 L 129.4 72.4 L 127.2 98.0 L 133.8 72.4 L 131.6 98.0 L 138.2 72.4 L 136.0 98.0 L 142.6 72.4 L 140.4 98.0 L 147.0 72.4 L 144.8 98.0 L 151.4 72.4 L 149.2 98.0 L 155.8 72.4 L 153.6 98.0 L 160.2 72.4" stroke="#ff9fc6" stroke-width="3.6" opacity=".75" clip-path="url(#mtn1)"/>
+      </g></g>
+    </svg>
+          <div class="tutor"><i></i></div>
+        </div>
+        <!-- the chalk, above the board so its frame does not cut it on the top line -->
+        <svg class="hand" width="228" height="103" viewBox="0 0 228 103" aria-hidden="true"><g class="stick" transform="translate(149 95)"><g transform="rotate(-35) scale(0.589)"><rect x="-4" y="-34" width="9" height="36" rx="2.5" fill="#f6f3e6"/><rect x="-4" y="-34" width="9" height="8" rx="2.5" fill="#e2dccb"/></g></g></svg>
+      </div>
+    </div>
+  </div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script src="hand.js"></script>
+<script>
+Film.hand({ color: "#3f6fd8", hand: ".go" });
+const { p, ease, smooth, lerp, $, $$, bump } = Film;
+const T = 8.0; // the return cut at 7.3, then Film.SETTLE for its springs
+window.T = T;
+/* Math Tutor's ground colours (scripts/covers/grounds.py), placed as in the still */
+const PAL = ["#6a977e", "#86ac8e", "#f0e4c6", "#2f5a47", "#c5d3ae"];
+const CUTS = [[2.0, "ready", "lesson"], [7.3, "lesson", "ready"]];
+const SIZE = { ready: [204, 82], lesson: [246.25, 143.8] };
+const LAYER = { ready: ".ready", lesson: ".lesson" };
+const CLICK = 1.2;
+const REST = [149, 95]; // where the still leaves the chalk
+const HATCH = { 17: "#mtn0 rect", 24: "#mtn1 rect" };
+/* [first path, one past last, start, end]: equation, bar, hatching, bar, hatching */
+const PHASES = [[0, 12, 2.35, 4.0], [12, 17, 4.06, 4.46], [17, 18, 4.5, 5.0], [18, 24, 5.05, 5.45], [24, 25, 5.49, 5.9]];
+const GLYPH_START = [3, 5, 8, 10]; // "+", "1/3", "=", "?" get a longer lift
+
+let strokes;
+function setup() {
+  const paths = $$(".ink path");
+  strokes = [];
+  paths.forEach((el) => { el.setAttribute("pathLength", "1"); el.style.strokeDasharray = "1 2"; });
+  for (const [a, b, start, end] of PHASES) {
+    const items = paths.slice(a, b).map((el, i) => {
+      const len = el.getTotalLength(), m = el.parentNode.transform.baseVal.consolidate();
+      const pt = (d) => { const q = el.getPointAtLength(d); return m ? [q.x * m.matrix.a + m.matrix.e, q.y * m.matrix.d + m.matrix.f] : [q.x, q.y]; };
+      return { el, len, pt, n: a + i, w: Math.sqrt(len * (m ? m.matrix.a : 1)) + 1, gap: i === 0 ? 0 : GLYPH_START.includes(a + i) ? 0.08 : 0.025 };
+    });
+    const gaps = items.reduce((s, x) => s + x.gap, 0), sum = items.reduce((s, x) => s + x.w, 0);
+    let t = start;
+    for (const x of items) {
+      t += x.gap; x.a = t; t += (end - start - gaps) * x.w / sum; x.b = t;
+      if (HATCH[x.n]) {
+        // only the part of the zigzag inside the bar's shaded part shows: draw that part
+        const r = $(HATCH[x.n]), x0 = +r.getAttribute("x"), x1 = x0 + +r.getAttribute("width");
+        const lenAt = (v) => { for (let d = 0; d < x.len; d += 2) if (el2x(x, d) >= v) return d; return x.len; };
+        x.from = lenAt(x0); x.to = lenAt(x1 + 3); x.box = [x0, x1, +r.getAttribute("y"), +r.getAttribute("height")];
+      }
+      strokes.push(x);
+    }
+  }
+}
+const el2x = (x, d) => x.pt(d)[0];
+
+/* the chalk's tip while drawing stroke s, k of the way through */
+function tipOn(s, k) {
+  if (!s.box) return s.pt(s.len * k);
+  const [x0, x1, y, h] = s.box;
+  // across the shaded part, scrubbing up and down
+  return [lerp(x0 + 2, x1 - 2, k), y + h / 2 - Math.cos(k * Math.PI * 5) * h * 0.3];
+}
+
+function chalk(t) {
+  // the ink is only ever cleared while the board layer is hidden
+  const live = t >= CUTS[0][0] && t < CUTS[1][0] + 0.15;
+  let tip = null, prev = null;
+  for (const s of strokes) {
+    const k = live ? p(t, s.a, s.b - s.a) : 0;
+    s.el.style.visibility = k > 0 ? "visible" : "hidden";
+    if (s.box) {
+      const d = lerp(s.from, s.to, k) / s.len;
+      s.el.style.strokeDashoffset = k >= 1 ? 0 : 1 - d;
+    } else s.el.style.strokeDashoffset = 1 - k;
+    if (tip) continue;
+    if (t < s.a) {
+      // lifted: move to the next stroke's start
+      if (prev) { const j = smooth(p(t, prev.b, s.a - prev.b)), a = tipOn(prev, 1), b = tipOn(s, 0); tip = [lerp(a[0], b[0], j), lerp(a[1], b[1], j)]; }
+      else tip = tipOn(s, 0);
+    } else if (t < s.b) tip = tipOn(s, k);
+    prev = s;
+  }
+  if (!tip) {
+    const last = strokes[strokes.length - 1], j = smooth(p(t, last.b, 0.2)), a = tipOn(last, 1);
+    tip = [lerp(a[0], REST[0], j), lerp(a[1], REST[1], j)];
+  }
+  const st = $(".stick");
+  st.setAttribute("transform", `translate(${tip[0]} ${tip[1]})`);
+  st.firstElementChild.setAttribute("transform", `rotate(${-lean(tip[1])}) scale(0.589)`);
+  // there from the first stroke, whole
+  st.style.opacity = live && t >= strokes[0].a ? "1" : "0";
+}
+
+/* the chalk's lean from upright: 35 degrees, as in the still, and flatter near
+   the top of the board so it never reaches over the wood frame */
+function lean(y) {
+  const R = Math.hypot(5, 34), a = Math.atan2(5, 34) * 180 / Math.PI;
+  const q = (y - 0.5) / 0.589;
+  return Math.max(35, a + Math.acos(Math.min(1, q / R)) * 180 / Math.PI);
+}
+
+/* each layer's board follows the card while it springs, so the margin on the
+   right and bottom stays the same as on the left. k is the layer's own scale */
+function fitBoard(layer, k, w, h) {
+  const tf = $(layer).style.transform;
+  const dy = +tf.match(/translateY\((.*?)px\)/)[1], sc = +tf.match(/scale\((.*?)\)/)[1] * k;
+  const board = $(`${layer} .board`);
+  board.style.width = `${w / sc - 14}px`;
+  board.style.height = `${(h - dy - 7 * sc) / sc - 28}px`;
+}
+
+window.frame = (t) => {
+  if (!strokes) setup();
+  Film.ground(t, T, PAL);
+  const { w, h } = Film.card(t, CUTS, SIZE, LAYER, bump(t, [CLICK], 0.22));
+  fitBoard(".ready", 1, w, h);
+  fitBoard(".lesson", 0.985, w, h);
+  chalk(t);
+  $(".tutor i").style.opacity = String(ease(p(t, 2.25, 0.2)) * (1 - ease(p(t, 5.95, 0.3))));
+
+  const go = $(".ready .go"), busy = t >= CLICK + 0.08 && t < 4;
+  go.textContent = busy ? "Connecting" : "Start Lesson";
+  go.style.background = busy ? "#4670d6" : "#5b8cff";
+  go.style.scale = String(1 - 0.08 * bump(t, [CLICK]));
+
+  // pointer: in to the right half of the button, click, and out before the board
+  const at = [Film.W / 2 + 45, Film.H / 2 + 15];
+  const off = [Film.W + 14, Film.H / 2 + 52];
+  Film.pointer(t, [[0, ...off], [0.25, ...off], [1.1, ...at], [1.34, ...at], [1.98, ...off], [T, ...off]], [CLICK]);
+};
+</script>
+</html>

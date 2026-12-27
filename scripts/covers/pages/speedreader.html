@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cover draft: Speedreader</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: block; src: url("../assets/inter-latin-wght-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 30px; background: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 50px; }
+p, h3, dl, dd, pre { margin: 0; }
+button { font: inherit; }
+</style>
+<style>
+@font-face { font-family: "RD DM Sans"; font-weight: 100 1000; font-display: block; src: url("../assets/speedreader-dm-sans.woff2") format("woff2"); }
+@font-face { font-family: "RD Lexend"; font-weight: 100 900; font-display: block; src: url("../assets/speedreader-lexend.woff2") format("woff2"); }
+
+/* ---- Speedreader: the RSVP word with its focus letter ----
+   speed-reader origin/main: .cursor/skills/speedreader-branding/SKILL.md and
+   .cursor/context/branding.md (tokens #FDFBF4 / #F6F3E7 / #002E52 / #7AE582 / #E8E5DA; DM Sans
+   for UI, Lexend for reading words only; the Focus Bolt logo from public/icons/icon.svg beside
+   the DM Sans 600 "Speedreader" wordmark, as the home screen sets it), RSVPDisplay.tsx (sm+:
+   ORP letter #137A2C bold on the centre line, neighbours at 50% navy; the live reader draws
+   no guide marks), ProgressBar.tsx and PlaybackControls.tsx (green fill, white-ringed thumb,
+   round green play button), utils/orp.ts ("Reading" -> "a").
+   Left out: back arrow, skip buttons, WPM and Font Size controls, word count text.
+   The narrow piece leaves out the neighbour words' gap width only; same four parts. */
+.sr { width: 336px; background: #FDFBF4; font-family: "RD DM Sans", system-ui, sans-serif; color: #002E52; }
+.sr svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr header { display: flex; align-items: center; justify-content: center; gap: 9px; height: 52px; border-bottom: 1px solid #E8E5DA; background: #F6F3E7; }
+.sr header img { width: 28px; height: 28px; border-radius: 7px; }
+.sr header b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.sr .words { display: flex; align-items: baseline; height: 98px; padding-top: 32px; font-family: "RD Lexend", system-ui, sans-serif; }
+.sr .words > span { display: flex; align-items: baseline; width: 50%; white-space: nowrap; }
+.sr .words .l { justify-content: flex-end; }
+.sr .focus { font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.005em; }
+.sr .focus i { font-style: normal; font-weight: 700; color: #137A2C; }
+.sr .peri { font-size: 15px; font-weight: 400; color: rgb(0 46 82 / 0.5); }
+.sr .l .peri { margin-right: 12px; }
+.sr .r .peri { margin-left: 12px; }
+.sr .ctl { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid #E8E5DA; background: #F6F3E7; }
+.sr .play { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #7AE582; }
+.sr .play svg { width: 17px; height: 17px; margin-left: 2px; }
+.sr .track { position: relative; flex: 1; height: 5px; border-radius: 3px; background: rgb(0 46 82 / 0.25); }
+.sr .track::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 3px; background: #7AE582; }
+.sr .track::after { content: ""; position: absolute; top: 50%; left: var(--v); width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; background: #7AE582; transform: translate(-50%, -50%); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+
+.srn { width: 252px; }
+.srn header { height: 40px; gap: 7px; }
+.srn header img { width: 22px; height: 22px; border-radius: 5.5px; }
+.srn header b { font-size: 13.5px; }
+.srn .words { height: 66px; padding-top: 20px; }
+.srn .focus { font-size: 32px; }
+.srn .peri { font-size: 12px; }
+.srn .l .peri { margin-right: 9px; }
+.srn .r .peri { margin-left: 9px; }
+.srn .ctl { gap: 11px; padding: 9px 12px; }
+.srn .play { width: 30px; height: 30px; }
+.srn .play svg { width: 14px; height: 14px; }
+</style>
+
+<div data-piece="r-speedreader" class="sr">
+  <header><img src="../assets/speedreader-icon.svg" alt=""><b>Speedreader</b></header>
+  <div class="words">
+    <span class="l"><span class="peri">Calm</span><span class="focus">Re</span></span>
+    <span class="r"><span class="focus"><i>a</i>ding</span><span class="peri">is</span></span>
+  </div>
+  <div class="ctl">
+    <span class="play"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
+    <div class="track" style="--v:21%"></div>
+  </div>
+</div>
+
+<div data-piece="r-speedreader-n" class="sr srn">
+  <header><img src="../assets/speedreader-icon.svg" alt=""><b>Speedreader</b></header>
+  <div class="words">
+    <span class="l"><span class="peri">Calm</span><span class="focus">Re</span></span>
+    <span class="r"><span class="focus"><i>a</i>ding</span><span class="peri">is</span></span>
+  </div>
+  <div class="ctl">
+    <span class="play"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></span>
+    <div class="track" style="--v:21%"></div>
+  </div>
+</div>
+</html>
