@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Armada cover in motion</title>
+<!--
+  The Armada cover as a short film, made with .claude/skills/cover-film.
+  The person asks the crew in the group chat, Atlas hands the search to Scout,
+  and Scout answers with three flights, one of them recommended. The armada
+  lockup stays at the top for the whole film. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  ask     the group's composer: the pointer clicks it, "@Atlas flights
+                 to Tokyo, 14 to 18 Dec" is typed, then Send is pressed
+    3.0  thread  the still cover's card: Atlas's "@Scout three direct flights"
+                 and the Atlas to Scout row, "Comparing flights" with dots,
+                 which turns into "Scout found 3 options" (3.9)
+    4.8  reply   Scout's three flights; the PAL row lights up as Recommended (5.3)
+    7.0  back to the empty composer, so frame T is frame 0
+
+  Sources (repo teslakoile/armada):
+  - armada-app apps/web/src/pages/shell/composer/composer.tsx: the composer's
+    "Message {name}" placeholder; composer-parts.tsx: paperclip and ArrowUp Send.
+  - design/ui-loop/screens/GroupChat.dc.html and design/canvas/project/
+    GroupChat.dc.html: the group "Trip to Tokyo", Atlas and Scout, the person's
+    "@Atlas" ask, "@Scout three direct ...", "Comparing flights", and Scout's
+    flights (PAL, ANA, Cebu Pacific, times, prices, "Recommended",
+    "Lands 2 h Earlier", "Red-eye").
+  - design/ui-loop/logs/PhoneGroup.md: the hand-off row with "Scout found 3
+    options" (the shipped web app words this marker "3 messages with Scout").
+  - Brand, type, colours and avatars as in scripts/covers/pages/armada.html.
+  The flights, times and prices are made up. The typed ask is shortened.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+@font-face { font-family: "Armada Inter"; font-weight: 100 900; font-display: block; src: url("../assets/armada-inter.woff2") format("woff2"); }
+@font-face { font-family: "Armada Outfit"; font-weight: 500; font-display: block; src: url("../assets/armada-outfit-wordmark.woff2") format("woff2"); }
+#tile { color: #EDEDF0; font-family: "Armada Inter", "Inter", system-ui, sans-serif; font-feature-settings: "cv11", "ss01"; font-variant-numeric: tabular-nums; }
+#card { background:
+  radial-gradient(190px 130px at 4% 0%, rgb(139 140 248 / 0.20), transparent 70%),
+  radial-gradient(150px 110px at 40% 0%, rgb(79 195 201 / 0.07), transparent 70%),
+  radial-gradient(140px 110px at 68% 0%, rgb(229 139 176 / 0.06), transparent 70%),
+  #0A0A0B; }
+#toast { display: none; }
+
+/* the lockup that stays, sized as on the still's narrow piece */
+.who { gap: 8px; height: 28px; }
+.who img { width: 26px; height: 26px; border-radius: 0; }
+.who b { font-family: "Armada Outfit", "Armada Inter", sans-serif; font-weight: 500; font-size: 23px; line-height: 28px; letter-spacing: -0.01em; }
+#hd { top: 14px; }
+
+.L { width: 248px; padding: 14px 13px 0; }
+.ava { flex: none; display: block; overflow: hidden; }
+.av { width: 26px; height: 26px; border-radius: 6.5px; background: #1F2040; }
+.av.s { background: #0F2A2C; }
+.name { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 15px; }
+.name b { font-weight: 500; }
+.name time { color: #91929A; font-size: 10.5px; }
+.at { color: #8B8CF8; }
+
+/* ask: the group's composer */
+.ask { height: 116px; }
+.box { position: relative; height: 56px; margin-top: 8px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 4px; background: #17181B; }
+.box .line { position: absolute; left: 9px; top: 9px; display: flex; align-items: center; height: 16px; font-size: 11.5px; white-space: nowrap; }
+.box .ph { position: absolute; left: 0; color: #91929A; }
+.box .caret { flex: none; width: 1.5px; height: 14px; margin-left: 1px; background: #8B8CF8; }
+.box .clip { position: absolute; left: 9px; bottom: 9px; width: 13px; height: 13px; color: #91929A; }
+.box .send { position: absolute; right: 7px; bottom: 6px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; }
+.box .send svg { width: 12px; height: 12px; }
+
+/* thread: the still's narrow piece */
+.thr { height: 144px; }
+.msg { display: flex; gap: 9px; margin-top: 9px; }
+.tx { margin-top: 1px; white-space: nowrap; font-size: 12px; line-height: 16px; }
+.hand { display: flex; align-items: center; gap: 9px; margin-top: 7px; }
+.cl { position: relative; flex: none; width: 26px; height: 26px; }
+.cl .ava { position: absolute; width: 16px; height: 16px; border-radius: 4px; box-shadow: 0 0 0 1.5px #0A0A0B; background: #1F2040; }
+.cl .ava:nth-child(1) { left: 0; top: 0; }
+.cl .ava:nth-child(2) { left: 10px; top: 10px; background: #0F2A2C; }
+.hb { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; border-top: 1px solid rgb(255 255 255 / 0.08); }
+.hb > div { flex: 1; }
+.hb .pair { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; }
+.hb .pair b { font-weight: 500; }
+.hb svg { flex: none; width: 13px; height: 13px; color: #91929A; }
+.hb .pair svg { color: #B4B5BD; }
+.sum { position: relative; height: 15px; color: #B4B5BD; font-size: 11px; line-height: 15px; }
+.sum > span { position: absolute; left: 0; top: 0; display: flex; align-items: center; white-space: nowrap; transform-origin: 0 50%; }
+.sum .dots { display: flex; gap: 3px; margin-left: 6px; }
+.sum .dots i { width: 3.5px; height: 3.5px; border-radius: 50%; background: #8B8CF8; }
+
+/* reply: Scout's flights */
+.rep { height: 165px; }
+.rep .head { display: flex; align-items: center; gap: 7px; margin-top: 4px; height: 20px; }
+.rep .head .av { width: 20px; height: 20px; border-radius: 5px; }
+.fl { margin-top: 3px; }
+.fr { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: 8px; height: 29px; margin: 0 -13px; padding: 0 13px; white-space: nowrap; }
+.fr + .fr { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07); }
+.fr .n { font-size: 11.5px; font-weight: 500; line-height: 13px; }
+.fr .pr { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 12px; font-weight: 500; }
+.fr .m { grid-column: 1; color: #91929A; font-size: 9.5px; line-height: 12px; }
+.fr .rec { display: inline-block; color: #8B8CF8; font-weight: 600; transform-origin: 0 50%; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../assets/armada-mark.svg" alt=""><b>armada</b></p>
+    <div class="L ask">
+      <p class="who"></p>
+      <div class="box">
+        <p class="line"><span class="ph">Message Trip to Tokyo</span><span class="typed"><span class="t at">@Atlas</span><span class="t"> flights to Tokyo, 14 to 18 Dec</span></span><span class="caret"></span></p>
+        <svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.4 8.6a2 2 0 0 0 2.8 2.8l8.4-8.6a4 4 0 1 0-5.7-5.7l-8.4 8.6a6 6 0 1 0 8.5 8.5l8.4-8.6"/></svg>
+        <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span>
+      </div>
+    </div>
+    <div class="L thr">
+      <p class="who"></p>
+      <div class="msg"><svg class="av" data-ava="atlas"></svg><div><p class="name"><b>Atlas</b><time>08:55</time></p><p class="tx"><span class="at">@Scout</span> three direct flights</p></div></div>
+      <div class="hand">
+        <span class="cl"><svg data-ava="atlas"></svg><svg data-ava="scout"></svg></span>
+        <div class="hb">
+          <div>
+            <p class="pair"><b>Atlas</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><b>Scout</b></p>
+            <p class="sum"><span class="busy">Comparing flights<span class="dots"><i></i><i></i><i></i></span></span><span class="done">Scout found 3 options</span></p>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="L rep">
+      <p class="who"></p>
+      <div class="head"><svg class="av s" data-ava="scout"></svg><p class="name"><b>Scout</b><time>09:09</time></p></div>
+      <div class="fl">
+        <div class="fr pal"><span class="n">PAL</span><span class="m">08:40 to 14:05<span class="rec">&nbsp;· Recommended</span></span><span class="pr">$412</span></div>
+        <div class="fr"><span class="n">ANA</span><span class="m">06:30 to 11:55 · Lands 2 h Earlier</span><span class="pr">$507</span></div>
+        <div class="fr"><span class="n">Cebu Pacific</span><span class="m">01:15 to 06:40 · Red-eye</span><span class="pr">$286</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script src="hand.js"></script>
+<script>
+Film.hand({ color: "#6a6fe0", hand: ".box .send", text: ".box" });
+const { p, ease, lerp, mix, $, $$, bump } = Film;
+/* the clay creatures with the app's capsule eyes, as the still draws them */
+const eyes = (png, tint) => `<image href="../assets/armada-${png}.png" width="24" height="24"/><g transform="translate(8.8 12.7) rotate(-16)"><rect x="-0.9" y="-1.5" width="1.9" height="3.0" rx="0.9" fill="${tint}"/></g><g transform="translate(15.4 11.4) rotate(-16)"><rect x="-0.8" y="-1.3" width="1.5" height="2.5" rx="0.8" fill="${tint}"/></g>`;
+const AVA = { atlas: eyes("whale-violet", "#1F2040"), scout: eyes("jellyfish-teal", "#0F2A2C") };
+$$("[data-ava]").forEach((el) => { el.setAttribute("viewBox", "0 0 24 24"); el.classList.add("ava"); el.innerHTML = AVA[el.dataset.ava]; });
+$$(".L > .who").forEach((el) => { el.style.height = "28px"; });
+
+const BACK = 210 / 30; // 7.0 s
+const T = 231 / 30; // BACK, then Film.SETTLE
+window.T = T;
+/* Armada's ground colours (scripts/covers/grounds.py) */
+const PAL = ["#6a6fe0", "#3b3fb8", "#f1d6b4", "#a9b0f4", "#4a4fc4"];
+const SEND = 2.7, THREAD = 3.0, FOUND = 3.85, REPLY = 4.8, LIT = 5.3;
+const CUTS = [[THREAD, "ask", "thread"], [REPLY, "thread", "reply"], [BACK, "reply", "ask"]];
+const SIZE = { ask: [248, 116], thread: [248, 144], reply: [248, 165] };
+const LAYER = { ask: ".ask", thread: ".thr", reply: ".rep" };
+const FOCUS = 0.75;
+const CLICKS = [FOCUS, SEND];
+const RESET = BACK - 0.02;
+const TYPE = 0.92, PER = 0.034;
+
+let P;
+function setup() {
+  const at = (sel) => Film.at(sel, "ask", SIZE, LAYER);
+  const box = at(".ask .box"), send = at(".ask .send");
+  P = {
+    typed: Film.chars(".ask .t"),
+    field: [box[0] + 66, box[1] + 1],      // right of the placeholder
+    wait: [box[0] + 24, box[1] + 17],      // the box's empty bottom row, under the text
+    send: [send[0] + 3, send[1] + 4],
+    enter: [Film.W + 14, box[1] + 26], edge: Film.W + 14,
+  };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  Film.card(t, CUTS, SIZE, LAYER, bump(t, [SEND], 0.22));
+
+  // ask: focus, typing, Send
+  const live = t < RESET;
+  const typedAll = TYPE + P.typed.length * PER;
+  const n = live ? Math.max(0, Math.min(P.typed.length, Math.floor((t - TYPE) / PER) + 1)) : 0;
+  P.typed.forEach((c, i) => { c.style.display = i < n ? "" : "none"; });
+  $(".ask .ph").style.visibility = n ? "hidden" : "visible";
+  const focus = live ? ease(p(t, FOCUS, 0.14)) : 0;
+  $(".ask .box").style.borderColor = focus ? `rgb(139 140 248 / ${0.12 + 0.6 * focus})` : "";
+  const caret = $(".ask .caret");
+  const blink = Math.floor((t - typedAll) / 0.45) % 2 === 0;
+  caret.style.visibility = focus && (t < typedAll + 0.05 || blink) ? "visible" : "hidden";
+  caret.style.order = n ? "0" : "-1";
+  const ready = live ? ease(p(t, TYPE, 0.2)) : 0;
+  const send = $(".ask .send");
+  send.style.background = mix("#2A2B31", "#8B8CF8", ready);
+  send.style.color = mix("#6B6C74", "#0A0A0B", ready);
+  send.style.scale = String(1 - 0.14 * bump(t, [SEND], 0.2));
+
+  // thread: Scout is comparing, then the row has the result
+  const found = t >= FOUND && t < BACK;
+  const busy = $(".sum .busy"), done = $(".sum .done");
+  busy.style.opacity = found ? "0" : "1";
+  done.style.opacity = String(found ? 0.55 + 0.45 * ease(p(t, FOUND, 0.14)) : 0);
+  const k = Film.dspring(t - FOUND, 2.6, 0.55);
+  done.style.transform = `translateY(${found ? 4 * (1 - k) : 0}px)`;
+  $$(".sum .dots i").forEach((el, i) => { el.style.opacity = String(0.3 + 0.7 * Math.max(0, Math.sin((t - THREAD) * 7 - i * 0.9))); });
+
+  // reply: the PAL row lights up as the recommended one
+  const on = t < BACK + 0.2;
+  const lit = on ? ease(p(t, LIT, 0.2)) : 0;
+  const pal = $(".fr.pal");
+  pal.style.background = `rgb(139 140 248 / ${0.17 * lit})`;
+  pal.style.boxShadow = `inset 2px 0 0 rgb(139 140 248 / ${lit})`;
+  const rec = $(".fr .rec");
+  const s = Film.dspring(t - LIT, 2.6, 0.45);
+  rec.style.opacity = String(lit);
+  rec.style.transform = `scale(${0.8 + 0.2 * s})`;
+
+  // pointer: in to the composer, down out of the text's way while it types,
+  // to Send, then out before the thread
+  Film.pointer(t, [
+    [0, ...P.enter], [0.1, ...P.enter], [0.72, ...P.field], [0.86, ...P.field], [1.4, ...P.wait], [2.1, ...P.wait], [2.62, ...P.send], [2.78, ...P.send], [3.3, P.edge, P.send[1] + 14], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

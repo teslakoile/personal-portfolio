@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Canopy cover in motion</title>
+<!--
+  The Canopy cover as a short film, made with .claude/skills/cover-film: a
+  question to the bookmarks, the answer, and a citation that lights the saved
+  page it came from. Rendered by scripts/covers/scene.mjs.
+
+  Scenes (seconds):
+    0.0  ask      the composer: the pointer clicks in, the question is typed
+                  and Ask is pressed
+    2.2  working  Searching your bookmarks
+    3.1  answer   the cited answer; the pointer clicks citation 1 at 4.3 and
+                  its source row lights up
+    5.8  back to the composer, so frame T is frame 0
+
+  Strings and behaviour are Canopy's own (kyle-second-brain
+  src/canopy/static/index.html at origin/main): "Ask your bookmarks…", Ask
+  (disabled while it works), the "Searching your bookmarks" trace step with
+  its amber node (a gentle pulse here, a ping in the product), and a click on a citation selecting its source
+  row. The mark is docs/brand/canopy-mark.svg.
+  Differences: the composer sits in the card (the product docks it at the foot
+  of the page); Ask and the step are set in sentence case (uppercase mono in
+  the product); the other two trace steps, elapsed time, "Answered in" line,
+  Sources header, favicons, saved dates and history column are left out. The
+  question, answer and sources are made up.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+@font-face { font-family: "Canopy Geist"; font-weight: 100 900; font-display: block; src: url("../assets/canopy-geist.woff2") format("woff2"); }
+@font-face { font-family: "Canopy Geist Mono"; font-weight: 100 900; font-display: block; src: url("../assets/canopy-geist-mono.woff2") format("woff2"); }
+#tile { color: #020202; font-family: "Canopy Geist", system-ui, sans-serif; }
+.who { font-size: 11.5px; font-weight: 600; letter-spacing: -0.03em; line-height: 15px; }
+
+/* ask: the composer */
+.ask { width: 240px; height: 90px; padding: 12px 13px; }
+.ask .txt { margin-top: 9px; font-size: 12.5px; font-weight: 500; line-height: 17px; letter-spacing: -0.02em; white-space: nowrap; }
+.ask .ph { position: absolute; left: 13px; top: 36px; color: #8A8380; font-size: 12.5px; font-weight: 500; line-height: 17px; letter-spacing: -0.02em; }
+.ask .caret { display: inline-block; width: 1.5px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #020202; }
+.ask .go { position: absolute; right: 10px; bottom: 9px; width: 42px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: #020202; color: #F9F9F9; font: 500 10px "Canopy Geist Mono", ui-monospace, monospace; }
+
+/* working: the question, and the first step of the trace */
+.work { width: 240px; height: 90px; padding: 12px 13px; }
+h3 { margin: 9px 0 0; font-size: 12.5px; font-weight: 500; line-height: 17px; letter-spacing: -0.02em; white-space: nowrap; }
+.step { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #74510C; font-size: 10.5px; line-height: 14px; }
+.step i { position: relative; width: 10px; height: 10px; flex: none; border-radius: 2px; background: #C98A12; }
+
+/* answer: the still cover's answer (scripts/covers/pages/canopy.html) */
+.ans { width: 258px; height: 156px; padding: 12px 13px; }
+.ans .a { margin-top: 3px; color: #2E2C2B; font-size: 11px; line-height: 17px; white-space: nowrap; }
+.cite { display: inline-flex; align-items: center; justify-content: center; height: 15px; min-width: 15px; margin: 0 1px; padding: 0 3px; border-radius: 3px; background: #E1F0E6; color: #165E3C; font: 500 10px/1 "Canopy Geist Mono", ui-monospace, monospace; vertical-align: 1px; }
+.srcs { margin-top: 9px; border: 1px solid #E3E0DE; border-radius: 4px; overflow: hidden; }
+.src { display: grid; grid-template-columns: 15px auto 1fr; align-items: center; gap: 0 7px; height: 29px; padding: 0 9px; }
+.src + .src { border-top: 1px solid #E3E0DE; }
+.src .cite { margin: 0; }
+.src .t { font-size: 11px; font-weight: 500; line-height: 15px; white-space: nowrap; }
+.src .host { justify-self: end; margin-left: 6px; color: #8A8380; font: 9.5px/14px "Canopy Geist Mono", ui-monospace, monospace; letter-spacing: -0.05em; white-space: nowrap; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/canopy.png" alt="">canopy</p>
+    <div class="L ask">
+      <p class="who"><img src="../../../public/projects/marks/canopy.png" alt="">canopy</p>
+      <p class="ph">Ask your bookmarks…</p>
+      <p class="txt"><span class="t">What does 12 Factor Agents say?</span><span class="caret"></span></p>
+      <button class="go">Ask</button>
+    </div>
+    <div class="L work">
+      <p class="who"><img src="../../../public/projects/marks/canopy.png" alt="">canopy</p>
+      <h3>What does 12 Factor Agents say?</h3>
+      <p class="step"><i></i>Searching your bookmarks</p>
+    </div>
+    <div class="L ans">
+      <p class="who"><img src="../../../public/projects/marks/canopy.png" alt="">canopy</p>
+      <h3>What does 12 Factor Agents say?</h3>
+      <p class="a">Build the context window yourself <span class="cite one">1</span><span class="cite">2</span>.</p>
+      <div class="srcs">
+        <div class="src first"><span class="cite one">1</span><span class="t">12 Factor Agents</span><span class="host">github.com</span></div>
+        <div class="src"><span class="cite">2</span><span class="t">Context engineering</span><span class="host">anthropic.com</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script src="hand.js"></script>
+<script>
+Film.hand({ color: "#1E7A4F", hand: ".ask .go, .ans .cite", text: ".ask .txt, .ask .ph" });
+const { p, ease, mix, $, $$, bump } = Film;
+const T = 6.5; // the return cut at 5.8, then Film.SETTLE for its springs
+window.T = T;
+/* Canopy's ground (scripts/covers/grounds.py) */
+const PAL = ["#8fb23f", "#c2d97a", "#3d6b1e", "#7fa63a", "#eef5cc"];
+const CUTS = [[2.2, "ask", "work"], [3.1, "work", "ans"], [5.8, "ans", "ask"]];
+const SIZE = { ask: [240, 90], work: [240, 90], ans: [258, 156] };
+const LAYER = { ask: ".ask", work: ".work", ans: ".ans" };
+const RESET = 5.78; // the composer goes back to empty while the answer hides it
+const CLICKS = [0.66, 2.1, 4.3];
+const TYPE = 0.76, PER = 0.032;
+
+let P;
+function setup() {
+  const at = (sel, name) => Film.at(sel, name, SIZE, LAYER);
+  const txt = at(".ask .txt", "ask"), go = at(".ask .go", "ask"), one = at(".ans .a .one", "ans");
+  P = {
+    typed: Film.chars(".ask .t"),
+    field: [txt[0] - 20, txt[1] + 5],
+    // while the question is typed, the pointer waits under the card, clear of the text
+    rest: [txt[0] + 30, txt[1] + 66],
+    go: [go[0] + 14, go[1] + 5],
+    one: [one[0] + 3.5, one[1] + 5],
+    edge: Film.W + 14,
+    enter: [Film.W + 14, txt[1] + 40],
+  };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  const live = t < RESET;
+  Film.ground(t, T, PAL);
+  Film.card(t, CUTS, SIZE, LAYER, bump(t, [CLICKS[1]], 0.22));
+
+  // ask: the card takes focus, the question is typed, Ask goes busy
+  let n = 0;
+  P.typed.forEach((c, i) => { const on = live && t >= TYPE + i * PER; c.style.display = on ? "" : "none"; if (on) n++; });
+  $(".ask .ph").style.opacity = n ? "0" : "1";
+  const focused = t >= CLICKS[0] && t < CLICKS[1];
+  $(".ask .caret").style.visibility = focused && (n < P.typed.length || Math.floor(t / 0.45) % 2 === 0) ? "visible" : "hidden";
+  $("#card").style.outline = focused ? `2px solid rgb(30 122 79 / ${0.4 * ease(p(t, CLICKS[0], 0.2))})` : "none";
+  const go = $(".ask .go");
+  go.style.scale = String(1 - 0.1 * bump(t, [CLICKS[1]]));
+  go.style.opacity = String(live && t >= CLICKS[1] + 0.06 ? 0.5 : 1);
+
+  // working: the amber node pulses gently
+  $(".step i").style.opacity = String(0.775 + 0.225 * Math.cos((t - 2.2) * Math.PI * 2 * 1.4));
+
+  // answer: the clicked citation and its source row light up
+  const lit = t < 5.9 ? ease(p(t, CLICKS[2] + 0.03, 0.18)) : 0; // stays lit until the answer has faded out
+  $$(".ans .one").forEach((el) => {
+    el.style.background = mix("#E1F0E6", "#1E7A4F", lit);
+    el.style.color = mix("#165E3C", "#FFFFFF", lit);
+    el.style.scale = String(1 - 0.12 * bump(t, [CLICKS[2]]));
+  });
+  $(".ans .first").style.background = mix("#FFFFFF", "#E6F2EB", lit);
+
+  Film.pointer(t, [
+    // in to the field, waits below the card while typing, presses Ask and
+    // leaves; comes back for citation 1 and leaves
+    [0, ...P.enter], [0.04, ...P.enter], [0.62, ...P.field], [0.72, ...P.field], [1.14, ...P.rest], [1.55, ...P.rest], [2.0, ...P.go], [2.22, ...P.go],
+    [2.82, P.edge, P.go[1] + 30], [3.58, P.edge, P.one[1] + 14], [4.2, ...P.one], [4.36, ...P.one], [4.94, P.edge, P.one[1] - 10], [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>

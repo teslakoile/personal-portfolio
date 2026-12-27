@@ -3,6 +3,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Cover Films | Kyle Naranjo" };
 
 const FILMS = [
+  { src: "/projects/covers/f-armada.mp4", name: "Armada" },
+  { src: "/projects/covers/f-canopy.mp4", name: "Canopy" },
+  { src: "/projects/covers/f-claude-code-mods.mp4", name: "Claude Code Mods" },
+  { src: "/projects/covers/f-math-tutor.mp4", name: "Math Tutor" },
+  { src: "/projects/covers/f-mise.mp4", name: "Mise" },
+  { src: "/projects/covers/f-speedreader.mp4", name: "Speedreader" },
+  { src: "/projects/covers/f-vocabulary.mp4", name: "Vocabulary" },
   { src: "/projects/covers/f-zervo-table.mp4", name: "Zervo" },
   { src: "/projects/covers/f-vsenses.mp4", name: "VSenses" },
   { src: "/projects/covers/f-wishlist.mp4", name: "Wishlist" },

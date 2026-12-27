@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Vocabulary cover in motion</title>
+<!--
+  The Vocabulary cover as a short film, made with .claude/skills/cover-film.
+  A recognition card is answered and opens into the answer, with its caution.
+
+  Scenes (seconds):
+    0.0  question  "What Does This Mean?" bolster, four short meanings; the
+                   pointer picks "to strengthen"
+    2.1  answer    the card becomes the word card of the still (pages/vocabulary.html, under
+                   the header as on the wide piece); the Careful note's
+                   tint deepens, then settles
+    5.5  back to the question, so frame T is frame 0
+
+  Sources (teslakoile/vocabulary at origin/main): src/Review.tsx (the
+  recognition card and the answer), src/queue.ts (the right gloss shuffled with
+  three wrong ones), src/components/caution.tsx, src/index.css; word, gloss,
+  wrong glosses and caution from .scratch/vocab-pwa/corpus/raw/24-bolster.json
+  (first sentence of the caution). The product sets these on the sky with the
+  options in one column; here they sit in one white card, two by two.
+-->
+<link rel="stylesheet" href="film.css">
+<style>
+@font-face { font-family: "EB Garamond Variable"; font-weight: 400 800; font-display: block; src: url("../assets/vocabulary-eb-garamond.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk Variable"; font-weight: 300 800; font-display: block; src: url("../assets/vocabulary-host-grotesk.woff2") format("woff2"); }
+#card { font-family: "Host Grotesk Variable", system-ui, sans-serif; color: oklch(0.29 0 0); }
+h3 { margin: 0; font-family: "EB Garamond Variable", Georgia, serif; font-weight: 400; line-height: 1; }
+
+/* question: the recognition card */
+.ask { width: 236px; height: 134px; padding: 11px 12px 0; }
+/* the mark and name stay at the top left through both scenes (#hd) */
+.who { height: 17px; font: 400 15px/1 "EB Garamond Variable", Georgia, serif; }
+.who img { width: 17px; height: 17px; border-radius: 4px; }
+#hd { left: 12px; top: 11px; }
+.ask .word { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
+.ask h3 { font-size: 28px; }
+.ask .q { font-size: 10px; color: oklch(0.5 0 0); }
+.ask .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.ask .o { display: flex; align-items: center; height: 24px; padding: 0 7px; border: 1px solid oklch(0.9 0.008 255); border-radius: 4px; font-size: 10.5px; white-space: nowrap; }
+
+/* answer: the still's word card, under the header as on the wide piece */
+.ans { width: 252px; height: 164px; padding: 11px 12px 0; }
+.ans h3 { margin-top: 7px; font-size: 32px; }
+.ans .gloss { margin-top: 2px; font-size: 13.5px; line-height: 1.25; }
+.ans .care { margin-top: 7px; border-radius: 4px; background: #ecf2fb; }
+.ans .care b { display: flex; align-items: center; gap: 6px; padding: 7px 10px 0; color: oklch(0.57 0.19 27); font-size: 10.5px; font-weight: 600; line-height: 1; }
+.ans .care svg { width: 13px; height: 13px; }
+.ans .care p { padding: 5px 10px 8px; font-size: 10.5px; line-height: 1.38; }
+</style>
+
+<div id="tile">
+  <div id="ground"><div class="blob"></div><div class="blob"></div><div class="blob"></div><div class="blob"></div><div id="sheen"></div><div id="grain"></div></div>
+  <div id="card">
+    <p class="who" id="hd"><img src="../../../public/projects/marks/vocabulary.png" alt="">Vocabulary</p>
+    <div class="L ask">
+      <p class="who"><img src="../../../public/projects/marks/vocabulary.png" alt="">Vocabulary</p>
+      <div class="word"><h3>bolster</h3><p class="q">What Does This Mean?</p></div>
+      <div class="opts">
+        <div class="o">to delay</div>
+        <div class="o">to explain in detail</div>
+        <div class="o">to hide on purpose</div>
+        <div class="o right">to strengthen</div>
+      </div>
+    </div>
+    <div class="L ans">
+      <p class="who"><img src="../../../public/projects/marks/vocabulary.png" alt="">Vocabulary</p>
+      <h3>bolster</h3>
+      <p class="gloss">to strengthen</p>
+      <div class="care">
+        <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Careful</b>
+        <p>It admits the thing is weak now, so use it only when you mean that.</p>
+      </div>
+    </div>
+  </div>
+  <div id="ring"></div>
+  <svg id="ptr" viewBox="0 0 15 20"><path d="M1.5 1.5v14.2l3.6-3.4 2.3 5.4 2.3-1-2.3-5.3h5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+
+<script src="film.js"></script>
+<script src="hand.js"></script>
+<script>
+Film.hand({ color: "#3a7bc4", hand: ".o" });
+const { p, ease, mix, $, bump } = Film;
+const T = 6.2; // the return cut at 5.5, then Film.SETTLE for its springs
+window.T = T;
+/* Vocabulary's ground colours (scripts/covers/grounds.py): sky blues and one pale leaf tint */
+const PAL = ["#3a7bc4", "#7fb0e0", "#d6dcc6", "#2f6db3", "#7fb0e0"];
+const CUTS = [[2.1, "ask", "ans"], [5.5, "ans", "ask"]];
+const SIZE = { ask: [236, 134], ans: [252, 164] };
+const LAYER = { ask: ".ask", ans: ".ans" };
+const CLICKS = [1.72];
+
+let P;
+function setup() {
+  const [x, y] = Film.at(".ask .right", "ask", SIZE, LAYER);
+  // the tip lands to the right of the label, so the arrow covers no text
+  P = { go: [x + 36, y + 2], enter: [Film.W + 12, y + 34] };
+}
+
+window.frame = (t) => {
+  if (!P) setup();
+  Film.ground(t, T, PAL);
+  Film.card(t, CUTS, SIZE, LAYER, bump(t, CLICKS, 0.22));
+
+  // question: the right meaning is hovered, then pressed
+  const hover = t < 2.5 ? ease(p(t, 1.5, 0.15)) : 0;
+  const picked = t < 2.5 ? ease(p(t, CLICKS[0], 0.08)) : 0;
+  const o = $(".ask .right");
+  o.style.background = `rgb(236 242 251 / ${hover})`;
+  o.style.borderColor = picked ? mix("#dbe0e8", "#0b57d0", picked) : "";
+  o.style.scale = String(1 - 0.05 * bump(t, CLICKS));
+
+  // answer: the caution is the one lit thing, a deeper step of its own blue
+  const lit = Film.inOut(p(t, 3.0, 0.4)) * (1 - Film.inOut(p(t, 4.6, 0.6)));
+  $(".ans .care").style.background = mix("#ecf2fb", "#d3e3f9", lit);
+
+  Film.pointer(t, [
+    [0, ...P.enter], [0.75, ...P.enter], [1.62, ...P.go], [1.92, ...P.go], [2.55, P.enter[0], P.go[1] + 20],
+    [T - 0.04, ...P.enter], [T, ...P.enter],
+  ], CLICKS);
+};
+</script>
+</html>
