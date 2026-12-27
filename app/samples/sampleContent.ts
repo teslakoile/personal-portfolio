@@ -340,7 +340,7 @@ export const sample = {
     {
       name: "Google Developer Group Davao",
       role: "Community Lead / L&D Lead",
-      period: "Jul 2022 to Present",
+      period: "Jul 2022 to Jan 2026",
       // Real org mark in /public/logos (official Google Developers "<>" icon, SVG).
       logo: "/logos/gdg.svg",
       // Official chapter page on the GDG community platform.
@@ -360,7 +360,7 @@ export const sample = {
     {
       name: "Global Shapers Community",
       role: "Shaper, Davao Hub",
-      period: "Jan 2026 to Present",
+      period: "Jan 2026 to Dec 2026",
       // PLACEHOLDER mark (neutral globe), swap for the official Global Shapers
       // logo when available (drop it at /public/logos/global-shapers.svg).
       logo: "/logos/global-shapers.svg",

@@ -380,14 +380,14 @@ const communityRoles = [
   {
     name: "Google Developer Group Davao",
     role: "Community Lead / L&D Lead",
-    period: "Jul 2022 - Present",
+    period: "Jul 2022 - Jan 2026",
     description:
       "Led the organizing team behind more than 10 in-person events over 2.5 years, bringing together 2,000-plus participants, around 25 speakers, around 25 partners and sponsors, and more than 50 volunteers. Helped grow the community from zero to 500-plus official members.",
   },
   {
     name: "Global Shapers Community",
     role: "Shaper, Davao Hub",
-    period: "Jan 2026 - Present",
+    period: "Jan 2026 - Dec 2026",
     description:
       "Member of the World Economic Forum-backed network of young leaders driving local impact through community projects.",
   },

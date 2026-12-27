@@ -30,7 +30,7 @@ const ALL_QAS: QA[] = [
   {
     q: "Are you available for talks?",
     keywords: ["talk", "talks", "speak", "speaking", "speaker", "event", "conference", "available", "invite"],
-    a: "Yes. I speak about generative AI, AI coding agents, and modern engineering workflows. I lead GDG Davao and have spoken at conferences, startup events, and AWS User Group Davao. Email me the date and audience.",
+    a: "Yes. I speak about generative AI, AI coding agents, and modern engineering workflows. I led GDG Davao and have spoken at conferences, startup events, and AWS User Group Davao. Email me the date and audience.",
     link: { label: "Email Me About a Talk", href: "mailto:kyle.naranjo@gmail.com?subject=Speaking%20invitation", external: true },
   },
   {
