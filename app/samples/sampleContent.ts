@@ -35,7 +35,7 @@ export const sample = {
     eyebrow: "DATA & AI INFRASTRUCTURE",
     headline: "I engineer data + AI platforms and applications",
     subhead:
-      "For enterprises and startups in financial services, education, and compliance",
+      "I work with enterprises and startups in financial services, investment management, education, and compliance",
     primaryCta: { label: "Get in Touch", href: "mailto:kyle.naranjo@gmail.com" },
   },
 
