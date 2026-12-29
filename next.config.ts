@@ -28,6 +28,10 @@ export default function config(phase: string): NextConfig {
     async headers() {
       return [{ source: "/:path*", headers: securityHeaders }];
     },
+    // the original landing page lived at /classic until 2026-12-29
+    async redirects() {
+      return [{ source: "/classic", destination: "/", permanent: true }];
+    },
     // the dev-only blog editor uploads images through a Server Action
     // (app/blog/actions.ts); production keeps the 1 MB default
     ...(phase === PHASE_DEVELOPMENT_SERVER
