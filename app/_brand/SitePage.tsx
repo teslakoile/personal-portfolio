@@ -72,10 +72,14 @@ const SECTIONS: { id: string; label: string; node: ReactNode }[] = [
   { id: "github", label: "GitHub", node: <GitHub key="github" /> },
 ];
 
-export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [], projectsEntry, certifications }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[]; /** how Projects leads to /projects (/samples/projects-entry) */ projectsEntry?: ProjectsEntry; /** a replacement Certifications section, for previewing a layout in place (/samples/cert-board/home) */ certifications?: ReactNode }) {
+export function SitePage({ kyllm, refined: refinedOnly = false, polish = false, options = [], projectsEntry, certifications, recommendations }: { kyllm: boolean; refined?: boolean; polish?: boolean; options?: SiteOption[]; /** how Projects leads to /projects (/samples/projects-entry) */ projectsEntry?: ProjectsEntry; /** a replacement Certifications section, for previewing a layout in place (/samples/cert-board/home) */ certifications?: ReactNode; /** the Recommendations section, after Recognition; the page passes it because its entries are read from content/recommendations.json */ recommendations?: ReactNode }) {
   const refined = refinedOnly || polish;
   const has = (o: SiteOption) => options.includes(o);
   const shown = SECTIONS.filter((x) => sectionEnabled(x.id));
+  if (recommendations) {
+    const at = shown.findIndex((x) => x.id === "recognition") + 1 || shown.length;
+    shown.splice(at, 0, { id: "recommendations", label: "Recommendations", node: <Fragment key="recommendations">{recommendations}</Fragment> });
+  }
   return (
     <BrandRoot>
       <MotionRoot>
