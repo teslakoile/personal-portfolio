@@ -29,8 +29,7 @@ import { BlogPreview } from "./BlogPreview";
  * timeline experience, spec-sheet skills, writing V1 cards fed by content/blog (BlogPreview), cert badges, inline
  * recognition V2, quiet-line stack band (alternatives at /samples/sections/stack). Alternative per-section treatments are being explored at
  * /samples/rework, the landing keeps this composition until a pick lands.
- * The prior top-nav composition still lives at /samples/home; the text-dense
- * original at /classic.
+ * The prior top-nav composition still lives at /samples/home.
  */
 export function HomeShell() {
   return (

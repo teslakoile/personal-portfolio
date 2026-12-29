@@ -13,8 +13,7 @@ import { SitePage } from "./_brand/SitePage";
  * card (`covers`), three across. Since 2026-12-06 the first six projects are a
  * scroller with side arrows and a See All Projects pill into /projects (option
  * U at /samples/projects-entry). The previous "Quiet Blueprint" landing
- * page is app/_home/HomeShell.tsx; the original text-dense homepage lives on
- * at /classic.
+ * page is app/_home/HomeShell.tsx.
  */
 
 // Person structured data for search engines, every fact mirrors the visible
