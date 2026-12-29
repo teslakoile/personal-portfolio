@@ -12,6 +12,7 @@
 - GitHub contributions heatmap, rendered on the server from GitHub's public contributions page, refreshed twice a day, and recolored in the site's coral.
 - Custom cursor: a coral pointer that turns into a hand over links and buttons. Pages that mount `app/_brand/Cursor.tsx` draw an animated version that morphs between the two shapes and throws a spark on click.
 - Blog with posts stored as JSON in `content/blog/`. The Tiptap editor at `/blog/<slug>/edit` only runs under `next dev`, and posts can embed interactive components such as a determinant explorer and an eval grader playground. Production serves only posts marked published.
+- Recommendations stored in `content/recommendations.json`. The editor at `/recommendations/edit` also only runs under `next dev`, with drafts, publishing, ordering, and photos.
 - Small sound effects made with WebAudio (no audio files), with a toggle saved in the browser.
 
 ## Run Locally
@@ -43,6 +44,7 @@ The site runs on Vercel, connected to this GitHub repo. A push to `main` deploys
 | `app/samples/sampleContent.ts` | The site's content: experience, skills, certifications, and the rest |
 | `app/flags.ts` | Visibility switches for each landing section |
 | `app/blog/`, `content/blog/` | Blog routes, editor, and embeds; posts as JSON |
+| `app/recommendations/`, `content/recommendations.json` | Recommendations editor and loader; entries as JSON |
 | `app/samples/` | Design playground: options built as real routes so they can be compared rendered |
 | `app/branding/`, `app/_brand/` | Brand sheet and the shared components it shows, including the drawn cursor |
 | `public/` | CV, logos, hero images, cursors, icons, and the KYLLM chat mascot images |

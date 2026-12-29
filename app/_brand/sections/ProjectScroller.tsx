@@ -24,7 +24,7 @@ import s from "./sections.module.css";
  *
  * It steps one card every `rotate` ms on its own, paused while a mouse is
  * over a card's cover (the image or film; the rest of the card does not
- * count), while focus is inside it, while it is off screen, and while the tab
+ * count, unless `pauseOn` is "card"), while focus is inside it, while it is off screen, and while the tab
  * is hidden. A sideways scroll, drag, key, or arrow by the visitor pauses it
  * for QUIET ms after their last move, and a mouse that leaves a cover waits
  * one `rotate` before the next step. A vertical wheel over it scrolls the page and
@@ -39,13 +39,13 @@ const QUIET = 10000;
    on press, and springs back past its size on release. */
 const PRESS = { type: "spring", stiffness: 520, damping: 18, mass: 0.6 } as const;
 
-function SideArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
+function SideArrow({ dir, noun, onClick }: { dir: -1 | 1; noun: string; onClick: () => void }) {
   const Icon = dir < 0 ? ChevronLeft : ChevronRight;
   return (
     <motion.button
       type="button"
       className={`${s.scrSide} ${dir < 0 ? s.scrPrev : s.scrNext}`}
-      aria-label={dir < 0 ? "Previous project" : "Next project"}
+      aria-label={dir < 0 ? `Previous ${noun}` : `Next ${noun}`}
       onClick={onClick}
       initial="rest"
       animate="rest"
@@ -63,12 +63,14 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 /** Three nearby pitches in turn, so a run of ticks doesn't drone (as in Coverflow). */
 const pitch = (k: number) => [1, 1.035, 0.97][mod(k, 3)];
 
-export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, end, children }: { /** ms between steps on its own */ rotate?: number; /** `end` sits at the right of the arrows' row, not under it */ row?: boolean; /** the arrows on the frame's side edges, halfway up the cards, with no row under the cards but `end` */ edges?: boolean; end?: ReactNode; children: ReactNode[] }) {
+export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, end, label = "Projects", noun = "project", pauseOn = "cover", children }: { /** ms between steps on its own; 0 never steps */ rotate?: number; /** the region's name for screen readers */ label?: string; /** what one card is, in the arrows' labels */ noun?: string; /** what the mouse rests on to pause the rotation: a card's cover, or the whole card when the card is text to read */ pauseOn?: "cover" | "card"; /** `end` sits at the right of the arrows' row, not under it */ row?: boolean; /** the arrows on the frame's side edges, halfway up the cards, with no row under the cards but `end` */ edges?: boolean; end?: ReactNode; children: ReactNode[] }) {
   const n = children.length;
   const mid = n * Math.floor(LOOPS / 2);
   const box = useRef<HTMLDivElement>(null);
   const [first, setFirst] = useState(mid);
   const [vis, setVis] = useState(3);
+  /** `vis` for the handlers: a scroll event can arrive before the re-render */
+  const visRef = useRef(3);
   const firstRef = useRef(mid);
   /** the rotation does not step before this time (ms, performance.now) */
   const quietUntil = useRef(0);
@@ -82,7 +84,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     hold.current.hover = on;
   };
 
-  const cell = () => (box.current ? box.current.clientWidth / vis : 1);
+  const cell = () => (box.current ? box.current.clientWidth / visRef.current : 1);
   const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
   /** Scrolls a whole number of cards from the one at the left edge. */
@@ -103,6 +105,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     if (!el) return;
     const read = () => {
       const v = Number(getComputedStyle(el).getPropertyValue("--vis")) || 3;
+      visRef.current = v;
       setVis(v);
       el.scrollLeft = firstRef.current * (el.clientWidth / v);
     };
@@ -117,7 +120,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
     const el = box.current;
     if (!el) return;
     const onEnd = () => {
-      const w = el.clientWidth / vis;
+      const w = el.clientWidth / visRef.current;
       const k = Math.round(el.scrollLeft / w);
       const back = Math.floor((k - mid) / n) * n;
       if (back !== 0) el.scrollLeft -= back * w;
@@ -141,7 +144,7 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
   // the rotation
   useEffect(() => {
     const el = box.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !rotate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(([e]) => { hold.current.away = !e.isIntersecting; }, { threshold: 0.2 });
     io.observe(el);
     const id = window.setInterval(() => {
@@ -205,16 +208,16 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
       className={s.scr}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Projects"
-      onPointerOver={(e) => { if (e.pointerType === "mouse") onCover((e.target as Element).closest(`.${s.projCover}`) !== null); }}
+      aria-label={label}
+      onPointerOver={(e) => { if (e.pointerType === "mouse") onCover((e.target as Element).closest(`.${pauseOn === "card" ? s.carCell : s.projCover}`) !== null); }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") onCover(false); }}
       onFocus={(e) => { hold.current.focus = e.target.matches(":focus-visible"); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) hold.current.focus = false; }}
     >
       <div className={s.carStage}>
       {edges ? <>
-        <SideArrow dir={-1} onClick={() => byHand(-1)} />
-        <SideArrow dir={1} onClick={() => byHand(1)} />
+        <SideArrow dir={-1} noun={noun} onClick={() => byHand(-1)} />
+        <SideArrow dir={1} noun={noun} onClick={() => byHand(1)} />
       </> : null}
       <div
         ref={box}
@@ -245,9 +248,9 @@ export function ProjectScroller({ row = false, edges = false, rotate = ROTATE, e
       </div>
       <div className={s.scrBar} data-row={row ? "" : undefined} data-edges={edges ? "" : undefined}>
         <div className={s.scrNav}>
-          <button type="button" className={s.scrArrow} onClick={() => byHand(-1)} aria-label="Previous project"><ChevronLeft size={16} strokeWidth={2} aria-hidden="true" /></button>
+          <button type="button" className={s.scrArrow} onClick={() => byHand(-1)} aria-label={`Previous ${noun}`}><ChevronLeft size={16} strokeWidth={2} aria-hidden="true" /></button>
           <span className={s.scrCount} aria-live="polite">{`${mod(first, n) + 1} / ${n}`}</span>
-          <button type="button" className={s.scrArrow} onClick={() => byHand(1)} aria-label="Next project"><ChevronRight size={16} strokeWidth={2} aria-hidden="true" /></button>
+          <button type="button" className={s.scrArrow} onClick={() => byHand(1)} aria-label={`Next ${noun}`}><ChevronRight size={16} strokeWidth={2} aria-hidden="true" /></button>
         </div>
         {end}
       </div>

@@ -1,5 +1,8 @@
 import { fontVars } from "./fonts";
-import { featureEnabled } from "./flags";
+import Link from "next/link";
+import { featureEnabled, sectionEnabled } from "./flags";
+import { Recommendations } from "./_brand/sections/Recommendations";
+import { isDev, shownRecs } from "./recommendations/store";
 import { SitePage } from "./_brand/SitePage";
 
 /**
@@ -72,7 +75,13 @@ const websiteJsonLd = {
   url: "https://kylenaranjo.cv",
 };
 
-export default function Home() {
+export default async function Home() {
+  // off, or with nothing published, the section leaves the page and the rail;
+  // `next dev` keeps it, with the way into its editor
+  const recs = sectionEnabled("recommendations") ? await shownRecs() : [];
+  const recommendations = recs.length || isDev
+    ? <Recommendations recs={recs} note={isDev ? <Link href="/recommendations/edit">Edit Recommendations</Link> : undefined} />
+    : undefined;
   return (
     <div className={`${fontVars} min-h-screen w-full`}>
       <script
@@ -83,7 +92,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} projectsEntry={{ at: "end", coral: true, scroll: true, arrows: "edges", rotate: 5000, motion: "loop" }} />
+      <SitePage kyllm={featureEnabled("kyllm")} polish options={["covers"]} projectsEntry={{ at: "end", coral: true, scroll: true, arrows: "edges", rotate: 5000, motion: "loop" }} recommendations={recommendations} />
     </div>
   );
 }

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "placeholder-one",
+    "status": "published",
+    "quote": "This first sentence is a placeholder for how the two of us worked together. The sentence in dark ink is the one a visitor reads first. The rest of the paragraph stays in grey, and it carries the project, the problem, and what changed by the end of it. A recommendation of this length is about sixty words, which is common on LinkedIn.",
+    "key": "The sentence in dark ink is the one a visitor reads first.",
+    "name": "Recommender One",
+    "title": "Job Title, Company",
+    "href": "",
+    "avatar": "bun",
+    "photo": null,
+    "photoAgreed": null
+  },
+  {
+    "id": "placeholder-two",
+    "status": "published",
+    "quote": "A short recommendation can be two sentences. This one shows how the layout holds up with very little text.",
+    "key": "A short recommendation can be two sentences.",
+    "name": "Recommender Two",
+    "title": "Job Title, Company",
+    "href": "",
+    "avatar": "bob",
+    "photo": null,
+    "photoAgreed": null
+  },
+  {
+    "id": "placeholder-three",
+    "status": "published",
+    "quote": "Some people write a longer recommendation, and this placeholder stands in for one of those. It opens with the team and the project. It then describes one piece of work in detail, including the part that was difficult and the decision that settled it. The line worth remembering often sits in the middle. After that the writer usually adds what the person was like to work with day to day, how they handled a change in scope, and whether they would work together again. At around one hundred words, this is the longest entry the section needs to hold without cutting the text.",
+    "key": "The line worth remembering often sits in the middle.",
+    "name": "Recommender Three",
+    "title": "Job Title, Company",
+    "href": "",
+    "avatar": "short",
+    "photo": null,
+    "photoAgreed": null
+  },
+  {
+    "id": "placeholder-four",
+    "status": "published",
+    "quote": "This placeholder has a middle length of about forty words. It says what the project was and who it was for. The key line can also come last. That leaves the reader on the strongest sentence of the recommendation.",
+    "key": "That leaves the reader on the strongest sentence of the recommendation.",
+    "name": "Recommender Four",
+    "title": "Job Title, Company",
+    "href": "",
+    "avatar": "curly",
+    "photo": null,
+    "photoAgreed": null
+  }
+]

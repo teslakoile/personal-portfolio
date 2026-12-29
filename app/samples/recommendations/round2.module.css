@@ -1,0 +1,134 @@
+/* Recommendations, second round (E to H): the portrait and the key sentence
+   carry the layout. Tokens from app/_brand/brand.module.css. */
+.body { margin: 0; font-size: 15.5px; line-height: 1.58; color: var(--ink-2); text-wrap: pretty; }
+.who { min-width: 0; text-align: left; }
+.who b { display: block; font-size: 14.5px; line-height: 1.35; font-weight: 500; color: var(--ink); }
+.who small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.fill { position: absolute !important; inset: 0; aspect-ratio: auto !important; }
+
+/* ----------------------------- E, feature ----------------------------- */
+/* 360px is About's fact column, so the two sections share a vertical rule */
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) 360px; border-top: 1px solid var(--line); }
+.fText { display: grid; padding: 44px var(--gutter) 34px; }
+.fPanel { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 32px; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity 0.12s ease, visibility 0s 0.12s, transform 0s 0.12s; }
+.fPanel[data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity 0.32s ease 0.1s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
+.fPanel blockquote { margin: 0; }
+.fKey { margin: 0 0 22px; font-size: clamp(27px, 3.3vw, 38px); line-height: 1.14; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.fShots { position: relative; min-height: 420px; border-left: 1px solid var(--line); }
+/* the new portrait wipes up over the old one, which stays until it is covered */
+.fShot { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path 0s 0.55s; }
+.fShot[data-on] { z-index: 1; clip-path: inset(0); transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.2, 1); }
+.fPeople { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.fPerson { position: relative; z-index: 0; display: flex; align-items: center; gap: 14px; padding: 16px 14px 16px 20px; font: inherit; background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; transition: background 0.15s ease; }
+.fPerson:first-child { border-left: 0; padding-left: var(--gutter); }
+.fPerson:hover { background: var(--sunk); }
+.fPerson[aria-selected="true"] { background: var(--surface); }
+.fPerson:focus-visible, .slotFace:focus-visible { outline-offset: -3px; }
+.fMark { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--coral); }
+
+/* --------------------------- F, portrait row -------------------------- */
+/* every panel keeps its open width, so the longest one sets the height and
+   opening another moves nothing below */
+.band { --shut: 128px; --face: 290px; display: flex; min-height: 476px; border-top: 1px solid var(--line); }
+.slot { position: relative; flex: none; display: flex; width: var(--shut); overflow: hidden; border-left: 1px solid var(--line); transition: width 0.55s cubic-bezier(0.65, 0, 0.2, 1); }
+.slot:first-child { border-left: 0; }
+.slot[data-on] { width: calc(100% - (var(--n) - 1) * var(--shut)); }
+.slotFace { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; width: calc(var(--shut) - 1px); padding: 0; font: inherit; background: none; border: 0; cursor: pointer; transition: width 0.55s cubic-bezier(0.65, 0, 0.2, 1); }
+.slot[data-on] .slotFace { width: var(--face); cursor: default; }
+.slotFace .fill { bottom: 74px; }
+.slotFace .who { position: relative; height: 74px; padding: 14px 12px 0 14px; background: var(--paper); border-top: 1px solid var(--line); overflow: hidden; transition: background 0.15s ease; }
+.slotFace:hover .who { background: var(--surface); }
+/* a shut slot has room for the name only */
+.slotFace small { white-space: nowrap; opacity: 0; transition: opacity 0.15s ease; }
+.slot[data-on] small { opacity: 1; transition-delay: 0.3s; }
+.slot[data-on] .who { background: var(--surface); box-shadow: inset 0 2px 0 var(--coral); }
+.slotClip { flex: none; display: grid; width: calc(1078px - 3 * var(--shut) - var(--face)); border-left: 1px solid var(--line); }
+.slotPanel { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 30px 30px 26px; opacity: 0; transition: opacity 0.15s ease; }
+.slotPanel[data-on] { opacity: 1; transition: opacity 0.35s ease 0.28s; }
+.slotPanel blockquote { margin: 0; }
+.slotKey { margin: 0 0 14px; font-size: 24px; line-height: 1.22; font-weight: 500; letter-spacing: -0.024em; color: var(--ink); text-wrap: balance; }
+
+/* ---------------------------- G, key lines ---------------------------- */
+/* 199px is Experience's date column on the live page */
+.line { display: grid; grid-template-columns: 199px minmax(0, 1fr); border-top: 1px solid var(--line); }
+/* the portrait fills the row at any height, so it grows as the row opens */
+.lineFace { aspect-ratio: auto !important; overflow: hidden; }
+/* drawn a little wider than the column, so a shut row still holds the whole head */
+.lineFace img { inset: 0 auto auto -7.5% !important; width: 115% !important; max-width: none; object-position: 50% 20%; }
+.lineMain { min-width: 0; border-left: 1px solid var(--line); }
+.lineHead { position: relative; display: grid; align-content: center; gap: 7px; width: 100%; min-height: 124px; padding: 20px 72px 20px 28px; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; transition: background 0.14s ease; }
+.lineHead:hover { background: rgb(28 25 23 / 0.025); }
+.lineHead:focus-visible { outline-offset: -3px; }
+.lineKey { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.28; font-weight: 500; letter-spacing: -0.022em; color: var(--ink); text-wrap: balance; }
+.lineWho { font-size: 14px; color: var(--ink-3); }
+.lineWho b { margin-right: 8px; font-weight: 500; color: var(--ink-2); }
+.lineHead svg { position: absolute; right: 28px; top: 50%; translate: 0 -50%; color: var(--ink-3); transition: rotate 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease; }
+.lineHead:hover svg { color: var(--ink); }
+.line[data-open] .lineHead svg { rotate: 180deg; }
+.lineClip { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.lineClip > div { min-height: 0; overflow: hidden; padding-inline: 28px; opacity: 0; transition: opacity 0.2s ease; }
+.line[data-open] .lineClip { grid-template-rows: 1fr; }
+.line[data-open] .lineClip > div { opacity: 1; transition-delay: 0.08s; }
+.lineClip .body { max-width: 68ch; margin-bottom: 16px; }
+.lineClip a { margin-bottom: 28px; }
+
+/* -------------------------- H, portrait cards ------------------------- */
+.card { display: grid; grid-template-rows: subgrid; grid-row: span 4; margin: 0; }
+.cover { aspect-ratio: 16 / 10 !important; margin-bottom: 18px; }
+.card figcaption small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.cardKey { margin: 16px 0 10px; font-size: 19px; line-height: 1.3; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); text-wrap: pretty; }
+.cardBody { display: -webkit-box; margin: 0 0 16px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; }
+/* the scroller's foot holds only the phone's arrows here */
+.cards > div > :last-child { padding-block: 16px; }
+@media (min-width: 721px) { .cards > div > :last-child { display: none; } }
+
+/* ------------------------------- narrow ------------------------------- */
+@container content (max-width: 1079px) {
+  .band { --shut: 112px; --face: 220px; }
+  .slotFace .who { padding-inline: 9px 6px; }
+  .slotClip { width: calc(100cqw - 2px - 3 * var(--shut) - var(--face)); }
+}
+@container content (max-width: 860px) {
+  .feature { grid-template-columns: minmax(0, 1fr); }
+  .fText { position: relative; padding: 26px var(--gutter) 28px; overflow: clip; }
+  /* only the open quote takes height */
+  .fPanel:not([data-on]) { position: absolute; inset-inline: var(--gutter); top: 26px; }
+  .fPanel { gap: 22px; }
+  .fKey { margin-bottom: 14px; }
+  .fShots { order: -2; min-height: 0; aspect-ratio: 5 / 4; border-left: 0; }
+  .fPeople { order: -1; border-bottom: 1px solid var(--line); }
+  .fPerson, .fPerson:first-child { flex-direction: column; gap: 8px; padding: 12px 6px; }
+  .fPerson .who { text-align: center; }
+  .fPerson .who b { font-size: 12px; }
+  .fPerson .who small { display: none; }
+
+  .band { flex-direction: column; min-height: 0; }
+  .slot, .slot[data-on] { flex-direction: column; width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .slot:first-child { border-top: 0; }
+  .slotFace, .slot[data-on] .slotFace { flex-direction: row; justify-content: flex-start; align-items: stretch; width: 100%; }
+  .slotFace .fill { position: relative !important; inset: auto; flex: none; width: 84px; height: 84px; }
+  .slotFace .who { flex: 1; display: grid; align-content: center; height: auto; padding: 0 var(--gutter) 0 16px; border-top: 0; }
+  .slotFace small { opacity: 1; }
+  .slot[data-on] .who { box-shadow: inset 2px 0 0 var(--coral); }
+  .slotClip { display: grid; grid-template-rows: 0fr; width: auto; border-left: 0; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .slot[data-on] .slotClip { grid-template-rows: 1fr; }
+  .slotPanel { min-height: 0; padding: 0 var(--gutter); overflow: hidden; }
+  .slotPanel blockquote { padding-top: 20px; }
+  .slotPanel > a { margin-bottom: 24px; }
+
+  .line { grid-template-columns: 96px minmax(0, 1fr); }
+  /* the open text runs full width under the portrait and the key sentence */
+  .lineMain { display: contents; }
+  .lineHead { border-left: 1px solid var(--line); }
+  .lineClip { grid-column: 1 / -1; }
+  .slotKey { font-size: 20px; }
+  .lineHead { min-height: 128px; padding: 16px 44px 16px 16px; }
+  .lineKey { font-size: 17px; }
+  .lineWho b { display: block; }
+  .lineHead svg { right: 16px; }
+  .lineClip > div { padding-inline: var(--gutter); }
+  .lineClip .body { padding-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fPanel, .fPanel[data-on], .fShot, .fShot[data-on], .slot, .slotFace, .slotPanel, .slotPanel[data-on], .slotClip, .lineClip, .lineClip > div, .lineHead svg { transition: none; }
+}

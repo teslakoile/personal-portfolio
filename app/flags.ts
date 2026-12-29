@@ -17,7 +17,7 @@ export const SECTION_FLAGS = {
   writing: false, // previews content/blog; flip on once the first post is published
   community: true,
   recognition: true,
-  recommendations: false, // sampleContent entries are invented mocks, port the real LinkedIn quotes first
+  recommendations: true, // content/recommendations.json, edited at /recommendations/edit; hidden while nothing there is published
   resources: false, // starter list, still to be curated by hand
   github: true,
 } satisfies Record<string, boolean>;
