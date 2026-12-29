@@ -1,0 +1,43 @@
+/* Recommendations, third round (I and K). Tokens from app/_brand/brand.module.css. */
+.person { display: flex; align-items: center; gap: 14px; }
+.id { flex: 1; min-width: 0; }
+.person > a { flex: none; }
+.person small, .rowWho small, .rowMeta small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.large p { font-size: clamp(18px, 2vw, 21px); line-height: 1.48; letter-spacing: -0.014em; }
+.medium p { font-size: 17px; line-height: 1.55; letter-spacing: -0.008em; }
+
+/* --------------------------- I, lead and list -------------------------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.first { display: flex; flex-direction: column; }
+.lead { flex: 1; display: flex; flex-direction: column; margin: 0; }
+.wide { flex: 1 0 300px; aspect-ratio: auto !important; }
+.leadText { display: grid; gap: 28px; padding: 28px 32px 32px var(--gutter); }
+.list { display: flex; flex-direction: column; padding: 0 var(--gutter) 0 32px; border-left: 1px solid var(--line); }
+.first > .item { margin: 0 32px 0 var(--gutter); border-top: 1px dashed var(--line); }
+.item { display: grid; gap: 14px; margin: 0; padding-block: 28px; }
+.item + .item { border-top: 1px dashed var(--line); }
+
+/* -------------------------------- K, rows ------------------------------ */
+/* Experience's columns: 199px, the text, then a dashed side column */
+.row { display: grid; grid-template-columns: 199px minmax(0, 1fr) 236px; margin: 0; border-top: 1px solid var(--line); }
+.rowWho { display: grid; align-content: start; gap: 14px; padding: 28px 16px 28px var(--gutter); }
+.rowFace { width: 72px; }
+.row blockquote { padding: 26px 36px 32px 28px; border-left: 1px solid var(--line); }
+.rowMeta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px 24px 28px 0; }
+
+@container content (max-width: 860px) {
+  .split, .row { grid-template-columns: minmax(0, 1fr); }
+  .wide { flex: none; aspect-ratio: 16 / 10 !important; }
+  .leadText { gap: 22px; padding: 26px var(--gutter) 28px; }
+  .first > .item { margin-inline: var(--gutter); }
+  .list { padding: 0 var(--gutter); border-left: 0; border-top: 1px solid var(--line); }
+  .rowWho { display: flex; align-items: center; padding: 24px var(--gutter) 0; }
+  .rowFace { width: 56px; }
+  .row blockquote { padding: 16px var(--gutter) 14px; border-left: 0; }
+  .rowMeta { flex-direction: row; justify-content: space-between; padding: 0 var(--gutter) 24px; }
+}
+/* on a phone the mark alone links to the source; its label names the person */
+@container content (max-width: 480px) {
+  .person > a { gap: 0; margin: -13px; padding: 13px; font-size: 0; }
+  .person > a svg { width: 18px; height: 18px; }
+}
