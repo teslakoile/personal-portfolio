@@ -5,7 +5,7 @@
 ## Pages
 
 - [Home](https://kylenaranjo.cv/): about, projects, experience, skills, education, certifications, community, and recognition
-- [Projects](https://kylenaranjo.cv/projects): AI agents, enterprise data pipelines, entity resolution, and research systems built for financial services, education, and compliance
+- [Projects](https://kylenaranjo.cv/projects): products and developer tools built outside client work, including Zervo, Wishlist, Armada, VSenses, Canopy, and Claude Code Mods
 - [CV](https://kylenaranjo.cv/Kyle-Naranjo-CV.pdf): the full CV as a PDF
 
 ## Elsewhere

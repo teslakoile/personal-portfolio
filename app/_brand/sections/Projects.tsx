@@ -17,6 +17,7 @@ import { ProjectCarousel, type Arrows, type Autoplay, type Indicator } from "./P
     dashed tool chips. */
 
 function Mark({ p }: { p: Project }) {
+  if (!p.mark) return null;
   return (
     <span className={s.projMark} data-fill={p.markFill ? "" : undefined} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,8 +104,7 @@ export const COVERS_REDESIGN: Record<string, Cover> = {
   Leafmark: { ground: "leafmark", tone: "#8a78d6", w: 56, wn: 81, pieces: [{ file: "r-leafmark", narrow: "r-leafmark-n", flat: "wide" }] },
   "Flee the Faculty": { ground: "flee-the-faculty", tone: "#4fc0dc", w: 64, wn: 82, pieces: [{ file: "r-flee", narrow: "r-flee-n" }] },
   "huly-cli": { ground: "huly-cli", tone: "#f39a3a", w: 72, wn: 82, pieces: [{ file: "r-huly", narrow: "r-huly-n" }] },
-  // Covers Kyle approved on 2026-12-15 for projects not yet in projectsData.ts;
-  // only /samples/new-projects shows them. Sources: scripts/covers/pages/<name>.html.
+  // Covers Kyle approved on 2026-12-15. Sources: scripts/covers/pages/<name>.html.
   Vocabulary: { ground: "vocabulary", tone: "#3a7bc4", w: 72, wn: 80, pieces: [{ file: "r-vocabulary", narrow: "r-vocabulary-n" }] },
   Speedreader: { ground: "speedreader", tone: "#27607f", w: 71, wn: 77, pieces: [{ file: "r-speedreader", narrow: "r-speedreader-n" }] },
   Armada: { ground: "armada", tone: "#6a6fe0", w: 74, wn: 81, pieces: [{ file: "r-armada", narrow: "r-armada-n" }] },
@@ -123,6 +123,7 @@ export type CoverSet = "redesign" | "fallback";
    (.claude/skills/cover-film/SKILL.md). */
 export const MOTION: Record<string, string> = {
   Zervo: "f-zervo-table", VSenses: "f-vsenses", Wishlist: "f-wishlist", Leafmark: "f-leafmark", "Flee the Faculty": "f-flee", "huly-cli": "f-huly",
+  Armada: "f-armada", Canopy: "f-canopy", "Math Tutor": "f-math-tutor", "Claude Code Mods": "f-claude-code-mods", Mise: "f-mise", Speedreader: "f-speedreader", Vocabulary: "f-vocabulary",
 };
 /** loop: plays while on screen; hover: plays while the pointer is on the card; drift: the ground drifts and the piece floats, with no video */
 export type CoverMotion = "loop" | "hover" | "drift";

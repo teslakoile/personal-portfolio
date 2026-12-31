@@ -1,7 +1,7 @@
 /**
  * A date range written the redesign's way: "2013 - 2019" and "Aug 2024 -
  * Present", not "to". Only a year or month-year before " to " counts, so a
- * count in prose ("30 to 50 bed") is left alone. sampleContent.ts keeps its
+ * count in prose ("12 to 18 months") is left alone. sampleContent.ts keeps its
  * "to" wording for the landing page.
  */
 export function range(s: string): string {

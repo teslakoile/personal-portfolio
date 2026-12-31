@@ -13,7 +13,7 @@ type P = (typeof PROJECTS)[number];
 
 /* Filters drawn from the projects' own data: their tags and their links. */
 const FILTERS: { label: string; test: (x: P) => boolean }[] = [
-  { label: "AI", test: (x) => x.tags.some((t) => /\bAI\b|MCP|LLM/.test(t)) },
+  { label: "AI", test: (x) => x.tags.some((t) => /\bAI\b|MCP|LLM|RAG|Agents/.test(t)) },
   { label: "Product", test: (x) => x.tags.includes("Product") },
   { label: "Chrome Extension", test: (x) => x.tags.includes("Chrome Extension") },
   { label: "Open Source", test: (x) => !!x.links?.some((l) => l.href.includes("github.com")) },
