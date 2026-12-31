@@ -8,11 +8,11 @@ import { Closing, PageHead, PROJECTS, Shell } from "./parts";
 export const metadata: Metadata = {
   title: "Projects | Kyle Naranjo",
   description:
-    "Products Kyle Naranjo builds and runs: hospital software, a spa operations app, a gift-list app with an MCP server, a Chrome extension, a game, and a CLI.",
+    "Kyle Naranjo builds hospital software, a gift list app with an MCP server, a multi-agent platform, a spa management system, developer tools, and more.",
   alternates: { canonical: "/projects" },
   openGraph: {
     title: "Projects | Kyle Naranjo",
-    description: "Products and tools Kyle Naranjo builds outside client work, each one live with a link to try it.",
+    description: "Products and tools Kyle Naranjo builds outside client work, from hospital software to a multi-agent platform.",
     url: "/projects",
     type: "website",
   },
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 /**
  * /projects, the filtered gallery (option C of /samples/projects-page, picked
- * by Kyle on 2026-11-29). It lists the products from projectsData.ts, the
- * same six as the landing page, and never client work: the landing page's
+ * by Kyle on 2026-11-29). It lists every product in projectsData.ts, whose
+ * first six are on the landing page, and never client work: the landing page's
  * Experience section covers that. Each card shows the wide cover, two across.
  */
 export default function ProjectsPage() {

@@ -37,7 +37,11 @@ const EXTRA_TOOLS: Record<string, string> = {
   Supabase: "supabase",
   Redis: "redis",
   Cloudflare: "cloudflare",
+  "Cloudflare Workers": "cloudflare",
   Stripe: "stripe",
+  Hono: "hono",
+  Prisma: "prisma",
+  WebRTC: "webrtc",
 };
 
 /** Full-color raster marks Kyle supplied. They win over the landing map, so a

@@ -16,7 +16,7 @@ import p from "./projects.module.css";
 
 /**
  * Pieces of /projects, shared with its layout options at
- * /samples/projects-page. The page lists the six products from
+ * /samples/projects-page. The page lists the products from
  * projectsData.ts, never client work (Kyle, 2026-11-29), with the shipped
  * covers (COVERS_REDESIGN) in the brand kit's ruled frame.
  */
@@ -43,7 +43,7 @@ export function PageHead({ note }: { note?: ReactNode }) {
   return (
     <Row>
       <div className={p.pageHead}>
-        <SectionHead as="h1" title="Projects" note={note ?? "Products and tools I build outside client work. Each one is live, with a link to try it."} />
+        <SectionHead as="h1" title="Projects" note={note ?? "Products and tools I build outside client work. Most have a link to the app or its code."} />
       </div>
     </Row>
   );
