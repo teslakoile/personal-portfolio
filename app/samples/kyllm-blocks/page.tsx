@@ -146,7 +146,7 @@ function CertTable() {
 // only what projects/wishlist.md says: no edge is drawn that the text does not name
 const WISH_TEXT = (
   <p className={b.text}>
-    Wishlist has a custom MCP server, so Claude, ChatGPT, or Codex can manage a wishlist with the app&apos;s own 29 actions<End n={1} /> Its Chrome extension saves items from any shop in one click, and the gift picker runs Gemma in the visitor&apos;s browser, so nothing leaves the page<End n={1} />
+    Wishlist has a custom MCP server, so Claude, ChatGPT, or Codex can manage a wishlist<End n={1} /> Its Chrome extension saves items from any shop, and its gift ideas come from Gemma and Llama models that run in the browser<End n={1} />
   </p>
 );
 const WISH_TRACE = <Trace ms={5100} steps={[["think", 5], ["tool", 2], ["tool", 3], ["write", 28], ["check", 4]]} />;
@@ -225,9 +225,9 @@ function MermaidOpt() {
 function StepsText() {
   return (
     <ol className={b.steps}>
-      <li><code>Claude</code>, <code>ChatGPT</code>, or <code>Codex</code> call Wishlist&apos;s <code>MCP server</code>, which exposes the app&apos;s own 29 actions<End n={1} /></li>
+      <li><code>Claude</code>, <code>ChatGPT</code>, or <code>Codex</code> call Wishlist&apos;s <code>MCP server</code>, which lets them manage a wishlist<End n={1} /></li>
       <li>The <code>Chrome extension</code> saves an item from any shop in one click<End n={1} /></li>
-      <li>The <code>gift picker</code> runs Gemma in the visitor&apos;s browser, so nothing leaves the page<End n={1} /></li>
+      <li>The <code>gift picker</code> runs Gemma and Llama models in the visitor&apos;s browser<End n={1} /></li>
     </ol>
   );
 }
@@ -246,9 +246,9 @@ const POST_TEXT = (
 const POST_TRACE = <Trace ms={3900} steps={[["think", 4], ["tool", 3], ["write", 22], ["check", 4]]} />;
 
 const MARKS: [string, string, string][] = [
-  ["Zervo", "zervo.png", "Runs Philippine clinics and 30 to 50 bed hospitals"],
-  ["VSenses", "vsenses.png", "Runs a Davao City spa's booking and intake forms"],
-  ["Wishlist", "wishlist.png", "Friends and family share gift lists"],
+  ["Zervo", "zervo.png", "Web-based hospital information system with AI built in"],
+  ["VSenses", "vsenses.png", "Web-based spa management system with a client portal"],
+  ["Wishlist", "wishlist.png", "Gift list app for friends and family"],
   ["Leafmark", "leafmark.png", "Files each new bookmark into the right folder"],
   ["Flee the Faculty", "flee-the-faculty.png", "Players explain school concepts out loud"],
   ["huly-cli", "huly.svg", "Manage a Huly workspace from the terminal"],

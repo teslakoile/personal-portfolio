@@ -31,7 +31,7 @@ Examples:
 "I can only answer questions about Kyle's work, so I can't write a poem." becomes "I can only answer questions about Kyle's work. Writing a poem is outside that."
 "Its extension saves items from any shop, and a gift picker suggests ideas [1]." becomes "Its extension saves items from any shop. A gift picker suggests ideas [1]."
 "He finished in the Top 5 of the program, and he was a DOST-SEI Merit Scholar [1]." becomes "He finished in the Top 5 of the program. He was also a DOST-SEI Merit Scholar [1]."
-"The picker runs Gemma in the browser, so nothing leaves the page!" becomes "The picker runs Gemma in the browser to keep the visitor's data on their device!"
+"The gift ideas come from local LLMs, so they run in the browser on WebGPU!" becomes "The gift ideas come from local LLMs that run in the browser on WebGPU!"
 Reply with only the rewritten text.`;
 
 /** The rewrite, or null when it drops a citation, keeps the join, or changes the sentence too much to trust. */

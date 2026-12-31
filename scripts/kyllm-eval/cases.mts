@@ -26,6 +26,10 @@ export const CASES: Case[] = [
   { id: "p-leafmark", group: "Project", q: "What is Leafmark?", cv: false, files: ["projects/leafmark.md"], block: "none" },
   { id: "p-huly", group: "Project", q: "What is huly-cli?", cv: false, files: ["projects/huly-cli.md"], block: "none" },
   { id: "p-vsenses", group: "Project", q: "What does VSenses do?", cv: false, files: ["projects/vsenses.md"], block: "none" },
+  { id: "p-armada", group: "Project", q: "What is Armada?", cv: false, files: ["projects/armada.md"], block: "none", mention: ["Rakazo"] },
+  { id: "p-canopy", group: "Project", q: "What is Canopy?", cv: false, files: ["projects/canopy.md"], block: "none" },
+  { id: "p-ccm", group: "Project", q: "What are the Claude Code Mods?", cv: false, files: ["projects/claude-code-mods.md"], block: "none" },
+  { id: "p-tutor", group: "Project", q: "Tell me about the Math Tutor", cv: false, files: ["projects/math-tutor.md"], block: "none" },
   { id: "p-stack", group: "Project", q: "What stack does Zervo use?", cv: false, files: ["projects/zervo.md"], mention: ["FastAPI"] },
   // how it works: a diagram
   { id: "d-wishlist", group: "Diagram", q: "How does Wishlist work?", cv: false, files: ["projects/wishlist.md"], block: "diagram" },
