@@ -41,6 +41,8 @@ const INFO: Record<string, string> = {
   Splink: "An open-source Python library for probabilistic record linkage and deduplication.",
   "Google ADK": "Google's Agent Development Kit, a framework for building and deploying AI agents.",
   Gemini: "Google's family of multimodal AI models.",
+  Claude: "Anthropic's family of AI models.",
+  MLX: "Apple's machine learning framework for running models on Apple silicon.",
   MCP: "The Model Context Protocol, an open standard for connecting AI assistants to tools and data.",
 
   // cloud and infrastructure
@@ -61,6 +63,13 @@ const INFO: Record<string, string> = {
   Firebase: "Google's app platform with a database, authentication, and hosting.",
   React: "A JavaScript library for building user interfaces from components.",
   "Next.js": "A React framework for server-rendered and static web apps.",
+  Hono: "A small TypeScript web framework that runs on many JavaScript runtimes.",
+  Prisma: "A TypeScript toolkit for defining, migrating, and querying SQL databases.",
+  WebRTC: "An open standard for real-time audio, video, and data between browsers and other apps.",
+  Twilio: "A cloud platform for adding phone calls and messaging to applications.",
+  "Cloudflare Workers": "Cloudflare's platform for running code on its network, close to the visitor.",
+  "PDF.js": "Mozilla's JavaScript library for reading and rendering PDFs in the browser.",
+  "Tesseract.js": "A JavaScript build of the Tesseract OCR engine that reads text from images in the browser.",
   Unity: "A game engine for building 2D and 3D games and interactive apps.",
   PyPI: "The Python Package Index, where Python packages are published.",
 
