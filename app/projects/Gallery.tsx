@@ -70,10 +70,16 @@ const riseV: Variants = {
   hidden: { opacity: 0, y: 10 },
   shown: { opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE_OUT } },
 };
-const fadeV: Variants = {
+/* The server and the first render don't know the reduced-motion setting, so a
+   card below the first batch starts from the full-motion hidden state. These
+   also clear its clip, scale, and offset, or the cover would stay closed. */
+const still = (end: { clipPath?: string; scale?: number; y?: number }): Variants => ({
   hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.3 } },
-};
+  shown: { ...end, opacity: 1, transition: { duration: 0, opacity: { duration: 0.3 } } },
+});
+const fadeWipeV = still({ clipPath: "inset(0% 0% 0% 0%)" });
+const fadeSettleV = still({ scale: 1 });
+const fadeRiseV = still({ y: 0 });
 
 /** The products two across with the wide covers, under a sticky bar with a
     search box, filters, and a sort. The first `perPage` cards render with
@@ -170,9 +176,9 @@ export function Gallery({ perPage = 12 }: { perPage?: number }) {
     search.current?.focus({ preventScroll: true });
   };
 
-  const wipe = reduce ? fadeV : wipeV;
-  const settle = reduce ? fadeV : settleV;
-  const rise = reduce ? fadeV : riseV;
+  const wipe = reduce ? fadeWipeV : wipeV;
+  const settle = reduce ? fadeSettleV : settleV;
+  const rise = reduce ? fadeRiseV : riseV;
 
   return (
     <>
